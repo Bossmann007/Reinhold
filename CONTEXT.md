@@ -12,7 +12,7 @@ _Avoid_: core, engine, sistema
 
 **Ativo**:
 Uma moeda ou token que o ledger registra (por exemplo BTC ou USDC), com as suas casas decimais.
-_Avoid_: moeda, coin
+_Avoid_: coin, asset, criptomoeda
 
 **Casas decimais**:
 Quantas casas depois da vírgula um ativo admite. Um valor com mais casas é recusado, nunca arredondado.
