@@ -10,6 +10,30 @@ Showcase de segurança de código aberto sobre custódia de cripto: o ledger da 
 O ledger de partida dobrada com as suas garantias, sem assumir quem é o dono das contas.
 _Avoid_: core, engine, sistema
 
+**Transação**:
+Um fato contábil gravado de uma vez, com pelo menos dois lançamentos que somam zero em cada ativo.
+_Avoid_: operação, movimento
+
+**Lançamento**:
+Uma linha de uma transação: uma conta, um ativo e um valor. Nunca é alterado nem apagado.
+_Avoid_: entrada, item
+
+**Estorno**:
+Uma transação nova que anula outra. É a única forma de corrigir um lançamento.
+_Avoid_: correção, ajuste, rollback
+
+**Cadeia de hashes**:
+Sequência em que o hash de cada transação inclui o hash anterior e o algoritmo usado, calculada pelo motor.
+_Avoid_: blockchain, log
+
+**Ponta da cadeia**:
+O último hash da cadeia. Só expõe adulteração se ficar assinada fora do banco.
+_Avoid_: cabeça, head, topo
+
+**Verificador**:
+Programa independente do motor que recalcula a cadeia a partir dos dados e diz se ela bate com a ponta.
+_Avoid_: auditor, validador
+
 **Cenário**:
 Uma forma de usar o motor: o da custodiante (contas de clientes, prova de reservas) ou o pessoal (as carteiras da própria pessoa).
 _Avoid_: modo, versão
