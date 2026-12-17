@@ -8,7 +8,7 @@ Reinhold é o antigo "Sledger v2": a base de código aberto de um kit de seguran
 - **Decisões:** `docs/adr/`. Leia antes de propor algo que as contradiga.
 - **Pesquisas:** `docs/research/`.
 - **Trabalhos parecidos:** `docs/prior-art.md`.
-- **Trabalho da faculdade:** fica no repositório Bossmann007/Sledger (tag `pjbl-pucpr-2026`). Nunca altere nada lá.
+- **Trabalho da faculdade:** fica no repositório Bossmann007/Sledger (estado entregue no commit [`d6cbe82`](https://github.com/Bossmann007/Sledger/tree/d6cbe82)). Nunca altere nada lá.
 
 ## Modo atual: só planejamento
 - O fluxo é Wayfinder, com as skills estack: wayfinder, grilling, domain-modeling, grill-with-docs, research, prior-art-check e emode.
