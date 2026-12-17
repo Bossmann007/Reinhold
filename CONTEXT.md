@@ -11,8 +11,8 @@ O ledger de partida dobrada com as suas garantias, sem assumir quem é o dono da
 _Avoid_: core, engine, sistema
 
 **Ativo**:
-Uma moeda ou token que o ledger registra (por exemplo BTC ou USDC), com as suas casas decimais.
-_Avoid_: coin, asset, criptomoeda
+Uma moeda ou token que o motor registra (por exemplo BTC ou USDC), com as suas casas decimais.
+_Avoid_: asset, criptomoeda
 
 **Casas decimais**:
 Quantas casas depois da vírgula um ativo admite. Um valor com mais casas é recusado, nunca arredondado.

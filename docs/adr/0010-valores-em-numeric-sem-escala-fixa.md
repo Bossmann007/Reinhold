@@ -1,6 +1,6 @@
 # Valores em numeric sem escala fixa, com recusa acima das casas do ativo
 
-Os ativos têm de 6 a 24 casas decimais, e nenhum valor pode perder precisão (#12). Por isso todo valor é guardado em `numeric` sem precisão nem escala, que o PostgreSQL e o PGlite guardam exatamente como recebem. Cada ativo guarda as suas casas decimais. Um valor com mais casas do que o ativo permite é recusado, nunca arredondado:
+Os ativos têm de 6 a 24 casas decimais, e nenhum valor pode perder precisão ([#12](https://github.com/Bossmann007/reinhold/issues/12)). Por isso todo valor é guardado em `numeric` sem precisão nem escala, que o PostgreSQL e o PGlite guardam exatamente como recebem. Cada ativo guarda as suas casas decimais. Um valor com mais casas do que o ativo permite é recusado, nunca arredondado:
 
 - o motor recusa antes de gravar;
 - o banco confere de novo com `CHECK`, que também recusa `NaN`, `Infinity` e `-Infinity`. Uma coluna `numeric` sem escala aceita esses três, e `scale()` devolve nulo para eles, então um `CHECK (scale(v) <= n)` sozinho os deixa passar.
@@ -22,6 +22,6 @@ Rejeitados:
 
 - `numeric(p,24)` fixo, porque arredonda calado acima da 24ª casa e o motor teria de conferir de qualquer jeito.
 - Inteiro na menor unidade (satoshi, wei), porque a tabela fica ilegível e as casas do ativo passam a mudar o significado de saldos antigos.
-- Limitar a ativos de até 8 casas, porque contradiz a #12.
+- Limitar a ativos de até 8 casas, porque contradiz a [#12](https://github.com/Bossmann007/reinhold/issues/12).
 
-Consequências: o `CHECK` de valor finito entra junto do de casas em todo banco. `1.50` conta como 2 casas, então o motor normaliza o valor antes de conferir. A ficha de cada banco futuro diz o limite de dígitos dele (o DuckDB vai até 38).
+Consequências: o `CHECK` de valor finito entra junto do de casas em todo banco. `scale()` conta zeros à direita (`1.50` tem 2 casas); como o motor trata esses zeros fica para o desenho do esquema. A ficha de cada banco futuro diz o limite de dígitos dele (o DuckDB vai até 38).
