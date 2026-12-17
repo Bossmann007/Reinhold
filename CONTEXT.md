@@ -10,6 +10,14 @@ Showcase de segurança de código aberto sobre custódia de cripto: o ledger da 
 O ledger de partida dobrada com as suas garantias, sem assumir quem é o dono das contas.
 _Avoid_: core, engine, sistema
 
+**Ativo**:
+Uma moeda ou token que o motor registra (por exemplo BTC ou USDC), com as suas casas decimais.
+_Avoid_: asset, criptomoeda
+
+**Casas decimais**:
+Quantas casas depois da vírgula um ativo admite. Um valor com mais casas é recusado, nunca arredondado.
+_Avoid_: precisão, decimals, escala
+
 **Transação**:
 Um fato contábil gravado de uma vez, com pelo menos dois lançamentos que somam zero em cada ativo.
 _Avoid_: operação, movimento
