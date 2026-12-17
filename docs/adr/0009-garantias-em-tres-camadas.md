@@ -12,10 +12,10 @@ Regras do motor:
 
 - **Soma zero por ativo e pelo menos dois lançamentos.** O motor só aceita a transação inteira, numa chamada, e recusa a que tiver menos de dois lançamentos ou soma diferente de zero em algum ativo. No PGlite e no PostgreSQL, um constraint trigger adiado confere de novo a soma por ativo no COMMIT. O mínimo de lançamentos fica só no motor.
 - **Lançamentos não mudam.** O motor não tem operação de alterar nem de apagar; correção é estorno. Um trigger bloqueia UPDATE, DELETE e TRUNCATE nos lançamentos.
-- **Restrições declarativas.** O banco também declara o que consegue sem trigger: NOT NULL, CHECK de linha, chaves estrangeiras (inclusive a composta que prende o ativo do lançamento ao da conta) e UNIQUE.
+- **Restrições declarativas.** O banco também declara o que consegue sem trigger: NOT NULL, CHECK de linha, chaves estrangeiras (inclusive a composta que prende o ativo do lançamento ao da conta) e UNIQUE. A precisão dos valores fica para a #8, e o sinal do valor (positivo com débito e crédito, ou com sinal), para o desenho do esquema.
 - **Cadeia de hashes.** O motor calcula cada elo, com o hash anterior e o identificador do algoritmo. Um verificador independente recalcula a cadeia a partir dos dados, também no CI. A ponta sai do banco e é assinada; onde é publicada, com que algoritmo e com que frequência fica para a #9, junto com a raiz da prova de reservas.
 
-As regras do cenário da custodiante seguem as mesmas camadas: o código do cenário recusa, o banco declara o que couber e a cadeia expõe. O detalhe de cada regra fica para a modelagem do cenário.
+As regras do cenário da custodiante seguem as mesmas camadas: o código do cenário recusa, o banco declara o que couber e a cadeia expõe. O detalhe de cada regra fica para uma issue nova de modelagem do cenário da custodiante.
 
 Origens públicas:
 

@@ -16,7 +16,7 @@ _Avoid_: operação, movimento
 
 **Lançamento**:
 Uma linha de uma transação: uma conta, um ativo e um valor. Nunca é alterado nem apagado.
-_Avoid_: entrada, registro
+_Avoid_: entrada, item
 
 **Estorno**:
 Uma transação nova que anula outra. É a única forma de corrigir um lançamento.
