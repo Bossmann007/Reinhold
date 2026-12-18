@@ -8,7 +8,7 @@ Prior-art check de 17/12/2026. Busca no GitHub por estrelas; a licença está an
 | Motor | [formancehq/ledger](https://github.com/formancehq/ledger) (1,5k, MIT), [blnkfinance/blnk](https://github.com/blnkfinance/blnk) (630, Apache-2.0) | Modelo de contas e transações em várias moedas |
 | Motor | [pgr0ss/pgledger](https://github.com/pgr0ss/pgledger) (517, MIT) | Ledger de partida dobrada dentro do banco, com funções SQL |
 | Motor | [ChristoPy/izi-ledger](https://github.com/ChristoPy/izi-ledger) (51, MIT) | Soma zero e cadeia de hashes em SQLite: o mais perto da v2 |
-| Motor | [ledger/ledger](https://github.com/ledger/ledger) (6k), [beancount](https://github.com/bex-co/beancount-io) (1,4k, MIT) | Contabilidade pessoal local em texto puro |
+| Motor | [ledger/ledger](https://github.com/ledger/ledger) (6k, BSD-3), [beancount](https://github.com/beancount/beancount) (GPLv2, fora do núcleo); [bex-co/beancount-io](https://github.com/bex-co/beancount-io) é outro projeto (1,4k, MIT) | Contabilidade pessoal local em texto puro |
 | Cenário pessoal | [rotki/rotki](https://github.com/rotki/rotki) (4,1k, AGPL-3.0) | Contabilidade cripto local e privada; importação de várias redes |
 | Prova de reservas | [okx/proof-of-reserves](https://github.com/okx/proof-of-reserves) (MIT), [olalonde/proof-of-liabilities](https://github.com/olalonde/proof-of-liabilities) (MIT), [cakedefi/merkle-proof-tool](https://github.com/cakedefi/merkle-proof-tool) (MIT) | Formato da folha, árvore de Merkle Sum e verificador do cliente |
 | Pós-quântico | [open-quantum-safe/liboqs](https://github.com/open-quantum-safe/liboqs) (3,3k) e bindings Python/Rust (MIT/Apache) | Assinar a raiz da prova com ML-DSA ou SLH-DSA |
@@ -22,3 +22,5 @@ Prior-art check de 17/12/2026. Busca no GitHub por estrelas; a licença está an
 | Meme coin | [piccassol/rug-guard-dapp](https://github.com/piccassol/rug-guard-dapp) (MIT), [kukapay/honeypot-detector-mcp](https://github.com/kukapay/honeypot-detector-mcp) (MIT) | Sinais de rug pull e honeypot em tokens Solana e EVM |
 
 **Decisão:** adaptar, não construir do zero. Nenhum repositório junta motor, prova de reservas, autocustódia, nó e rastreio num lugar só, em português; esse é o espaço do Sledger. Repositórios com poucas estrelas ou sem licença servem só de ideia.
+
+Licenças conferidas em 18/12/2026 em [`docs/research/legal.md`](research/legal.md).

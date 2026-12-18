@@ -64,6 +64,30 @@ _Avoid_: auditoria
 Quem tem cripto guardado pela custodiante, conhecido só por um identificador opaco, sem nome nem documento.
 _Avoid_: usuário, titular, correntista
 
+**Captura**:
+O estado das dívidas e do saldo on-chain numa mesma altura de bloco, que dá origem a uma prova de reservas.
+_Avoid_: snapshot, foto, fechamento
+
+**Folha**:
+A parte da árvore da prova que representa um pedaço do saldo de um cliente numa captura, protegida por um nonce secreto.
+_Avoid_: leaf, registro do cliente
+
+**Prova de inclusão**:
+O que um cliente recebe para conferir sozinho que o seu saldo entrou na raiz publicada e que o total não foi diminuído.
+_Avoid_: comprovante, recibo
+
+**Prova de controle**:
+Mensagem assinada com a chave de cada endereço da carteira, mostrando que a custodiante controla aquele saldo on-chain.
+_Avoid_: prova de posse, prova de propriedade
+
+**Série de provas**:
+A sequência de provas de reservas publicadas, em que cada uma contém o hash da anterior.
+_Avoid_: histórico, arquivo
+
+**Teto do ativo**:
+O maior valor que um ativo admite num lançamento; acima dele, o valor é recusado.
+_Avoid_: limite, máximo
+
 **Depósito**:
 Entrada on-chain de um ativo para um cliente. Vira saldo disponível só depois das confirmações exigidas para o ativo.
 _Avoid_: aporte, recarga
