@@ -11,7 +11,7 @@ Regras do modelo:
   - a saída do terminal é copiada de uma execução real;
   - cada caso da tabela tem a fonte conferida (ADR 0013), e números só entram depois disso;
   - a coluna "Teste" vira link para o teste de cada caso, com o selo do CI (ADR 0014).
-- **Ainda em aberto:** o comando `atacar` do exemplo é uma proposta e precisa de decisão própria. O caso Flexcoin usa duas conexões, então só roda com um PostgreSQL configurado (ADR 0014).
+- **Comando do exemplo:** `atacar` foi decidido no ADR 0019. A corrida da Flexcoin usa duas conexões, então só roda com um PostgreSQL configurado; sem ele, o comando roda os dois saques em sequência e diz isso na saída. A saída mostra a camada que de fato recusou.
 - **Caminhos:** os links abaixo são relativos a `docs/` e mudam quando o texto for para a raiz.
 - **Teste dos 2 minutos:** alguém de fora lê por 2 minutos e depois explica, sem olhar:
   - o que o Reinhold é;
@@ -27,16 +27,16 @@ Regras do modelo:
 > A custodiante é uma demonstração: clientes, chaves e blockchain são simulados. Não é custódia real nem serviço financeiro.
 
 ```console
-$ npm run atacar -- flexcoin      # ilustrativo; precisa de um PostgreSQL configurado
+$ npm run atacar -- flexcoin      # ilustrativo; com REINHOLD_PG_URL apontando para um PostgreSQL
 
   Caso: dois saques ao mesmo tempo contra o mesmo saldo (Flexcoin, 2014)
 
   cliente c-7f3a          saldo disponível   1,00000000 BTC
   saque 1 (conexão 1)     0,60000000 BTC + taxa 0,00010000   → aceito
-  saque 2 (conexão 2)     0,60000000 BTC + taxa 0,00010000   → RECUSADO pelo motor: conta nunca negativa
-  saque 2 direto no banco                                    → RECUSADO pelo banco no COMMIT
+  saque 2 (conexão 2)     0,60000000 BTC + taxa 0,00010000   → passou pelo motor: leu o saldo antes do saque 1 gravar
+                                                             → RECUSADO pelo banco ao gravar: conta nunca negativa (R0001)
 
-  ✔ O golpe não passou: o motor e o banco recusaram.
+  ✔ O golpe não passou: o motor foi enganado pela corrida, e o banco recusou.
 ```
 
 O Reinhold é um ledger que **recusa** o que está errado, **confere de novo** no banco e **expõe** adulteração, até a feita pelo dono do banco, com a ponta da cadeia de hashes assinada fora dele. Cada caso abaixo aconteceu de verdade (colapsos de custodiante e uma falha do próprio Bitcoin) e virou um teste de ataque. Ele roda a cada push e PR e só passa se o Reinhold recusar o golpe.
@@ -44,12 +44,13 @@ O Reinhold é um ledger que **recusa** o que está errado, **confere de novo** n
 | Caso real | O que falhou | O que o Reinhold faz | Teste |
 |---|---|---|---|
 | FTX | Uma conta marcada para poder ficar negativa | A regra "nunca negativa" não muda depois que a conta é criada | (link) |
-| Flexcoin | Dois saques ao mesmo tempo contra o mesmo saldo | O motor recusa o segundo, e o banco confere de novo no COMMIT | (link) |
+| Flexcoin | Dois saques ao mesmo tempo contra o mesmo saldo | O banco trava a conta e recusa o segundo, mesmo quando o motor deixa passar | (link) |
 | QuadrigaCX | Saldo sem dinheiro de verdade por trás | Cada depósito fica ligado a uma saída on-chain, creditada uma vez só | (link) |
 | Mt. Gox | Saque dado como "perdido" e pago de novo (explicação alegada pela Mt. Gox) | O saque é reconhecido pelas moedas que gasta, não pelo identificador; a prova de reservas mostraria a falta | (link) |
 | Bitcoin, 2010 | Um valor grande demais criou moedas do nada | Cada ativo tem um teto | (link) |
 
 - **Roda na sua máquina:** `npm ci && npm test`, sem servidor e sem Docker.
+- **Desempenho medido, sem promessa:** tabela com as medições e as condições de cada uma (link; ADR 0021).
 - **Prova de reservas que o cliente confere sozinho,** assinada com criptografia pós-quântica (ML-DSA e SLH-DSA).
 - **Testado por ataque no CI:**
   - selo dos testes;
