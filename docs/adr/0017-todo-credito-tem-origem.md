@@ -26,6 +26,7 @@ Camadas (ADR 0009):
   - Um trigger adiado confere no COMMIT que toda transação com lançamento em conta de cliente tem a forma do registro que a sustenta.
   - Outro trigger confere, do lado dos registros, que cada depósito, retenção, confirmação e liberação aponta para uma transação com a forma certa. Isso impede, por exemplo, uma retenção apontando para a transação de um depósito.
   - Os registros de depósito e de saque não mudam nem são apagados: um trigger recusa UPDATE, DELETE e TRUNCATE neles. A única exceção é o encerramento do saque, que preenche uma vez a transação de confirmação ou de liberação e o valor enviado, antes vazios. Assim, um saque não é encerrado duas vezes (ADR 0011), e uma saída on-chain não volta a ficar livre para outro crédito.
+  - Cada cliente tem uma só conta disponível e uma só conta em saque por ativo (ADR 0011), e o banco declara isso como único. Assim, uma liberação não pode cair numa segunda conta do mesmo cliente.
   - Cada transação é sustentada por um registro só: a mesma transação não pode ser depósito e retenção ao mesmo tempo.
   - O banco também declara que o valor enviado não passa do retido, que a mesma saída on-chain não é creditada duas vezes e que a conta em saque é nunca negativa.
 - **Verificador:** refaz a mesma conferência a partir dos dados exportados, sem confiar no banco.
