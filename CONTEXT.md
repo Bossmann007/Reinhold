@@ -46,6 +46,14 @@ _Avoid_: auditor, validador
 Conta cujo saldo o motor não deixa ficar abaixo de zero, como o saldo disponível de um cliente.
 _Avoid_: conta com limite, saldo protegido
 
+**Teste de ataque**:
+Teste que tenta quebrar uma regra e só passa se o Reinhold recusar ou acusar a tentativa com o erro esperado.
+_Avoid_: teste negativo, pentest
+
+**Semente de dados**:
+Número que gera sempre os mesmos dados sintéticos, para que uma falha se reproduza em qualquer máquina. Não tem relação com a frase-semente.
+_Avoid_: seed, semente aleatória
+
 **Cenário**:
 Uma forma de usar o motor: o da custodiante (contas de clientes, prova de reservas) ou o pessoal (as carteiras da própria pessoa).
 _Avoid_: modo, versão
@@ -87,6 +95,10 @@ _Avoid_: histórico, arquivo
 **Teto do ativo**:
 O maior valor que um ativo admite num lançamento; acima dele, o valor é recusado.
 _Avoid_: limite, máximo
+
+**Museu dos colapsos**:
+Conjunto de testes de ataque, um por caso real de perda de fundos (colapso de custodiante ou falha de protocolo), cada um com a fonte e as regras que o impedem.
+_Avoid_: hall da vergonha, casos famosos
 
 **Depósito**:
 Entrada on-chain de um ativo para um cliente. Vira saldo disponível só depois das confirmações exigidas para o ativo.
