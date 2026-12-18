@@ -2,11 +2,11 @@
 
 O cenário da custodiante é uma demonstração: quem roda o Reinhold faz o papel da custodiante, com clientes fictícios, para mostrar as garantias do motor e a prova de reservas (ADR 0001). Por isso ele tem só o necessário:
 
-- **Fluxos:** depósito, saque em duas etapas e prova de reservas. Transferência entre clientes, taxas cobradas pela custodiante e carteira quente e fria ficam para depois.
+- **Fluxos:** depósito, saque em duas etapas e prova de reservas. Transferência entre clientes e taxas cobradas pela custodiante ficam para depois.
 - **Contas:** para cada ativo, o cliente tem uma conta disponível e uma em saque, as duas dívidas da custodiante com ele; a custodiante tem uma conta de carteira. Quais endereços compõem a carteira, e como o saldo deles é lido, fica para a #9.
 - **Saque:** a reserva é uma transação que move o valor do disponível para o em saque. A confirmação tira do em saque e da carteira; a liberação devolve ao disponível. O motor continua só com transações imutáveis.
-- **Conta nunca negativa:** é propriedade de conta no motor, não regra do cenário. O motor recusa, o banco confere de novo no COMMIT, e o teste de ataque são dois saques concorrentes disputando o mesmo saldo. Como travar a conta no PostgreSQL com várias conexões fica para o esquema, com esse teste como critério.
-- **Depósito:** vira saldo disponível numa transação só, depois das confirmações exigidas para o ativo. A prova mede dívidas e reservas na mesma altura de bloco (#9).
+- **Conta nunca negativa:** é propriedade de conta no motor, não regra do cenário. O cenário marca como nunca negativas as contas disponíveis dos clientes. O motor recusa, o banco confere de novo no COMMIT, e o teste de ataque são dois saques concorrentes disputando o mesmo saldo. Como travar a conta no PostgreSQL com várias conexões fica para o esquema, com esse teste como critério.
+- **Depósito:** vira saldo disponível numa transação só, depois das confirmações exigidas para o ativo. A prova mede as dívidas e o saldo on-chain na mesma altura de bloco (#9).
 - **Taxa de rede:** o cliente paga. A reserva cobre o valor mais uma taxa estimada; na confirmação, a taxa real sai da reserva e a sobra volta ao disponível. A custodiante nunca monta a saída com taxa acima da reservada: se a rede encareceu, ela espera ou libera o saque.
 - **Cliente:** só um identificador opaco. Nome, documento e KYC ficam fora do Reinhold.
 
@@ -25,6 +25,7 @@ Rejeitados:
 - Reserva como registro com estado fora do ledger, porque cria uma segunda fonte de verdade fora da cadeia de hashes.
 - Transferência pendente dentro do motor, porque põe estado num motor neutro por causa de um cenário (ADR 0004).
 - Nome e documento do cliente, porque o Reinhold passaria a guardar dado pessoal (ADR 0003).
-- Custodiante pagando a taxa de rede, por escolha do Enzo: o cliente paga, como em corretoras.
+- Custodiante pagando a taxa de rede, por escolha do Enzo.
+- Uma conta por carteira (quente e fria) ou por endereço, porque acrescenta fluxos que a demonstração não precisa.
 
-Consequências: o ledger da carteira bate com o on-chain, porque a taxa sai da carteira junto com o valor. O ledger pessoal, depois, reaproveita o motor e a conta nunca negativa sem nada deste cenário.
+Consequências: ao fechar um saque, a carteira no ledger diminui o mesmo que a on-chain, porque a taxa sai junto com o valor. Depósitos ainda sem as confirmações exigidas já estão on-chain e ainda não no ledger; a regra de corte da #9 trata essa diferença. O ledger pessoal, depois, reaproveita o motor e a conta nunca negativa sem nada deste cenário.
