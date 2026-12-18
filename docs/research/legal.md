@@ -5,7 +5,7 @@ Pesquisa feita em 18 de dezembro de 2026. Registra fatos com fonte; a decisão f
 Marcação de cada afirmação:
 
 - **[lido]**: abri o texto e li o trecho. Licenças: arquivo LICENSE do repositório em `raw.githubusercontent.com`, ramo padrão (`HEAD`), em 18/12/2026. Leis e resoluções: espelho no GitHub [Kyll-afk/leis-digitais-br](https://github.com/Kyll-afk/leis-digitais-br), commit `d488f8e` (30/11/2026), que converte textos de `normas.leg.br` e do DOU baixados em outubro de 2026. É conversão automática de terceiro, não o Diário Oficial.
-- **[busca]**: vi o trecho só no resultado de uma busca; a página foi bloqueada pela rede deste ambiente (planalto.gov.br, gov.br, bcb.gov.br, pucpr.br).
+- **[busca]**: vi o trecho só no resultado de uma busca; a página foi bloqueada pela rede deste ambiente (planalto.gov.br, gov.br, bcb.gov.br, site da universidade).
 - **[não verifiquei]**: não confirmei em fonte primária.
 
 ## Resumo
@@ -17,7 +17,7 @@ Marcação de cada afirmação:
 - **Regulação cripto:** só pessoa jurídica autorizada pode prestar serviço de ativos virtuais, e custódia é um desses serviços (Lei 14.478/2022, arts. 2º e 5º, IV) [lido]. O Banco Central é o regulador (Decreto 11.563/2023) [lido]. A Resolução BCB 520/2025 define "prova de reservas" (art. 2º, XIII), exige política de segregação com métodos de prova de reservas (art. 30) e entra em vigor em 2/2/2026 (art. 92) [lido].
 - **Nome:** a expressão "Sociedade Prestadora de Serviços de Ativos Virtuais" é privativa dessas sociedades (Res. BCB 520, art. 15, § 1º) [lido].
 - **Marca:** a propriedade vem do registro no INPI (Lei 9.279, art. 129). Não é registrável nome de família de terceiro sem consentimento (art. 124, XV), nem imitação de marca alheia no mesmo ramo (art. 124, XIX) [lido]. A base do INPI não abriu daqui [não verifiquei].
-- **Autoria:** ideias, métodos, sistemas e "regras para realizar atos mentais, jogos ou negócios" não são protegidos por direito autoral (Lei 9.610, art. 8º, I e II) [lido]. Software de bolsista ou estagiário segue a regra do empregador (Lei 9.609, art. 4º, § 3º) [lido]. A Resolução PUCPR 351/2022 é uma política de inovação; não consegui abrir o texto [busca].
+- **Autoria:** ideias, métodos, sistemas e "regras para realizar atos mentais, jogos ou negócios" não são protegidos por direito autoral (Lei 9.610, art. 8º, I e II) [lido]. Software de bolsista ou estagiário segue a regra do empregador (Lei 9.609, art. 4º, § 3º) [lido]. A resolução da universidade sobre inovação é uma política de inovação; não consegui abrir o texto [busca].
 
 ## 1. Licenças de terceiros
 
@@ -138,10 +138,10 @@ Lei 9.610/1998 (direitos autorais), texto compilado no espelho [lido]:
 - Não são protegidos "as idéias, procedimentos normativos, sistemas, métodos, projetos ou conceitos matemáticos como tais" nem "os esquemas, planos ou regras para realizar atos mentais, jogos ou negócios" (art. 8º, I e II). Também não é protegido o aproveitamento industrial ou comercial das ideias de uma obra (art. 8º, VII).
 - Autor é a pessoa física criadora (art. 11). A proteção independe de registro (art. 18). Os direitos morais e patrimoniais pertencem ao autor (art. 22).
 
-PUCPR:
+Universidade:
 
 - A Resolução 351/2022 do CONSUN aprova a Política de Inovação Tecnológica e trata de gestão de propriedade intelectual e transferência de tecnologia [busca].
-- O PDF fica em `hotmilk.pucpr.br`, bloqueado aqui. Não sei se a resolução trata de trabalho de disciplina ou de aluno sem vínculo [não verifiquei].
+- O PDF fica em site da universidade, bloqueado aqui. Não sei se a resolução trata de trabalho de disciplina ou de aluno sem vínculo [não verifiquei].
 
 ## 6. DCO e CLA
 
@@ -166,7 +166,7 @@ CLA:
 - A Lei 9.609 e a Lei 14.478 estão no espelho em "publicação original", não em texto compilado.
 - Resolução BCB 521/2025 e o voto de 2026 que altera o art. 88 da Resolução 520.
 - Regulamentos da ANPD sobre anonimização, encarregado e incidentes.
-- Resolução PUCPR 351/2022 e qualquer regra da PUCPR sobre trabalhos de disciplina.
+- resolução de inovação da universidade e qualquer regra da universidade sobre trabalhos de disciplina.
 - Busca de "Reinhold" no INPI, classes 9 e 42, e em bases de outros países.
 - Arquivo `LICENSE-APACHE` do liboqs-rust e as licenças das subpastas do liboqs.
 - Licença de cada dependência transitiva das bibliotecas listadas.
@@ -178,5 +178,5 @@ CLA:
 - Como o ledger imutável convive com o pedido de correção e eliminação do art. 18, quando uma custodiante real usar o Reinhold?
 - O README precisa dizer que a custodiante é fictícia e que o Reinhold não é prestadora autorizada nem substitui a prova de reservas exigida pelo BC?
 - Algum código MPL-2.0 da BitMEX entra, ou só a ideia? Se entrar, fica em arquivo separado?
-- O que a Resolução PUCPR 351/2022 diz sobre trabalho de disciplina, e isso muda algo para um repositório reescrito do zero?
+- O que a resolução de inovação da universidade diz sobre trabalho de disciplina, e isso muda algo para um repositório reescrito do zero?
 - Quando fazer a busca no INPI, e em quais classes?

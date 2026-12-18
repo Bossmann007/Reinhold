@@ -25,7 +25,7 @@ Detalhes:
 - **Corte:** dívidas e saldo on-chain na mesma altura de bloco. Um depósito ainda sem as confirmações exigidas está no lado on-chain e não no das dívidas, o que deixa a prova do lado conservador.
 - **On-chain da demonstração:** uma cadeia simulada, gerada por semente, com saídas por endereço e altura de bloco, e chaves geradas na hora. Não há nó próprio nem fundo real; a demonstração prova o formato e a verificação, não custódia de verdade.
 - **Publicação:** o pacote é um arquivo estático, publicado num lugar único e público. Na demonstração, uma release imutável do GitHub. O verificador compara a raiz recebida com a publicada. Carimbo de tempo no Bitcoin (OpenTimestamps) fica para depois: as bibliotecas oficiais são LGPL-3.0 e ele não impede mostrar raízes diferentes ao mesmo tempo.
-- **Frequência:** a demonstração gera a prova quando pedida. Para referência, a Res. BCB 520/2025 pede prova mensal ao Banco Central (`docs/research/legal.md`).
+- **Frequência:** a demonstração gera a prova quando pedida. Para referência, a Res. BCB 520/2025 exige, como regra de transição, prova mensal de quem já operava (art. 88, III, d; `docs/research/legal.md`).
 - **Biblioteca:** `@noble/post-quantum` (MIT) faz as duas assinaturas, e a `cryptography` do Python verificou de forma independente a ML-DSA-65 gerada por ela. Ela não tem auditoria independente nem é de tempo constante; com chaves sintéticas isso é aceitável e fica declarado.
 
 O que a prova não garante, e o README declara: dívidas fora do ledger, ativos emprestados ou com ônus, que os fundos continuem lá no dia seguinte, a segurança das chaves reais (a demonstração não tem nenhuma) e a inclusão de quem não confere.
@@ -37,6 +37,6 @@ Rejeitados:
 - Relatório sem prova de inclusão, porque não cobre a custodiante mentindo (ADR 0009).
 - Árvore comum com total ao lado, porque o total não fica preso à raiz.
 - Prova de conhecimento zero, por peso; fica como evolução.
-- Assinatura só clássica, porque contradiz a frase de destino (ADR 0001), e só uma família pós-quântica, porque os reticulados foram enfraquecidos em teoria em dezembro de 2026.
+- Assinatura só clássica, porque contradiz a frase de destino (ADR 0001), e só uma família pós-quântica, porque os reticulados foram enfraquecidos em teoria no fim de 2026 (`docs/research/post-quantum-2026.md`).
 
 Consequências: a demonstração não é custódia real e não usa o nome reservado às prestadoras de serviços de ativos virtuais. O carimbo de tempo e a prova de conhecimento zero ficam como evolução. A troca de algoritmo é possível porque cada assinatura e cada hash dizem qual algoritmo usaram.
