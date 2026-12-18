@@ -25,14 +25,15 @@ Camadas (ADR 0009):
 - **Banco:**
   - Um trigger adiado confere no COMMIT que toda transação com lançamento em conta de cliente tem a forma do registro que a sustenta.
   - Outro trigger confere, do lado dos registros, que cada depósito, retenção, confirmação e liberação aponta para uma transação com a forma certa. Isso impede, por exemplo, uma retenção apontando para a transação de um depósito.
-  - Um saque não é encerrado duas vezes (ADR 0011).
+  - Os registros de depósito e de saque não mudam nem são apagados: um trigger recusa UPDATE, DELETE e TRUNCATE neles. A única exceção é o encerramento do saque, que preenche uma vez a transação de confirmação ou de liberação e o valor enviado, antes vazios. Assim, um saque não é encerrado duas vezes (ADR 0011), e uma saída on-chain não volta a ficar livre para outro crédito.
+  - Cada transação é sustentada por um registro só: a mesma transação não pode ser depósito e retenção ao mesmo tempo.
   - O banco também declara que o valor enviado não passa do retido, que a mesma saída on-chain não é creditada duas vezes e que a conta em saque é nunca negativa.
 - **Verificador:** refaz a mesma conferência a partir dos dados exportados, sem confiar no banco.
 - **Prova de reservas:** o banco não sabe se a saída on-chain existe nem se o valor dela é o registrado, porque a v2 não tem nó próprio. Um depósito com saída inventada ou com valor maior aumenta as dívidas sem aumentar o saldo on-chain, e a prova de reservas mostra a falta (ADR 0012). Limite declarado: a falta só aparece se for maior que a sobra que a custodiante tiver on-chain.
 
 Teste de ataque (ADR 0014): cada caso recusado da evidência abaixo, e na prova um depósito com saída inexistente ou com valor maior na cadeia simulada. O caso QuadrigaCX do museu dos colapsos é o crédito sem depósito.
 
-Evidência (teste descartável, PGlite 0.6.3; os ataques vieram da revisão independente):
+Evidência (teste descartável, PGlite 0.6.3; os ataques vieram das duas rodadas de revisão independente):
 
 | Caso | Resultado |
 |---|---|
@@ -47,13 +48,19 @@ Evidência (teste descartável, PGlite 0.6.3; os ataques vieram da revisão inde
 | retenção apontando para a transação de um depósito | recusado (`P0004`) |
 | transferência entre clientes | recusado (`P0004`) |
 | mesma saída on-chain creditada de novo | recusado (`23505`) |
-| fechar o mesmo saque de novo | recusado (`P0005`) |
+| encerrar o mesmo saque de novo | recusado (`P0006`) |
+| mudar a saída on-chain de um registro de depósito | recusado (`P0006`) |
+| apagar ou truncar os registros de depósito | recusado (`P0006`) |
+| apagar um saque liberado e liberá-lo de novo com outro registro | recusado (`P0006`) |
+| mudar o valor retido de um saque aberto | recusado (`P0006`) |
+| a mesma transação como depósito e retenção | recusado (`P0004`) |
 | valor enviado maior que o retido | recusado (`23514`) |
 
 Origens públicas: o caso QuadrigaCX em `docs/research/custody-failures-and-method.md` (relatório da Ontario Securities Commission, só por imprensa; precisa ser conferido antes do README); constraint triggers adiados em [create_trigger.sgml](https://github.com/postgres/postgres/blob/master/doc/src/sgml/ref/create_trigger.sgml); transferências em duas fases do TigerBeetle, em que a conclusão não passa do valor pendente ([transfer.md](https://github.com/tigerbeetle/tigerbeetle/blob/main/docs/reference/transfer.md)).
 
 Rejeitados:
 - Conferir só que o crédito tem um registro, porque a revisão mostrou cinco formas de passar com registro falso ou com valor errado.
+- Registros de cenário editáveis, porque a segunda revisão creditou três vezes a mesma saída on-chain trocando ou apagando o registro.
 - Uma lista de tipos de transação dentro do motor, porque o motor é neutro (ADR 0004); quem sabe o que é depósito é o cenário.
 - Conferir no banco se a saída existe na blockchain, porque o banco não tem a blockchain. Quem confere é a prova.
 - Crédito manual "de ajuste", porque é exatamente o caminho do caso QuadrigaCX.
