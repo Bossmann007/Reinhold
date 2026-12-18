@@ -1,0 +1,65 @@
+# Interface: biblioteca, linha de comando e verificador do cliente
+
+A v2 não tem servidor próprio nem serviço hospedado com dados (ADR 0003). Ela tem três partes, e cada pessoa roda tudo na própria máquina:
+
+1. **Biblioteca:** o motor e o cenário da custodiante, como módulos JavaScript que qualquer programa importa. Os testes exercitam essa parte (ADR 0014).
+2. **Linha de comando `reinhold`:**
+   - cria o banco, roda o cenário, gera a prova de reservas, verifica a cadeia e roda a demonstração dos golpes (ADR 0019);
+   - usa PGlite por padrão e PostgreSQL quando recebe o endereço de um (ADR 0005);
+   - na v2 roda a partir do repositório clonado: o executável é `bin/reinhold.js` e cada comando tem um atalho `npm run` (por exemplo, `npm run atacar -- flexcoin`).
+3. **Verificador do cliente:** a página estática em que o cliente confere a prova de reservas.
+   - O cliente escolhe na página o pacote da prova publicado e a própria prova de inclusão. A página confere a raiz, a soma, as duas assinaturas e a série (ADR 0012).
+   - O código é um módulo à parte, separado do motor e do cenário. Ele não importa nada do motor nem de `node:`, e um teste confere essas importações. Assim o mesmo arquivo roda no navegador e na linha de comando, que é como o CI o testa.
+   - A página não roda aberta como arquivo local (`file://`), porque o navegador bloqueia módulos ali. Ela é servida pelo GitHub Pages, a partir da release, ou localmente com `reinhold verificar --pagina`.
+   - As dependências (como `@noble/post-quantum`) vão copiadas junto da página, com um mapa de importação. A página não busca nada fora dela.
+   - Política de segurança de conteúdo com `connect-src 'none'`: nada que o cliente escolhe sai do navegador.
+   - A cópia atestada é a do arquivo da release (ADR 0015). A página do GitHub Pages é publicada a partir desse mesmo arquivo, e a página mostra o hash dele.
+   - Limites: arquivo da prova até 50 MB e verificação de uma prova de inclusão por vez.
+
+**Linguagem:** JavaScript em módulos ES, com tipos em comentários JSDoc conferidos pelo TypeScript no CI (`tsc --noEmit`, com `checkJs` no `tsconfig.json`).
+- O mesmo arquivo roda no Node e no navegador, sem etapa de compilação. Isso importa para o verificador do cliente, que precisa ser o mesmo código nos dois lugares.
+- Ferramentas só de desenvolvimento: `typescript` (Apache-2.0) e `@types/node` (MIT, que traz `undici-types`, também MIT). Elas não vão no que é entregue.
+
+**Idioma:**
+- Toda mensagem existe em português e em inglês, num catálogo por idioma. Um teste confere que os dois catálogos têm as mesmas chaves.
+- A linha de comando escolhe o idioma nesta ordem: `--idioma` (apelido `--lang`), `LC_ALL`, `LC_MESSAGES`, `LANG` e o idioma do `Intl`. Se não reconhecer nenhum, usa inglês.
+- A página escolhe pelo idioma do navegador e tem um botão para trocar.
+- Os comandos têm nome em português e apelido em inglês (`verificar` e `verify`).
+
+**Catálogo de recusas:** um catálogo só liga as três formas de dizer o mesmo erro.
+
+| Código | Motor | Banco | Exemplo |
+|---|---|---|---|
+| `R0001` | saldo ficaria negativo | `23514` no `CHECK` da conta | saque maior que o saldo |
+| `R0002` | saldo mudou fora de lançamento | `RH001` no trigger do saldo | UPDATE direto no saldo |
+| `R0003` | transação de cliente fora da forma | `RH002` nos triggers do ADR 0017 | crédito sem depósito |
+| `R0004` | registro do cenário não muda | `RH003` nos triggers do ADR 0017 | apagar um depósito |
+| `R0005` | mesma saída on-chain duas vezes | `23505` na restrição única | o mesmo depósito duas vezes |
+
+- O código `R` é estável, e o texto pode mudar sem quebrar teste.
+- Os testes conferem o código e o nome da restrição ou do trigger que recusou, não só o SQLSTATE, porque `23514` vale para qualquer `CHECK`.
+- Os triggers do projeto usam a classe própria `RH`, e não a classe `P0` do PL/pgSQL, onde `P0003` e `P0004` já têm outro sentido (`too_many_rows` e `assert_failure`). Este ADR corrige os ADRs 0016 e 0017 nesse ponto.
+- A lista acima é a inicial. Cada nova regra entra no catálogo com o seu código.
+
+Origens públicas:
+- PGlite roda no navegador e no Node: [README do PGlite](https://github.com/electric-sql/pglite/blob/main/README.md);
+- conferência de tipos em JavaScript com JSDoc: [TypeScript, JS Projects Utilizing TypeScript](https://github.com/microsoft/TypeScript-Website/blob/v2/packages/documentation/copy/en/javascript/Intro%20to%20JS%20with%20TS.md);
+- execução de TypeScript pelo Node ainda instável e recusada dentro de `node_modules`: [typescript.md](https://github.com/nodejs/node/blob/v22.x/doc/api/typescript.md);
+- códigos de erro já usados pelo PostgreSQL: [errcodes.txt](https://github.com/postgres/postgres/blob/master/src/backend/utils/errcodes.txt).
+
+Rejeitados:
+- Aplicativo web com servidor, porque contradiz "cada pessoa roda o seu" (ADR 0003) e põe dados de cliente num servidor.
+- Só biblioteca, porque o visitante não teria como ver nada funcionando sem escrever código.
+- Verificador só na linha de comando, porque o cliente da demonstração não é desenvolvedor.
+- TypeScript compilado, porque acrescenta etapa de build e duas versões do verificador.
+- Página que roda aberta como arquivo local, porque o navegador bloqueia módulos em `file://` (teste abaixo).
+- Mensagens só em inglês, porque contradiz o projeto bilíngue (ADR 0001).
+
+Evidência (teste descartável, Chromium sem interface, `@noble/post-quantum` 0.8.0 copiado ao lado da página, com mapa de importação):
+- servida por HTTP: assinatura ML-DSA-65 válida aceita, mensagem trocada recusada, SLH-DSA-SHA2-128s aceita, e um `fetch` externo bloqueado pela política `connect-src 'none'`;
+- aberta como `file://`: o navegador bloqueou o módulo e nada rodou.
+
+Consequências:
+- Entram no glossário "Verificador do cliente" e "Catálogo de recusas".
+- A interface gráfica do cenário inteiro fica para depois da v2.
+- Publicar no npm também fica para depois. Quando houver pacote, o verificador do cliente é publicado junto e atestado da mesma forma.

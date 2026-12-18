@@ -42,6 +42,14 @@ _Avoid_: cabeça, head, topo
 Programa independente do motor que recalcula a cadeia a partir dos dados e diz se ela bate com a ponta.
 _Avoid_: auditor, validador
 
+**Verificador do cliente**:
+Página estática, separada do motor e do cenário, em que o cliente confere sozinho a prova de reservas e a própria inclusão. Nada do que ele escolhe sai do navegador.
+_Avoid_: auditor, app do cliente
+
+**Catálogo de recusas**:
+Lista que liga cada recusa a um código estável (como `R0002`), ao erro do motor e ao erro do banco, com o nome da restrição ou do trigger.
+_Avoid_: lista de erros, error codes
+
 **Saldo**:
 A soma dos lançamentos de uma conta.
 _Avoid_: balanço, total da conta
@@ -65,6 +73,22 @@ _Avoid_: perímetro, borda
 **Modelo de ameaça**:
 Lista das ameaças em cada fronteira de confiança, com a regra que cobre cada uma, o teste que a prova ou a declaração de que fica fora.
 _Avoid_: análise de risco, threat model
+
+**Papel do banco**:
+Identidade de conexão do PostgreSQL com direitos definidos: `reinhold_dono` cria e migra o esquema; `reinhold_motor` é com quem o motor se conecta, sem poder alterar lançamentos nem desligar triggers.
+_Avoid_: perfil, login, role
+
+**Operador**:
+Quem roda o Reinhold e registra transações. Aparece na cadeia só como um pseudônimo configurado na instalação.
+_Avoid_: admin, responsável
+
+**Trilha de auditoria**:
+O registro de quando, por quem e a partir de qual pedido cada transação foi gravada. Na v2 é a própria cadeia de hashes, sem registro separado.
+_Avoid_: log de auditoria, audit log
+
+**Escala de referência**:
+O volume em que o desempenho é medido e publicado: 100 mil transações e 10 mil clientes. Não é um alvo.
+_Avoid_: meta, benchmark, carga
 
 **Cenário**:
 Uma forma de usar o motor: o da custodiante (contas de clientes, prova de reservas) ou o pessoal (as carteiras da própria pessoa).

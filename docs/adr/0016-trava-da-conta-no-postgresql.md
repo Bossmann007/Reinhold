@@ -24,7 +24,7 @@ Evidência (teste descartável, PostgreSQL 16.15 local e PGlite 0.6.3 com Postgr
 - Oito saques de 0,2 contra 1,0, em oito conexões, em 30 rodadas: sempre exatamente 5 aceitos; saldo final 0.
 - Controle sem trava, com o motor "confere e depois grava": saldo negativo em 50 de 50 rodadas.
 - Com `FOR UPDATE` no lugar de `FOR NO KEY UPDATE`: impasse (`40P01`) em 46 a 48 de 50 rodadas, nos dois testes e nas duas execuções. Com `FOR NO KEY UPDATE`: 0 impasses. Sem a trava explícita, o teste de ordem cruzada também deu 0 impasses; a trava em ordem fica porque a documentação não garante a ordem do UPDATE e recomenda travar sempre na mesma ordem.
-- Recusados com `P0003`: UPDATE direto no saldo, conta criada com saldo 1000 e mudança de saldo feita por um trigger de outra tabela.
+- Recusados com `RH001`: UPDATE direto no saldo, conta criada com saldo 1000 e mudança de saldo feita por um trigger de outra tabela. O código é da classe própria do projeto, `RH`. A primeira versão deste ADR usava `P0003`, que o PL/pgSQL já usa para outro erro, e o ADR 0018 trocou.
 - Lançamento com `NaN`: recusado pelo `CHECK` do saldo. No esquema real, o `CHECK` do ADR 0010 já recusa no lançamento.
 - No PGlite: o segundo saque de 0,6 foi recusado (`23514`); debitar 1 e creditar 0,9 na mesma conta, num INSERT só, foi aceito.
 - Sob REPEATABLE READ (teste da revisão), um segundo saque que cabia no saldo foi recusado por erro de serialização (`40001`). Por isso o esquema exige READ COMMITTED.
