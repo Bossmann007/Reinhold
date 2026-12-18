@@ -69,15 +69,15 @@ Entrada on-chain de um ativo para um cliente. Vira saldo disponível só depois 
 _Avoid_: aporte, recarga
 
 **Saque**:
-Saída on-chain de um ativo a pedido de um cliente, em duas etapas: reserva e depois confirmação ou liberação.
+Saída on-chain de um ativo a pedido de um cliente, em duas etapas: retenção e depois confirmação ou liberação.
 _Avoid_: retirada, resgate
 
-**Reserva**:
+**Retenção**:
 Transação que move o valor do saque e a taxa de rede estimada do saldo disponível do cliente para o saldo em saque, enquanto o saque não termina.
-_Avoid_: bloqueio, hold
+_Avoid_: reserva, bloqueio, hold
 
 **Liberação**:
-Transação que devolve ao saldo disponível a reserva de um saque que não foi concluído.
+Transação que devolve ao saldo disponível a retenção de um saque que não foi concluído.
 _Avoid_: cancelamento, estorno
 
 ### Autocustódia
