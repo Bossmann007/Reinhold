@@ -42,6 +42,10 @@ _Avoid_: cabeça, head, topo
 Programa independente do motor que recalcula a cadeia a partir dos dados e diz se ela bate com a ponta.
 _Avoid_: auditor, validador
 
+**Conta nunca negativa**:
+Conta cujo saldo o motor não deixa ficar abaixo de zero, como o saldo disponível de um cliente.
+_Avoid_: conta com limite, saldo protegido
+
 **Cenário**:
 Uma forma de usar o motor: o da custodiante (contas de clientes, prova de reservas) ou o pessoal (as carteiras da própria pessoa).
 _Avoid_: modo, versão
@@ -55,6 +59,22 @@ _Avoid_: carteira, banco de dados
 **Prova de reservas**:
 Comparação publicada entre o que a custodiante deve aos clientes e o que ela controla on-chain.
 _Avoid_: auditoria
+
+**Depósito**:
+Entrada on-chain de um ativo para um cliente. Vira saldo disponível só depois das confirmações exigidas para o ativo.
+_Avoid_: aporte, recarga
+
+**Saque**:
+Saída on-chain de um ativo a pedido de um cliente, em duas etapas: reserva e depois confirmação ou liberação.
+_Avoid_: retirada, resgate
+
+**Reserva**:
+Transação que move o valor do saldo disponível do cliente para o saldo em saque enquanto o saque não termina.
+_Avoid_: bloqueio, hold
+
+**Liberação**:
+Transação que devolve ao saldo disponível o valor de um saque cuja saída falhou.
+_Avoid_: cancelamento, estorno
 
 ### Autocustódia
 
