@@ -47,7 +47,7 @@ Conta cujo saldo o motor não deixa ficar abaixo de zero, como o saldo disponív
 _Avoid_: conta com limite, saldo protegido
 
 **Teste de ataque**:
-Teste que tenta quebrar uma regra e só passa se a recusa vier com o erro esperado.
+Teste que tenta quebrar uma regra e só passa se o Reinhold recusar ou acusar a tentativa com o erro esperado.
 _Avoid_: teste negativo, pentest
 
 **Semente de dados**:
@@ -97,7 +97,7 @@ O maior valor que um ativo admite num lançamento; acima dele, o valor é recusa
 _Avoid_: limite, máximo
 
 **Museu dos colapsos**:
-Conjunto de testes de ataque, um por colapso real de custódia, cada um com a fonte e a regra que o impede.
+Conjunto de testes de ataque, um por caso real de perda de fundos (colapso de custodiante ou falha de protocolo), cada um com a fonte e as regras que o impedem.
 _Avoid_: hall da vergonha, casos famosos
 
 **Depósito**:
