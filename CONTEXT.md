@@ -42,6 +42,10 @@ _Avoid_: cabeça, head, topo
 Programa independente do motor que recalcula a cadeia a partir dos dados e diz se ela bate com a ponta.
 _Avoid_: auditor, validador
 
+**Saldo**:
+A soma dos lançamentos de uma conta, guardada junto da conta e atualizada só por lançamento.
+_Avoid_: balanço, total da conta
+
 **Conta nunca negativa**:
 Conta cujo saldo o motor não deixa ficar abaixo de zero, como o saldo disponível de um cliente.
 _Avoid_: conta com limite, saldo protegido
