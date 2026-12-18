@@ -43,7 +43,7 @@ Programa independente do motor que recalcula a cadeia a partir dos dados e diz s
 _Avoid_: auditor, validador
 
 **Saldo**:
-A soma dos lançamentos de uma conta, guardada junto da conta e atualizada só por lançamento.
+A soma dos lançamentos de uma conta.
 _Avoid_: balanço, total da conta
 
 **Conta nunca negativa**:
@@ -123,6 +123,10 @@ _Avoid_: retirada, resgate
 **Retenção**:
 Transação que move o valor do saque e a taxa de rede estimada do saldo disponível do cliente para o saldo em saque, enquanto o saque não termina.
 _Avoid_: reserva, bloqueio, hold
+
+**Confirmação do saque**:
+Transação que encerra um saque enviado: tira a retenção do saldo em saque, desconta da carteira o valor enviado com a taxa real e devolve a sobra ao saldo disponível.
+_Avoid_: liquidação, baixa
 
 **Liberação**:
 Transação que devolve ao saldo disponível a retenção de um saque que não foi concluído.
