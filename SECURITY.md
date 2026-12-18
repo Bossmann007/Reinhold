@@ -10,7 +10,7 @@ O Reinhold está em planejamento e ainda não tem código nem release. Esta pol�
 
 ### Como reportar
 
-Use o reporte privado de vulnerabilidade do GitHub: aba **Security**, botão **Report a vulnerability** em <https://github.com/Bossmann007/reinhold/security/advisories/new>. Não abra issue pública para falha de segurança.
+Use o reporte privado de vulnerabilidade do GitHub: aba **Security**, botão **Report a vulnerability** em <https://github.com/Bossmann007/Reinhold/security/advisories/new>. Não abra issue pública para falha de segurança.
 
 Inclua o que for possível:
 - o que acontece e o que deveria acontecer;
@@ -38,7 +38,7 @@ Nunca envie frase-semente, chave privada, passphrase ou dado de cliente real, ne
 
 - Outro programa na mesma máquina escrevendo no arquivo do banco. Isso é papel do sistema operacional (ADR 0009).
 - A custodiante da demonstração não ser custódia real. Ela usa clientes fictícios, chaves geradas na hora e cadeia simulada (ADR 0012).
-- Nota baixa no check Code-Review do OpenSSF Scorecard. O repositório tem uma só pessoa mantenedora (ADR 0015).
+- A nota do check Code-Review do OpenSSF Scorecard. O repositório tem uma só pessoa mantenedora, e a revisão é feita por agente, não por outra pessoa (ADR 0015).
 
 O modelo de ameaça completo está em [THREAT_MODEL.md](THREAT_MODEL.md).
 
@@ -50,7 +50,7 @@ Reinhold is in the planning stage and has no code or release yet. This policy co
 
 ### How to report
 
-Use GitHub private vulnerability reporting: the **Security** tab, **Report a vulnerability**, at <https://github.com/Bossmann007/reinhold/security/advisories/new>. Do not open a public issue for a security flaw.
+Use GitHub private vulnerability reporting: the **Security** tab, **Report a vulnerability**, at <https://github.com/Bossmann007/Reinhold/security/advisories/new>. Do not open a public issue for a security flaw.
 
 Include what you can:
 - what happens and what should happen;
@@ -78,6 +78,6 @@ Never send a seed phrase, private key, passphrase or real customer data, not eve
 
 - Another program on the same machine writing to the database file. That is the operating system's job (ADR 0009).
 - The demo custodian not being real custody. It uses fictional clients, keys generated on the fly and a simulated chain (ADR 0012).
-- A low score on the OpenSSF Scorecard Code-Review check. The repository has a single maintainer (ADR 0015).
+- The OpenSSF Scorecard Code-Review score. The repository has a single maintainer, and reviews are done by an agent, not by another person (ADR 0015).
 
 The full threat model is in [THREAT_MODEL.md](THREAT_MODEL.md).

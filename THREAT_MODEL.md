@@ -16,23 +16,28 @@ Uma página, a partir das fronteiras do [ADR 0009](docs/adr/0009-garantias-em-tr
 
 | # | STRIDE | Fronteira | Ameaça | Coberta por | Prova ou declaração |
 |---|---|---|---|---|---|
-| 1 | T | 1, 2 | Transação desbalanceada, ou com menos de dois lançamentos | O motor recusa as duas; o trigger adiado confere a soma de novo no COMMIT (ADR 0009) | Teste de ataque pelo motor e direto no banco |
-| 2 | T | 2 | Alterar ou apagar um lançamento | O motor não tem essa operação; trigger bloqueia UPDATE, DELETE e TRUNCATE (ADR 0009) | Teste de ataque direto no banco |
-| 3 | T | 1, 2 | Valor com casas a mais, NaN, infinito ou acima do teto do ativo | Motor e `CHECK` (ADR 0010, regra C do ADR 0013) | Teste de ataque; caso Bitcoin 2010 no museu |
-| 4 | E | 2 | Desligar "nunca negativa" de uma conta | Propriedade imutável; o banco bloqueia UPDATE (regra A do ADR 0013) | Teste de ataque; caso FTX no museu |
-| 5 | T | 1 | Dois saques concorrentes deixando a conta negativa | Conta nunca negativa no motor e no banco (ADR 0011) | Teste com duas conexões no PostgreSQL; caso Flexcoin |
-| 6 | S | 1 | Depósito creditado duas vezes, ou sem saída on-chain | Uma saída on-chain é creditada uma vez só (ADR 0011) | Teste de ataque; caso QuadrigaCX |
-| 7 | S | 1 | Saque reapresentado com outro txid | O saque é reconhecido pelas entradas que gasta (regra B do ADR 0013) | Teste de ataque; caso Mt. Gox |
-| 8 | R | 1 | Pedido repetido gerando dois efeitos | Chave única por pedido (regra D do ADR 0013) | Teste de ataque |
-| 9 | T, R | 3, 4 | O dono reescreve a cadeia inteira no próprio banco e nega a versão anterior | A ponta é assinada fora do banco, e a série de provas liga cada pacote ao anterior (ADR 0009, ADR 0012) | O verificador acusa no CI |
-| 10 | S, T | 4 | Prova com total diminuído, nó duplicado, nó interno como folha ou cliente fictício negativo | Árvore de soma com prefixos e sem nó duplicado (ADR 0012) | Testes de ataque da prova |
-| 11 | S | 4 | Pacote de prova falsificado em nome da custodiante | Assinatura dupla ML-DSA-65 e SLH-DSA; as duas precisam valer (ADR 0012) | O verificador recusa assinatura inválida |
-| 12 | I | 4 | A folha revela o saldo ou a identidade de outro cliente | Nonce por cliente e por captura, saldo dividido em várias folhas, identificador opaco (ADR 0011, ADR 0012) | Declarado; o formato da folha é revisável |
-| 13 | I | 1, 2 | Frase-semente, chave privada ou passphrase gravada em banco ou log | A v2 não recebe nenhuma delas: autocustódia fica fora da v2 (ADR 0002, CLAUDE.md) | Declarado |
-| 14 | T, E | 5 | Action ou pacote comprometido executando código no CI | Actions fixadas por hash, `npm ci` com lockfile, permissões mínimas, Dependabot, CodeQL (ADR 0015) | OpenSSF Scorecard |
-| 15 | S | 5 | Artefato de release trocado | Atestado de build SLSA L2 na primeira release (ADR 0015) | Verificável com `gh attestation verify` |
-| 16 | D | 1, 2 | Volume que trava o motor ou o banco | Fora da v2 por enquanto ("Volume", no mapa #1) | Declarado |
-| 17 | T, E | 3 | Outro programa na máquina escrevendo no arquivo do banco | Fora do escopo: é papel do sistema operacional (ADR 0009) | Declarado no README |
+| 1 | T | 1, 2 | Transação desbalanceada | O motor recusa; o trigger adiado confere a soma de novo no COMMIT (ADR 0009) | Teste de ataque pelo motor e direto no banco |
+| 2 | T | 1 | Transação com menos de dois lançamentos | Só o motor, pelo formato da chamada; o banco não confere (ADR 0009) | Teste de ataque pelo motor |
+| 3 | T | 2 | Alterar ou apagar um lançamento | O motor não tem essa operação; trigger bloqueia UPDATE, DELETE e TRUNCATE (ADR 0009) | Teste de ataque direto no banco |
+| 4 | T | 1, 2 | Valor com casas a mais, NaN, infinito ou acima do teto do ativo | Motor e `CHECK` (ADR 0010, regra C do ADR 0013) | Teste de ataque; caso Bitcoin 2010 no museu |
+| 5 | E | 2 | Desligar "nunca negativa" de uma conta | Propriedade imutável; o banco bloqueia UPDATE (regra A do ADR 0013) | Teste de ataque; caso FTX no museu |
+| 6 | T | 1 | Dois saques concorrentes deixando a conta negativa | Conta nunca negativa no motor e no banco (ADR 0011) | Teste com duas conexões no PostgreSQL; caso Flexcoin |
+| 7 | S | 1 | Depósito creditado duas vezes, ou sem saída on-chain | Uma saída on-chain é creditada uma vez só (ADR 0011) | Teste de ataque; caso QuadrigaCX |
+| 8 | S | 1 | Saque reapresentado com outro txid | O saque é reconhecido pelas entradas que gasta (regra B do ADR 0013) | Teste de ataque; caso Mt. Gox |
+| 9 | T | 1 | Pedido repetido gerando dois efeitos | Chave única por pedido (regra D do ADR 0013) | Teste de ataque |
+| 10 | T, R | 3, 4 | O dono reescreve a cadeia inteira no próprio banco e nega a versão anterior | A ponta é assinada fora do banco, e a série de provas liga cada pacote ao anterior (ADR 0009, ADR 0012) | O verificador acusa no CI |
+| 11 | S, T | 4 | Prova com total diminuído, nó duplicado, nó interno como folha ou cliente fictício negativo | Árvore de soma com prefixos, sem nó duplicado e com folha só de saldo positivo (ADR 0012) | Testes de ataque da prova |
+| 12 | S | 4 | Pacote de prova falsificado em nome da custodiante | Assinatura dupla ML-DSA-65 e SLH-DSA; as duas precisam valer (ADR 0012) | O verificador recusa assinatura inválida |
+| 13 | S | 4 | Custodiante declarando endereços que não controla | Prova de controle de cada endereço, com mensagem assinada pela chave dele (BIP-127, ADR 0012) | O verificador confere a assinatura |
+| 14 | S, R | 4 | Raízes ou pacotes diferentes mostrados a clientes diferentes | Publicação num lugar único, público e imutável; o verificador compara com a raiz publicada (ADR 0012) | Limite declarado: quem não confere não é protegido |
+| 15 | S | 4 | Verificador confiando numa chave pública ou raiz errada | A chave e a raiz vêm só do lugar de publicação (ADR 0012) | Declarado |
+| 16 | I | 4 | A folha revela o saldo ou a identidade de outro cliente | Nonce por cliente e por captura, saldo dividido em várias folhas, identificador opaco (ADR 0011, ADR 0012) | Declarado; o formato da folha é revisável |
+| 17 | I | 1, 2 | Frase-semente, chave privada ou passphrase gravada em banco ou log | A v2 não recebe nenhuma delas: autocustódia fica fora da v2 (#2, CLAUDE.md). Se voltar, vale a regra de nunca sair do navegador (ADR 0002) | Declarado |
+| 18 | T, E | 5 | Action ou pacote comprometido executando código no CI | Actions fixadas por hash, `npm ci` com lockfile, permissões mínimas e Dependabot; CodeQL procura injeção nos workflows (ADR 0015) | OpenSSF Scorecard |
+| 19 | T, E | 5 | Conta do mantenedor comprometida, ou push direto na main | Ruleset da main: só por PR, CI verde, sem push forçado (ADR 0015) | OpenSSF Scorecard (Branch-Protection) |
+| 20 | S | 5 | Artefato de release trocado | Atestado de build SLSA L2 na primeira release (ADR 0015) | Verificável com `gh attestation verify` |
+| 21 | D | 1, 2 | Volume que trava o motor ou o banco | Fora da v2 por enquanto ("Volume", no mapa #1) | Declarado |
+| 22 | T, E | 3 | Outro programa na máquina escrevendo no arquivo do banco | Fora do escopo: é papel do sistema operacional (ADR 0009) | Declarado no README e no ADR 0009 |
 
 ## O que a prova de reservas não garante
 
@@ -40,7 +45,7 @@ Dívidas fora do ledger, ativos emprestados ou com ônus, que os fundos continue
 
 ## English summary
 
-Threats are taken from the trust boundaries in ADR 0009 and run through STRIDE. Every tampering or spoofing threat on the engine and the database has a rule enforced by the engine and re-checked by the database, plus an attack test that must see the refusal (ADR 0014). Rewriting the whole chain inside one's own database is exposed by a tip signed outside it and by the chained series of proofs. Forged or doctored proofs of reserves are caught by the verifier: a sum tree with domain-separated hashes, and dual post-quantum signatures (ML-DSA-65 and SLH-DSA). Supply-chain threats are handled by hash-pinned actions, a lockfile, least-privilege tokens, Dependabot, CodeQL and, at the first release, SLSA L2 provenance. The following are out of scope and stated openly:
+Threats are taken from the trust boundaries in ADR 0009 and run through STRIDE. Every tampering or spoofing threat on the engine and the database has a rule enforced by the engine and re-checked by the database where the database can (ADR 0009), plus an attack test that must see the refusal (ADR 0014). Rewriting the whole chain inside one's own database is exposed by a tip signed outside it and by the chained series of proofs. Forged or doctored proofs of reserves are caught by the verifier: a sum tree with domain-separated hashes, dual post-quantum signatures (ML-DSA-65 and SLH-DSA) and proof of control of each address. Showing different roots to different clients is limited by a single public, immutable publication, but clients who never check are not protected. Supply-chain threats are handled by hash-pinned actions, a lockfile, least-privilege tokens, Dependabot, CodeQL for workflow injection, a ruleset on main and, at the first release, SLSA L2 provenance. The following are out of scope and stated openly:
 - another program on the same machine;
 - denial of service through volume;
 - seed phrases, which v2 never handles.

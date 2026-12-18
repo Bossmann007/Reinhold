@@ -14,12 +14,16 @@ Em arquivos do repositório (entram por PR):
 Nas configurações do repositório (só o dono consegue; a sessão do agente não tem essa permissão):
 - ligar o reporte privado de vulnerabilidade, os alertas e as atualizações de segurança do Dependabot e a proteção contra push de segredo;
 - criar uma regra de repositório (ruleset) para a main: só entra por PR, o CI precisa estar verde, sem push forçado e sem apagar a branch. O Scorecard lê rulesets com o token padrão, mas a proteção de branch clássica, não;
-- apagar a branch depois do merge.
+- apagar a branch depois do merge;
+- em Actions, deixar as permissões do token só de leitura por padrão e não deixar as Actions criarem nem aprovarem PRs;
+- deixar desligada a configuração padrão do CodeQL, porque ela rejeita o envio do workflow avançado `codeql.yml`.
+
+No ruleset, o check obrigatório é só `Analyze (actions)`: o Scorecard não roda em PR e travaria todos os merges.
 
 Na primeira release: **atestado de build** com `actions/attest-build-provenance` (MIT), que gera proveniência SLSA Build L2 assinada pelo Sigstore, inclusive para o pacote da prova de reservas da demonstração (ADR 0012). Essa assinatura é clássica e só diz de onde o arquivo saiu. O conteúdo é provado pela assinatura pós-quântica do próprio pacote, e uma não substitui a outra.
 
 Declarado como limite, não escondido:
-- **Revisão de código:** o check Code-Review do Scorecard conta aprovação de outra pessoa, ou merge feito por quem não fez o commit. Num repositório de uma pessoa só, a nota fica baixa. A revisão independente feita por agente em contexto limpo fica registrada no PR, mas não é revisão humana.
+- **Revisão de código:** o check Code-Review do Scorecard conta aprovação de outra pessoa, ou merge feito por quem não fez o commit. Como os commits são do agente e o merge sai pela conta do Enzo, o check pode contar isso como revisão implícita e dar nota alta. Não é revisão humana independente: a revisão é de um agente em contexto limpo, registrada no PR. O README declara isso ao lado do selo.
 - **Fica para depois da v2:** builds reprodutíveis, SLSA Build L3, OSS-Fuzz (exige aceitação no programa), o selo OpenSSF Best Practices (formulário fora do GitHub) e a assinatura de release separada com cosign.
 
 Origens públicas:
@@ -36,4 +40,4 @@ Rejeitados:
 - Actions fixadas por tag, porque a tag pode mudar de commit; o hash, não.
 - Ferramenta de diagrama de ameaças (Threat Dragon), porque uma tabela em Markdown basta.
 
-Consequências: cada PR de versão do Dependabot exige atualizar `docs/third-party.md`. A nota do Scorecard fica abaixo de 10 por causa da revisão de código, e o README não esconde isso. Enquanto o dono não ligar as configurações acima, o link de reporte do `SECURITY.md` não funciona.
+Consequências: cada PR de versão do Dependabot exige atualizar `docs/third-party.md`. A nota do Scorecard não mede revisão humana independente, e o README não esconde isso. Enquanto o dono não ligar as configurações acima, o link de reporte do `SECURITY.md` não funciona.
