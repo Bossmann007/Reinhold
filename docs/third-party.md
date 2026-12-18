@@ -1,6 +1,6 @@
 # Código de terceiros / Third-party code
 
-Tudo que entra no repositório sem ter sido escrito aqui, com a origem, a versão fixada e a licença (CLAUDE.md, ADR 0007). Nada GPL ou AGPL entra no núcleo.
+Tudo que entra no repositório sem ter sido escrito aqui, com a origem, a versão fixada e a licença (CLAUDE.md, ADR 0007). Nada GPL, LGPL ou AGPL entra no núcleo (ADR 0007, ADR 0023).
 
 ## Actions do CI
 
@@ -15,4 +15,8 @@ Fixadas por hash de commit (ADR 0015). O Dependabot abre PR quando sai versão n
 
 ## Pacotes
 
-Ainda não há. Os previstos são `@electric-sql/pglite` (Apache-2.0 ou PostgreSQL License, à escolha; ADR 0005), `@noble/post-quantum` (MIT, ADR 0012) e `fast-check` (MIT, ADR 0014). Cada um entra nesta tabela quando entrar no `package.json`.
+Ainda não há. Os previstos são `@electric-sql/pglite` (Apache-2.0 ou PostgreSQL License, à escolha; ADR 0005), `@noble/post-quantum` (MIT, ADR 0012), `fast-check` (MIT, ADR 0014) e, só para desenvolvimento, `typescript` (Apache-2.0) e `@types/node` (MIT, com `undici-types`, MIT; ADR 0018). Cada um entra nesta tabela quando entrar no `package.json`. As dependências transitivas são conferidas pelo `package-lock.json` (ADR 0023).
+
+## Dados de terceiros
+
+Vetores de teste e dados de referência, guardados como arquivos de dados com a origem no cabeçalho (ADR 0023). Ainda não há.

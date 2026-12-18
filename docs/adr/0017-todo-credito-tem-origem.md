@@ -36,25 +36,27 @@ Teste de ataque (ADR 0014): cada caso recusado da evidência abaixo, e na prova 
 
 Evidência (teste descartável, PGlite 0.6.3; os ataques vieram das duas rodadas de revisão independente):
 
+Os códigos `RH002` e `RH003` são da classe própria do projeto. A primeira versão deste ADR usava `P0004` e `P0006`, da classe do PL/pgSQL, e o ADR 0018 trocou.
+
 | Caso | Resultado |
 |---|---|
 | depósito certo | aceito |
 | retenção certa | aceito |
 | confirmação certa, com sobra de taxa | aceito |
-| crédito sem depósito | recusado (`P0004`) |
-| depósito com valor maior que o registrado | recusado (`P0004`) |
-| depósito com contrapartida em outro cliente | recusado (`P0004`) |
-| saque falso, sem retenção real | recusado (`P0004`) |
-| liberação de 50 contra retenção de 2 | recusado (`P0004`) |
-| retenção apontando para a transação de um depósito | recusado (`P0004`) |
-| transferência entre clientes | recusado (`P0004`) |
+| crédito sem depósito | recusado (`RH002`) |
+| depósito com valor maior que o registrado | recusado (`RH002`) |
+| depósito com contrapartida em outro cliente | recusado (`RH002`) |
+| saque falso, sem retenção real | recusado (`RH002`) |
+| liberação de 50 contra retenção de 2 | recusado (`RH002`) |
+| retenção apontando para a transação de um depósito | recusado (`RH002`) |
+| transferência entre clientes | recusado (`RH002`) |
 | mesma saída on-chain creditada de novo | recusado (`23505`) |
-| encerrar o mesmo saque de novo | recusado (`P0006`) |
-| mudar a saída on-chain de um registro de depósito | recusado (`P0006`) |
-| apagar ou truncar os registros de depósito | recusado (`P0006`) |
-| apagar um saque liberado e liberá-lo de novo com outro registro | recusado (`P0006`) |
-| mudar o valor retido de um saque aberto | recusado (`P0006`) |
-| a mesma transação como depósito e retenção | recusado (`P0004`) |
+| encerrar o mesmo saque de novo | recusado (`RH003`) |
+| mudar a saída on-chain de um registro de depósito | recusado (`RH003`) |
+| apagar ou truncar os registros de depósito | recusado (`RH003`) |
+| apagar um saque liberado e liberá-lo de novo com outro registro | recusado (`RH003`) |
+| mudar o valor retido de um saque aberto | recusado (`RH003`) |
+| a mesma transação como depósito e retenção | recusado (`RH002`) |
 | valor enviado maior que o retido | recusado (`23514`) |
 
 Origens públicas: o caso QuadrigaCX em `docs/research/custody-failures-and-method.md` (relatório da Ontario Securities Commission, só por imprensa; precisa ser conferido antes do README); constraint triggers adiados em [create_trigger.sgml](https://github.com/postgres/postgres/blob/master/doc/src/sgml/ref/create_trigger.sgml); transferências em duas fases do TigerBeetle, em que a conclusão não passa do valor pendente ([transfer.md](https://github.com/tigerbeetle/tigerbeetle/blob/main/docs/reference/transfer.md)).
