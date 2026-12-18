@@ -1,6 +1,6 @@
 # Papéis e trilha de auditoria: dono e motor no PostgreSQL, a cadeia como trilha
 
-Cada pessoa roda o seu Reinhold (ADR 0003), e uma pessoa só opera o banco. Por isso a v2 não tem login, contas de acesso nem permissões por pessoa. Os papéis do banco servem para conter bug do próprio código, que é a primeira ameaça do ADR 0009, e não para separar pessoas.
+Cada pessoa roda o seu Reinhold (ADR 0003), e uma pessoa só opera o banco. Por isso a v2 não tem autenticação, contas de acesso nem permissões por pessoa. Os papéis do banco servem para conter bug do próprio código, que é a primeira ameaça do ADR 0009, e não para separar pessoas.
 
 **Papéis no PostgreSQL:**
 - **`reinhold_dono`:** é dono das tabelas, dos triggers, das funções e do esquema.
@@ -8,7 +8,7 @@ Cada pessoa roda o seu Reinhold (ADR 0003), e uma pessoa só opera o banco. Por 
   - Só o comando que cria e migra o banco usa as credenciais dele.
 - **`reinhold_motor`:** é o papel com que o motor se conecta no dia a dia.
   - Não é membro de `reinhold_dono` e não recebe as credenciais dele.
-  - Pode ler tudo e inserir lançamentos, transações e registros do cenário.
+  - Pode ler tudo e inserir contas, lançamentos, transações e registros do cenário. A conta nasce com saldo zero (ADR 0016).
   - Tem UPDATE só nas colunas que encerram um saque (a transação do encerramento e o valor enviado, ADR 0017). Os triggers do ADR 0017 continuam garantindo que isso acontece uma vez só.
   - Não tem UPDATE, DELETE nem TRUNCATE nos lançamentos.
   - Não pode desligar, apagar ou trocar triggers e funções, porque não é dono deles nem pode criar objetos no esquema.
@@ -21,7 +21,7 @@ Cada pessoa roda o seu Reinhold (ADR 0003), e uma pessoa só opera o banco. Por 
 
 **Trilha de auditoria:**
 - **A cadeia de hashes é a trilha** (ADR 0009). Cada transação grava, dentro do que entra no hash:
-  - quando foi registrada, pelo relógio do motor;
+  - quando foi registrada: o motor grava o maior entre o relógio e o "quando" da transação anterior, para um ajuste de relógio não quebrar a cadeia;
   - quem registrou: um identificador do operador, configurado na instalação. É um pseudônimo, nunca nome ou e-mail;
   - a chave do pedido que a originou, quando houver (regra D do ADR 0013).
 - A ordem das transações vem da cadeia, não do número de identificação. O papel do motor consegue escolher esse número ao inserir (`OVERRIDING SYSTEM VALUE`), então ele não serve como prova de ordem.
@@ -43,7 +43,7 @@ Origens públicas:
 
 Rejeitados:
 - Tabela de auditoria separada, porque fica fora da cadeia e o dono do arquivo apaga as duas (ADR 0013).
-- Login e papéis por pessoa, porque a v2 roda localmente para uma pessoa só (ADR 0003).
+- Autenticação e papéis por pessoa, porque a v2 roda localmente para uma pessoa só (ADR 0003).
 - O motor conectando como dono, porque um bug poderia desligar os triggers que conferem o próprio motor.
 - Dono superusuário, porque uma função `SECURITY DEFINER` de superusuário transforma qualquer falha em controle total.
 
@@ -62,7 +62,7 @@ Evidência (teste descartável, PostgreSQL 16.15, esquema do ADR 0016 com o trig
 | encerrar um saque (colunas de encerramento) | aceito |
 | mudar o valor retido de um saque | `permission denied` |
 | com TEMP concedido de propósito: tabela temporária `conta` mascarando a do esquema | recusado (`23514`), porque o trigger ignora a temporária |
-| com TEMP concedido de propósito: tabela temporária `lanc` e transação desbalanceada | recusado (`RH002`) |
+| com TEMP concedido de propósito: tabela temporária `lanc` e transação desbalanceada | recusado (`RH004`, soma zero) |
 
 Antes da correção, com `search_path = public` e TEMP liberado, a revisão mostrou as duas máscaras passando: uma conta "nunca negativa" ficou com soma de lançamentos -98,5 e saldo guardado 1,5.
 

@@ -27,7 +27,7 @@ A v2 usa trabalho de terceiros de três formas, cada uma com uma regra. Aqui, "n
 - **Só ideia, nunca código:** BitMEX/proof-of-reserves-liabilities (MPL-2.0, copyleft por arquivo), beancount/beancount (GPLv2) e rotki/rotki (AGPL-3.0).
 - **Só ideia, por decisão nossa, embora a licença permita copiar:** os de licença permissiva da tabela de `docs/research/legal.md` (TigerBeetle, Formance, Blnk, pgledger, izi-ledger, ledger, OKX e outros). A regra 3 vale para todos, para manter a autoria clara (ADR 0006).
 - **Padrão para qualquer outro:** repositório citado no projeto que não está na tabela de `docs/research/legal.md`, ou cuja licença não foi conferida (por exemplo, mempool, umbrel e pg-ledger), é só ideia.
-- **Dependências previstas** em `docs/third-party.md`: `@electric-sql/pglite`, `@noble/post-quantum`, `fast-check` e, com este ADR, `typescript` e `@types/node`. As actions do CI já estão registradas.
+- **Dependências previstas** em `docs/third-party.md`: `@electric-sql/pglite`, `@noble/post-quantum`, `fast-check` e, pelo ADR 0018, `typescript` e `@types/node`. As actions do CI já estão registradas.
 
 **Ferramentas do Ian Coleman:** o ADR 0002 diz que a v2 adaptaria essas ferramentas, mas elas ficaram fora da v2 (CLAUDE.md). Trazê-las depois exige um ADR sobre incluir código MIT de terceiros, porque isso contraria a regra 3.
 

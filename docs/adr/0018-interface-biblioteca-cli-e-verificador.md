@@ -13,7 +13,7 @@ A v2 não tem servidor próprio nem serviço hospedado com dados (ADR 0003). Ela
    - A página não roda aberta como arquivo local (`file://`), porque o navegador bloqueia módulos ali. Ela é servida pelo GitHub Pages, a partir da release, ou localmente com `reinhold verificar --pagina`.
    - As dependências (como `@noble/post-quantum`) vão copiadas junto da página, com um mapa de importação. A página não busca nada fora dela.
    - Política de segurança de conteúdo com `connect-src 'none'`: nada que o cliente escolhe sai do navegador.
-   - A cópia atestada é a do arquivo da release (ADR 0015). A página do GitHub Pages é publicada a partir desse mesmo arquivo, e a página mostra o hash dele.
+   - A cópia atestada é a do arquivo da release (ADR 0015). A página do GitHub Pages é publicada a partir desse mesmo arquivo, e a página mostra o hash dele. Esse hash só ajuda a comparar: uma página falsa mostraria o mesmo número. Quem quiser conferir baixa o arquivo da release e roda `gh attestation verify`.
    - Limites: arquivo da prova até 50 MB e verificação de uma prova de inclusão por vez.
 
 **Linguagem:** JavaScript em módulos ES, com tipos em comentários JSDoc conferidos pelo TypeScript no CI (`tsc --noEmit`, com `checkJs` no `tsconfig.json`).
@@ -35,6 +35,8 @@ A v2 não tem servidor próprio nem serviço hospedado com dados (ADR 0003). Ela
 | `R0003` | transação de cliente fora da forma | `RH002` nos triggers do ADR 0017 | crédito sem depósito |
 | `R0004` | registro do cenário não muda | `RH003` nos triggers do ADR 0017 | apagar um depósito |
 | `R0005` | mesma saída on-chain duas vezes | `23505` na restrição única | o mesmo depósito duas vezes |
+| `R0006` | transação desbalanceada | `RH004` no trigger adiado de soma zero (ADR 0009) | débito sem crédito |
+| `R0007` | lançamento não muda | `RH005` no trigger dos lançamentos (ADR 0009) | UPDATE num lançamento |
 
 - O código `R` é estável, e o texto pode mudar sem quebrar teste.
 - Os testes conferem o código e o nome da restrição ou do trigger que recusou, não só o SQLSTATE, porque `23514` vale para qualquer `CHECK`.

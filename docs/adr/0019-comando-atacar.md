@@ -17,8 +17,10 @@ O README abre com um golpe real sendo recusado (docs/readme-modelo.md). Quem clo
   - O caso Flexcoin roda os dois saques em sequência. O motor recusa o segundo, porque já vê o saldo gravado, e a mesma tentativa direto no banco é recusada pelo `CHECK` da conta.
   - A saída diz que não houve corrida e aponta para a variante com PostgreSQL. Essa variante sequencial também é um teste, que roda em qualquer máquina.
 - **Com PostgreSQL:**
-  - Recebe o endereço pela mesma variável dos testes, `REINHOLD_PG_URL` (ADR 0014). O endereço nunca é impresso.
-  - Cria um banco temporário com o prefixo `reinhold_atacar_`, cria nele os papéis do ADR 0020 e apaga tudo no fim, mesmo se der erro.
+  - Recebe o endereço pela mesma variável dos testes (ADR 0014), que este ADR chama de `REINHOLD_PG_URL`. O endereço nunca é impresso.
+  - Cria um banco temporário com o prefixo `reinhold_atacar_` e dois papéis como os do ADR 0020, com o mesmo prefixo e um sufixo aleatório. Os papéis valem para o servidor inteiro, não só para um banco, e o sufixo evita colidir com um Reinhold instalado ou com outra execução em paralelo.
+  - O endereço precisa ter os direitos CREATEDB e CREATEROLE.
+  - No fim apaga o banco e depois os papéis, mesmo se der erro.
   - Na Flexcoin, as duas conexões esperam numa barreira até ambas terem lido o saldo, e só então gravam. Assim a corrida acontece sempre, não por sorte.
   - Nessa corrida o motor não recusa: as duas conexões leram o saldo antes de qualquer gravação. Quem recusa é o banco, já na gravação do segundo saque, no `CHECK` da conta, depois de esperar a trava da conta (ADR 0016). A saída mostra exatamente isso.
 - **Não publica no npm:** roda a partir do repositório clonado. Publicar o pacote fica para depois da v2.

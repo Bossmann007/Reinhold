@@ -2,7 +2,7 @@
 
 O curso é só fonte de regras (ADR 0006). Este ADR é o registro regra → origem pública. Cada linha diz o que o trabalho entregue (Sledger, commit [`d6cbe82`](https://github.com/Bossmann007/Sledger/tree/d6cbe82)) exigia, de onde a regra vem fora do curso e onde ela está na v2. As frases foram escritas aqui, e uma comparação automática de sequências de quatro palavras contra o texto do curso só achou termos técnicos comuns, como "regra 3-2-1".
 
-Rótulos da coluna "Na v2": sem rótulo, a regra continua igual; **Muda** diz como mudou; **Some** diz por que saiu.
+Marcas da coluna "Na v2": sem marca, a regra continua igual; **Muda** diz como mudou; **Some** diz por que saiu.
 
 | # | Regra do curso, em uma frase | Origem pública | Na v2 |
 |---|---|---|---|
@@ -27,13 +27,14 @@ Rótulos da coluna "Na v2": sem rótulo, a regra continua igual; **Muda** diz co
 | 19 | Uma prova por ativo, sem somar ativos diferentes | Mesma origem da regra 18 | ADR 0012 (uma árvore por ativo) |
 | 20 | Folha da prova só com saldo positivo | Mesma origem da regra 18 | ADR 0012 |
 | 21 | Uma folha da prova por cliente | Folhas divididas da BitMEX (`docs/research/proof-of-liabilities.md`) | **Muda:** o saldo é dividido em várias folhas embaralhadas (ADR 0012) |
-| 22 | Um ativo é identificado pela rede, não só pelo símbolo | O mesmo símbolo existe em várias redes; o padrão CAIP-19 identifica o ativo pela rede e pelo contrato ([caip-19.md](https://github.com/ChainAgnostic/CAIPs/blob/main/CAIPs/caip-19.md), CC0, ainda em revisão) | **Muda:** o curso exigia rede e símbolo únicos juntos. Na v2 o ativo é identificado pelo CAIP-19, e o símbolo é só rótulo (abaixo) |
+| 22 | Um ativo é identificado pela rede, não só pelo símbolo | O mesmo símbolo existe em várias redes; o padrão CAIP-19 identifica o ativo pela rede e pelo contrato ([caip-19.md](https://github.com/ChainAgnostic/CAIPs/blob/main/CAIPs/caip-19.md), CC0, ainda em revisão) | **Muda:** o curso exigia rede e símbolo únicos juntos. Na v2 o ativo é identificado pelo CAIP-19, e o símbolo só aparece na tela (abaixo) |
 | 23 | Cada endereço da carteira aparece uma vez só | Análise própria: contar o mesmo endereço duas vezes infla as reservas. Apoio: provas simultâneas de duas corretoras revelam endereços repetidos (Provisions, §2.3.2, em `docs/research/proof-of-liabilities.md`) | **Sem ADR até aqui, decidido neste:** o banco declara o endereço como único, e o verificador recusa uma prova com endereço repetido |
 | 24 | Depósito e saque eram subtipos de um mesmo registro | — | **Some:** depósito e saque são registros separados (ADR 0011) |
 | 25 | Operadores com perfis, separação entre quem registra e quem aprova um saque, e trilha de auditoria | Privilégios e dono de objeto no PostgreSQL ([ddl.sgml](https://github.com/postgres/postgres/blob/master/doc/src/sgml/ddl.sgml)) | **Muda:** sem perfis por pessoa; só os papéis `reinhold_dono` e `reinhold_motor`, e a cadeia de hashes é a trilha (ADR 0009 e ADR 0020). A separação de funções sai, porque uma pessoa só opera |
 | 26 | Saque aprovado tem data, saque recusado tem motivo, e retenção liberada tem motivo | Trilha que não muda (regra 2) | **Muda:** a data e o autor ficam na cadeia (ADR 0020), e a liberação aponta para a entrada gasta (ADR 0013, regra B) |
 | 27 | Cliente suspenso ou conta bloqueada não movimenta | — | **Some:** a v2 não tem cadastro nem estado de cliente (ADR 0011); bloquear um cliente real é decisão de um serviço, que a v2 não é |
 | 28 | Backup cifrado, regra 3-2-1 e retenção do log do banco | — | **Some:** cada pessoa roda o seu e cuida do próprio backup (ADR 0003). A cadeia assinada mostra se um backup restaurado foi adulterado |
+| 29 | Metas de volume e de disponibilidade | — | **Some:** sem alvo; os números são medidos e publicados (ADR 0021) |
 
 **Ativo pela rede (regra 22):**
 - O ativo guarda só o identificador CAIP-19, que já começa pela rede (CAIP-2). A rede é uma coluna gerada a partir desse prefixo, então as duas nunca divergem.
