@@ -1,0 +1,14 @@
+# Atualiza as versões fixadas das actions (ADR 0015).
+# Updates the pinned action versions (ADR 0015).
+# Quando houver package.json, entra também o ecossistema npm.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "ci"

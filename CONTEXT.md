@@ -54,6 +54,14 @@ _Avoid_: teste negativo, pentest
 Número que gera sempre os mesmos dados sintéticos, para que uma falha se reproduza em qualquer máquina. Não tem relação com a frase-semente.
 _Avoid_: seed, semente aleatória
 
+**Fronteira de confiança**:
+Ponto em que dados ou comandos passam de quem controla um lado para quem controla o outro, como do motor para o banco.
+_Avoid_: perímetro, borda
+
+**Modelo de ameaça**:
+Lista das ameaças em cada fronteira de confiança, com a regra que cobre cada uma, o teste que a prova ou a declaração de que fica fora.
+_Avoid_: análise de risco, threat model
+
 **Cenário**:
 Uma forma de usar o motor: o da custodiante (contas de clientes, prova de reservas) ou o pessoal (as carteiras da própria pessoa).
 _Avoid_: modo, versão
