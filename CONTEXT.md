@@ -60,6 +60,10 @@ _Avoid_: carteira, banco de dados
 Comparação publicada entre o que a custodiante deve aos clientes e o que ela controla on-chain.
 _Avoid_: auditoria
 
+**Cliente**:
+Quem tem cripto guardado pela custodiante, conhecido só por um identificador opaco, sem nome nem documento.
+_Avoid_: usuário, titular, correntista
+
 **Depósito**:
 Entrada on-chain de um ativo para um cliente. Vira saldo disponível só depois das confirmações exigidas para o ativo.
 _Avoid_: aporte, recarga
