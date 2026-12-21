@@ -23,39 +23,44 @@ Tudo que entra no hash é uma sequência destas peças, sem nada entre elas:
 
 O hash do elo é `SHA-256(prefixo ‖ cabeçalho ‖ corpo)`, com os 32 bytes inteiros.
 
-- **Prefixo:** os 26 bytes ASCII de `reinhold/cadeia/1/sha-256` mais uma quebra de linha (`0x0a`). Junta a separação de domínio, a versão do formato e o algoritmo. Não leva tamanho na frente de propósito: com `N`, o primeiro byte seria `0x00`, que é o prefixo de folha da RFC 6962 usado na árvore da prova (ADR 0012).
-- **Cabeçalho:** `T(tipo) T(posição) T(hash anterior) T(quando) T(operador) O(chave do pedido)`. O hash anterior vai em 32 bytes crus; todo o resto é texto.
+- **Prefixo:** os 25 bytes ASCII de `reinhold/cadeia/1/sha-256` e uma quebra de linha (`0x0a`), 26 no total. Junta a separação de domínio, a versão do formato e o algoritmo, que só entram no hash por aqui. Não leva tamanho na frente de propósito: com `N`, o primeiro byte seria `0x00`, que é o prefixo de folha da RFC 6962 usado na árvore da prova (ADR 0012).
+- **Cabeçalho:** `T(tipo) T(posição) T(hash anterior) T(quando) T(operador) O(chave do pedido)`. O hash anterior vai em 32 bytes crus. É a única exceção: todo outro campo, aqui e no corpo, é texto ASCII, inclusive números, hashes on-chain e o identificador da cadeia.
 - **Corpo, por tipo:**
 
 | Tipo | Corpo |
 |---|---|
-| `genese` | `T(identificador da cadeia)` |
+| `genese` | `T(identificador da cadeia)`, sem registro nenhum, nem `N(0)` |
 | `ativo` | `T(CAIP-19) T(casas) T(teto)` e o registro |
 | `conta` | `T(número da conta) T(CAIP-19 do ativo) T(nunca negativa: 1 ou 0)` e o registro |
 | `transacao` | `N(quantidade de lançamentos)`, depois `T(número da conta) T(valor)` de cada um, na ordem da coluna `linha` (1, 2, 3...), e o registro |
 
-- **Registro do cenário:** ausente é `N(0)`. Presente é `N(1) T(nome) N(quantidade de campos)`, depois `T(nome do campo) T(valor)` de cada um, na ordem abaixo. Campo ausente não aparece. O motor só codifica pares de texto e continua neutro (ADR 0004); quem conhece os nomes é o cenário.
+- **Registro do cenário:** ausente é `N(0)`. Presente é `N(1) T(nome) N(quantidade de campos)`, depois `T(nome do campo) T(valor)` de cada um, na ordem abaixo. O motor só codifica pares de texto e continua neutro (ADR 0004); quem conhece os nomes é o cenário.
 
-| Registro | Campos, nesta ordem |
-|---|---|
-| `ativo` | `confirmacoes` |
-| `conta` | `papel` (`disponivel`, `em_saque` ou `carteira`), `cliente` |
-| `deposito` | `cliente`, `ativo`, `saida_txid`, `saida_pos`, `valor` |
-| `retencao` | `saque`, `cliente`, `ativo`, `retido` |
-| `confirmacao` | `saque`, `enviado`, `saida_txid` |
-| `liberacao` | `saque`, `entrada_txid`, `entrada_pos`, `gasta_por` |
+| Registro | Tipo do elo | Campos, nesta ordem |
+|---|---|---|
+| `ativo` | `ativo`, sempre | `confirmacoes` |
+| `conta` | `conta`, sempre | `papel` (`disponivel`, `em_saque` ou `carteira`), `cliente` |
+| `deposito` | `transacao` | `cliente`, `ativo`, `saida_txid`, `saida_pos`, `valor` |
+| `retencao` | `transacao` | `saque`, `cliente`, `ativo`, `retido` |
+| `confirmacao` | `transacao` | `saque`, `enviado`, `saida_txid` |
+| `liberacao` | `transacao` | `saque`, `entrada_txid`, `entrada_pos`, `gasta_por` |
 
-**Primeiro elo:** tipo `genese`, posição `0`, hash anterior com tamanho zero (`N(0)`, sem bytes). O identificador da cadeia são 16 bytes sorteados na criação do banco, em 32 dígitos hexadecimais minúsculos. Ele impede que a ponta de um ledger valha para outro com os mesmos dados. Nos testes ele vem da semente de dados.
+Todo campo é obrigatório, com duas exceções, em que o campo some da lista e da contagem: `cliente` não existe na conta de papel `carteira`, e só nela; os três últimos campos de `liberacao` somem juntos quando a saída do saque nunca foi montada. Uma transação tem no máximo um registro, e só a que não mexe em conta de cliente pode não ter nenhum (ADR 0017).
 
-**Forma canônica.** O que está fora dela é recusado, pelo motor e pelo banco. O verificador também recusa, e nunca conserta:
+**Primeiro elo:** tipo `genese`, posição `0`, hash anterior com tamanho zero (`N(0)`, sem bytes), sem chave do pedido. Só ele pode ter esse tipo, essa posição e esse hash anterior vazio. O identificador da cadeia são 16 bytes sorteados na criação do banco, escritos como 32 dígitos hexadecimais minúsculos. Ele impede que a ponta de um ledger valha para outro com os mesmos dados. Nos testes ele vem da semente de dados.
 
-- **Valor e teto:** decimal sem expoente, sem `+`, sem zero à esquerda, com ponto decimal e sem zero à direita na parte decimal. Zero é só `0`. Expressão: `^(0|-?[1-9][0-9]*|-?(0|[1-9][0-9]*)\.[0-9]*[1-9])$`.
-  - O motor recebe valor só como texto, tira os zeros à direita (`1.50` vira `1.5`; isso não é arredondar) e só então confere as casas. Número do JavaScript é recusado.
+**Forma canônica.** O que está fora dela não vira bytes, não entra no banco e é recusado pelo verificador, que nunca conserta. A única conversão é a do motor na entrada de um valor, antes de tudo isso. As expressões valem para o texto inteiro, sem quebra de linha no fim:
+
+- **Valor** (do lançamento, do depósito, `retido`, `enviado` e teto): decimal sem expoente, sem `+`, sem zero à esquerda, com ponto decimal e sem zero à direita na parte decimal. Zero é só `0`. Expressão: `^(0|-?[1-9][0-9]*|-?(0|[1-9][0-9]*)\.[0-9]*[1-9])$`.
+  - O do lançamento tem sinal e nunca é zero (item 4). Os outros são maiores que zero.
+  - O motor recebe valor só como texto, tira os zeros que sobram (`1.50` vira `1.5`, `1.0` vira `1`; isso não é arredondar) e só então confere as casas. Número do JavaScript é recusado.
   - O banco confere com `scale(v) = min_scale(v)`. Isso fecha o ponto que o ADR 0010 deixou aberto.
-- **Inteiro** (posição, número da conta, número do saque, casas, confirmações, posição da saída): `0`, ou dígitos sem zero à esquerda.
+- **Inteiro** (posição, quando, número da conta, número do saque, casas, confirmações, `saida_pos`, `entrada_pos`): `0`, ou dígitos sem zero à esquerda, até 2⁶³ − 1. Em JavaScript, isso pede `BigInt`, não `Number`.
 - **Quando:** milissegundos desde 1970-01-01T00:00:00Z, inteiro. A coluna é `bigint`, não `timestamptz`.
 - **Texto:** de 1 a 300 caracteres ASCII visíveis (`0x21` a `0x7e`), sem espaço. Vale para operador, chave do pedido, cliente e CAIP-19.
 - **Saída e entrada on-chain** (`saida_txid`, `entrada_txid`, `gasta_por`): na cadeia simulada (`rhsim`, ADR 0022), 64 dígitos hexadecimais minúsculos. Sem isso, a mesma saída em maiúsculas passaria pela restrição única e seria creditada de novo. Uma rede nova define a sua forma antes de entrar.
+
+Quem decodifica recusa marca de presença diferente de 0 e 1, registro ou campo fora das tabelas e bytes que sobram.
 
 **Evolução:**
 - O elo guarda a versão (`1`) e o algoritmo (`sha-256`), e é deles que sai o prefixo. O verificador só aceita pares que conhece, e a versão nunca diminui ao longo da cadeia.
@@ -124,7 +129,7 @@ O custo é aceito: a v2 roda na máquina de uma pessoa e não tem alvo de volume
 
 ## 6. Vetor de teste
 
-Cinco elos encadeados, todos do operador `op-1`, com o ativo `rhsim:1/slip44:0`. Dados sintéticos.
+Cinco elos encadeados, todos do operador `op-1`, com o ativo `rhsim:1/slip44:0`. Dados sintéticos. A coluna de bytes conta tudo que entra no SHA-256, inclusive o prefixo.
 
 | Posição | Quando | Conteúdo | Bytes | Hash |
 |---|---|---|---|---|
@@ -132,7 +137,7 @@ Cinco elos encadeados, todos do operador `op-1`, com o ativo `rhsim:1/slip44:0`.
 | 1 | `1700000000001` | `ativo`, casas `8`, teto `21000000`, `confirmacoes` `6`, sem chave | 180 | `3f5309f97e31c57ce0bcf5164eae74edf54ff371fe73affa936c2b664d923c79` |
 | 2 | `1700000000002` | `conta` `1`, nunca negativa `0`, papel `carteira`, sem cliente, sem chave | 173 | `078613a726b30347395ef870e09acc91256ffcc72d2b26994f4ef9292956bd72` |
 | 3 | `1700000000003` | `conta` `2`, nunca negativa `1`, papel `disponivel`, cliente `c-1`, sem chave | 193 | `063fd341e2cd2574b4922aeaaee552efe642e30f109c2d177e9e56345195e18c` |
-| 4 | `1700000000004` | `transacao`, chave `ped-1`, lançamentos conta `2` valor `1.5` e conta `1` valor `-1.5`; depósito do cliente `c-1`, saída `000102…1e1f` (os 32 bytes de `00` a `1f`), posição `0`, valor `1.5` | 330 | `7bd277410f71e1cd5749576fd7285f39fea4c546d30ca17a080c9eaf168902c1` |
+| 4 | `1700000000004` | `transacao`, chave `ped-1`, lançamentos conta `2` valor `1.5` e conta `1` valor `-1.5`; registro `deposito` do cliente `c-1`, ativo `rhsim:1/slip44:0`, saída `000102…1e1f` (os 32 bytes de `00` a `1f`), posição `0`, valor `1.5` | 330 | `7bd277410f71e1cd5749576fd7285f39fea4c546d30ca17a080c9eaf168902c1` |
 
 Bytes do elo 0:
 
@@ -161,7 +166,7 @@ Protótipo descartável no branch [`research/formato-da-cadeia`](https://github.
 | idem, registro alterado pelo dono | depósito (saída, valor, cliente), saque (retido, saída, entrada gasta), ativo (casas, teto, confirmações), quando, operador, chave e identificador: todos acusados; **controle**, todos passam |
 | idem, cadeia recalculada inteira | acusada pela ponta assinada; **controle** aceitando a ponta de dentro do banco, passa |
 | `node ambiguidade.mjs` | com separador `\|`, dois elos diferentes dão os mesmos bytes; com tamanho, não |
-| `node vetor.mjs`, `python3 formato.py`, `node navegador.cjs` | os cinco hashes batem no Node, no Python e no Chromium 159 |
+| `node vetor.mjs`, `python3 formato.py`, `node navegador.cjs` | os cinco hashes batem no Node, no Python e no Chromium 159. O Python foi escrito por um agente que só leu o texto dos itens 2 e 6, sem os hashes nem o código em JavaScript; ele também decodifica, e 2.005 elos voltaram iguais |
 | `node pglite.mjs`, `node medir.mjs` | tabela do item 5 |
 
 Origens públicas:
