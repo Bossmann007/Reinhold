@@ -232,9 +232,54 @@ function licencas() {
   };
 }
 
+// ---------------------------------------------------------------- actions
+// Lê linha a linha, sem interpretar YAML: só vale "uses: dono/repo@hash" numa linha.
+// Qualquer outra forma de escrever a chave uses reprova, em vez de passar calada.
+
+const USES = /^\s*(?:-\s+)?uses:\s+(["']?)([^\s"']+)\1\s*(?:#.*)?$/;
+const PARECE_USES = /(?:^|[\s{,"'])uses["']?\s*(?::|$)|"[^"]*\\[xuU][^"]*"\s*:/;
+
+function actions() {
+  const arquivos = versionados();
+  const fluxos = [...arquivos.keys()].filter((nome) => /^\.github\/workflows\/[^/]+\.ya?ml$|(?:^|\/)action\.ya?ml$/.test(nome));
+  if (fluxos.length === 0) return { pulado: 'sem workflow em .github/workflows' };
+
+  // Linhas da tabela: | [dono/repo](endereço) ... | versão | `hash` | ...
+  const registradas = new Set();
+  for (const linha of arquivos.get('docs/third-party.md') ? le('docs/third-party.md').split('\n') : []) {
+    const m = /^\| *\[([^\]]+)\]\([^)]*\)[^|]*\|[^|]*\| *`([0-9a-f]{40})` *\|/.exec(linha);
+    if (m) registradas.add(`${m[1].toLowerCase()}@${m[2]}`);
+  }
+
+  const problemas = [];
+  let total = 0;
+  for (const fluxo of fluxos) {
+    if (!arquivos.get(fluxo)) {
+      problemas.push(`${fluxo}:1: não é um arquivo comum`);
+      continue;
+    }
+    le(fluxo).split('\n').forEach((linha, i) => {
+      if (/^\s*#/.test(linha) || !PARECE_USES.test(linha)) return;
+      const onde = `${fluxo}:${i + 1}`;
+      const alvo = USES.exec(linha)?.[2];
+      if (alvo?.startsWith('./')) return; // do próprio repositório: o arquivo dela também é conferido
+      total++;
+      const m = /^([\w.-]+\/[\w.-]+)(?:\/[^@]+)?@([0-9a-f]{40})$/.exec(alvo ?? '');
+      if (!alvo) problemas.push(`${onde}: uses fora da forma "uses: dono/repo@hash" numa linha só`);
+      else if (!m) problemas.push(`${onde}: ${alvo} não está fixada por hash completo de commit`);
+      else if (!registradas.has(`${m[1].toLowerCase()}@${m[2]}`)) problemas.push(`${onde}: ${alvo} não está em docs/third-party.md com esse hash`);
+    });
+  }
+  return {
+    problemas,
+    conserto: 'fixe pelo hash de 40 dígitos e registre action, versão, commit e licença em docs/third-party.md',
+    resumo: `${total} uso(s) de action em ${fluxos.length} arquivo(s)`,
+  };
+}
+
 // ---------------------------------------------------------------- saída
 
-const REGRAS = { dco, links: linksLocais, 'licenças': licencas };
+const REGRAS = { dco, links: linksLocais, 'licenças': licencas, actions };
 
 // Nome de arquivo pode ter quebra de linha ou se passar por comando do Actions
 // ("::error::" no começo da linha, "##[error]" em qualquer lugar).

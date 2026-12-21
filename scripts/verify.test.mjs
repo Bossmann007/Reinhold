@@ -245,6 +245,7 @@ test('saída: uma linha por regra, mesmo com muitos problemas', (t) => {
   const r = repositorio(t).escreve({ 'README.md': '[x](some.md)\n'.repeat(9) });
   const resultado = r.verify();
   barra(resultado, 'links', '9 problemas', 'e mais 4');
+  assert.deepEqual(resultado.linhas.map((l) => l.split(':')[0]), ['dco', 'links', 'licenças', 'actions']);
 });
 
 // ---------------------------------------------------------------- licenças
@@ -300,3 +301,68 @@ test('licenças: package-lock.json ilegível, antigo ou atalho reprova', (t) => 
   r.git('add', '-A');
   barra(r.verify(), 'licenças', 'package-lock.json');
 });
+
+// ---------------------------------------------------------------- actions
+
+const HASH = '3d3c42e5aac5ba805825da76410c181273ba90b1';
+const OUTRO = '23f22cd43608bae7a1f1fa2603d7314dee9538a5';
+const TABELA = `| Action | Versão | Commit |\n|---|---|---|\n| [actions/checkout](https://github.com/actions/checkout) | v7.0.1 | \`${HASH}\` |\n| [dono/varias](https://github.com/dono/varias) (\`a\`) | v1 | \`${OUTRO}\` |\n`;
+const workflow = (...passos) => `on: push\njobs:\n  x:\n    steps:\n${passos.map((p) => `      ${p}\n`).join('')}`;
+const comWorkflow = (t, ...passos) =>
+  repositorio(t).escreve({ 'docs/third-party.md': TABELA, '.github/workflows/a.yml': workflow(...passos) });
+
+test('actions: deixa passar action com hash completo e na tabela, e action do próprio repositório', (t) => {
+  const resultado = comWorkflow(
+    t,
+    `- uses: actions/checkout@${HASH} # v7.0.1`,
+    `- name: x`,
+    `  uses: "dono/varias/a@${OUTRO}"`,
+    '- uses: ./.github/actions/minha',
+    '# - uses: actions/checkout@v7',
+    '- run: echo "causes: nada"',
+  ).verify();
+  deixaPassar(resultado, 'actions');
+  assert.match(linhaDa(resultado, 'actions'), /2 uso/);
+});
+
+for (const [caso, passo] of [
+  ['tag', '- uses: actions/checkout@v7'],
+  ['branch', '- uses: actions/checkout@main # ' + HASH],
+  ['hash curto', `- uses: actions/checkout@${HASH.slice(0, 12)}`],
+  ['action sem versão', '- uses: actions/checkout'],
+  ['action fora da tabela', `- uses: dono/nova@${HASH}`],
+  ['hash diferente do da tabela', `- uses: actions/checkout@${OUTRO}`],
+  ['imagem do Docker', '- uses: docker://alpine:3'],
+  ['uses entre aspas', '- "uses": actions/checkout@v7'],
+  ['uses em mapa de uma linha', '- { name: x, uses: actions/checkout@v7 }'],
+  ['uses com espaço antes dos dois-pontos', '- uses : actions/checkout@v7'],
+  ['uses com valor na linha de baixo', '- uses: >-\n          actions/checkout@v7'],
+  ['uses com chave escapada', '- "\\u0075ses": actions/checkout@v7'],
+  ['uses com chave explícita', '- ? uses\n        : actions/checkout@v7'],
+]) {
+  test(`actions: barra ${caso}`, (t) => {
+    barra(comWorkflow(t, `- uses: actions/checkout@${HASH}`, passo).verify(), 'actions', '1 problema:', '.github/workflows/a.yml:6: ', 'docs/third-party.md');
+  });
+}
+
+test('actions: sem docs/third-party.md reprova', (t) => {
+  const r = repositorio(t).escreve({ '.github/workflows/a.yml': workflow(`- uses: actions/checkout@${HASH}`) });
+  barra(r.verify(), 'actions');
+});
+
+test('actions: confere também workflow .yaml com nome estranho e action.yml do repositório', (t) => {
+  for (const nome of ['.github/workflows/verificação $(touch INVADIU).yaml', 'uma pasta/action.yml', 'action.yaml']) {
+    const r = repositorio(t).escreve({ 'docs/third-party.md': TABELA, [nome]: workflow('- uses: actions/checkout@v7') });
+    barra(r.verify(), 'actions', `${nome}:5: `);
+    assert.ok(!existsSync(join(r.pasta, 'INVADIU')));
+  }
+});
+
+test('actions: workflow que é atalho reprova', (t) => {
+  const r = comWorkflow(t, `- uses: actions/checkout@${HASH}`);
+  symlinkSync('a.yml', join(r.pasta, '.github/workflows/b.yml'));
+  r.git('add', '-A');
+  barra(r.verify(), 'actions', '.github/workflows/b.yml');
+});
+
+test('actions: sem workflow diz pulado', (t) => deixaPassar(repositorio(t).verify(), 'actions', 'pulado'));
