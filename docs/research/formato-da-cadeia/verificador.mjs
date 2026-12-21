@@ -1,4 +1,4 @@
-// Verificador: recebe as tabelas exportadas (tudo texto) e a ponta assinada, guardada fora do banco.
+// Verificador: recebe as tabelas exportadas (tudo texto) e TODAS as pontas da série de provas, da mais antiga à mais nova.
 import { bytesDoElo, sha256, hex } from './formato.mjs';
 const casas = (v) => (v.split('.')[1] || '').length;
 const menor = (v, k) => BigInt(v.replace('.', '') + '0'.repeat(k - casas(v)));
@@ -11,7 +11,8 @@ export const registroDe = {
   confirmacao: (s) => ({ nome: 'confirmacao', campos: pares({ saque: s.id, enviado: s.enviado, saida_txid: s.saida_txid, saida_pos: s.saida_pos }) }),
   liberacao: (s) => ({ nome: 'liberacao', campos: pares({ saque: s.id, entrada_txid: s.entrada_txid, entrada_pos: s.entrada_pos, gasta_por: s.gasta_por }) }),
 };
-export async function verifica(d, pontaAssinada) {
+export async function verifica(d, pontas) {
+  if (!Array.isArray(pontas) || !pontas.length) throw new Error('falta a série de pontas assinadas');
   const falha = (m) => { throw new Error(m); };
   const por = (lista, campo) => { const m = new Map(); for (const x of lista) { const k = x[campo]; if (k === null) continue; if (!m.has(k)) m.set(k, []); m.get(k).push(x); } return m; };
   const usos = { cadeia: por(d.cadeia, 'elo'), ativo: por(d.ativo, 'elo'), conta: por(d.conta, 'elo'), lanc: por(d.lanc, 'tx'), deposito: por(d.deposito, 'tx'), retencao: por(d.saque, 'tx_retencao'), encerra: por(d.saque, 'tx_encerramento') };
@@ -25,7 +26,7 @@ export async function verifica(d, pontaAssinada) {
   const forma = (tx, a) => { const D = usos.deposito.get(tx)?.[0], R = usos.retencao.get(tx)?.[0], F = usos.encerra.get(tx)?.[0], x = D || R || F, q = Number(a.casas), m = (v) => menor(v, q); if (!x || x.ativo !== a.id) return null;
     if (D) return [['disponivel', D.cliente, m(D.valor)], ['carteira', null, -m(D.valor)]]; if (R) return [['disponivel', R.cliente, -m(R.retido)], ['em_saque', R.cliente, m(R.retido)]];
     const e = F.enviado === null ? 0n : m(F.enviado), r = m(F.retido); if (e > r || BigInt(F.tx_encerramento) <= BigInt(F.tx_retencao)) return null; return [['em_saque', F.cliente, -r], ['disponivel', F.cliente, r - e], ['carteira', null, e]].filter((l) => l[2] !== 0n); };
-  let ant = new Uint8Array(0), quando = 0n, i = 0, ancorada = false;
+  let ant = new Uint8Array(0), quando = 0n, i = 0, achadas = 0;
   for (const e of [...d.elo].sort((a, b) => (BigInt(a.posicao) < BigInt(b.posicao) ? -1 : 1))) {
     if (e.posicao !== String(i)) falha(`posição ${i} faltando ou repetida`);
     if (e.versao !== '1' || e.algoritmo !== 'sha-256') falha(`elo ${i}: formato desconhecido`);
@@ -54,12 +55,12 @@ export async function verifica(d, pontaAssinada) {
       Object.assign(c, { lancamentos: ls, registro: r[0] });
     }
     ant = await sha256(bytesDoElo(c)); if (hex(ant) !== e.hash) falha(`elo ${i} (${e.tipo}): o hash não bate com os dados`);
-    ancorada ||= e.hash === pontaAssinada;
+    while (achadas < pontas.length && e.hash === pontas[achadas]) achadas++; // duas provas seguidas podem ter a mesma ponta
     i++;
   }
   const linhas = d.cadeia.length + d.ativo.length + d.conta.length + d.lanc.length + d.deposito.length + d.saque.length + d.saque.filter((s) => s.tx_encerramento !== null).length;
   if (usadas !== linhas) falha(`${linhas - usadas} linha(s) sem elo`);
   for (const c of d.conta) if (menor(c.saldo, Number(ativos.get(c.ativo).casas)) !== saldo.get(c.id)) falha(`conta ${c.id}: saldo guardado diverge`);
-  if (!ancorada) falha('a ponta não bate com a ponta assinada');
+  if (achadas < pontas.length) falha(`a ponta assinada ${achadas + 1} de ${pontas.length} não aparece na ordem da série`);
   return i;
 }

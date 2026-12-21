@@ -10,7 +10,7 @@ diz('retenção de 2', await grava(m, retencao(1, '1', '2')), 'aceito');
 diz('confirmação enviando 1.5', await grava(m, { tipo: 'transacao', lancamentos: [L(3, '-2'), L(1, '1.5'), L(2, '0.5')], registro: { nome: 'confirmacao', linha: { id: '1', enviado: '1.5', saida_txid: txid('s'), saida_pos: '0' } } }), 'aceito');
 diz('retenção de 1', await grava(m, retencao(1, '2', '1')), 'aceito');
 diz('liberação, com a entrada gasta', await grava(m, { tipo: 'transacao', lancamentos: [L(3, '-1'), L(2, '1')], registro: { nome: 'liberacao', linha: { id: '2', entrada_txid: txid('e'), entrada_pos: '0', gasta_por: txid('g') } } }), 'aceito');
-const assinada = await ponta(m); const confere = async (p = assinada) => { try { return `confere, ${await verifica(await exporta(dono), p)} elos`; } catch (e) { return 'acusado: ' + e.message; } };
+const assinada = await ponta(m); const confere = async (p = assinada) => { try { return `confere, ${await verifica(await exporta(dono), [p].flat())} elos`; } catch (e) { return 'acusado: ' + e.message; } };
 diz('verificador com os dados intactos', await confere(), 'confere');
 
 console.log('\n1. Bifurcação e gravação fora da ponta');
@@ -60,19 +60,30 @@ await adultera('dono muda um lançamento', 'lanc', 'update lanc set v=v*2 where 
 await adultera('dono insere um saque que nenhum elo descreve', 'saque', `insert into saque(id,cliente,ativo,retido,tx_retencao) values (77,'c-1','${BTC}',1,7)`, 'delete from saque where id=77');
 diz('verificador com tudo desfeito', await confere(nova), 'confere');
 // O dono recalcula a cadeia inteira, ou corta o fim: só a ponta assinada fora do banco acusa.
-const d = await exporta(dono); const { registroDe } = await import('./verificador.mjs');
-d.elo.sort((a, b) => a.posicao - b.posicao); d.deposito[0].saida_txid = txid('z'); let ant = Buffer.alloc(0);
-for (const e of d.elo) { const c = { ...e, anterior: new Uint8Array(ant) }; const a = d.ativo.find((x) => x.elo === e.posicao), k = d.conta.find((x) => x.elo === e.posicao);
-  if (e.tipo === 'genese') c.identificador = d.cadeia[0].identificador; if (a) Object.assign(c, { ativo: a.id, casas: a.casas, teto: a.teto, registro: registroDe.ativo(a) }); if (k) Object.assign(c, { conta: k.id, ativo: k.ativo, nunca_negativa: k.nunca_negativa, registro: registroDe.conta(k) });
-  if (e.tipo === 'transacao') { c.lancamentos = d.lanc.filter((x) => x.tx === e.posicao).sort((x, y) => x.linha - y.linha); const D = d.deposito.find((x) => x.tx === e.posicao), R = d.saque.find((x) => x.tx_retencao === e.posicao), F = d.saque.find((x) => x.tx_encerramento === e.posicao); c.registro = D ? registroDe.deposito(D) : R ? registroDe.retencao(R) : registroDe[F.enviado ? 'confirmacao' : 'liberacao'](F); }
-  e.anterior = ant.toString('hex'); ant = createHash('sha256').update(bytesDoElo(c)).digest(); e.hash = ant.toString('hex'); }
-const v = async (dados, p) => { try { return `confere, ${await verifica(dados, p)} elos`; } catch (e) { return 'acusado: ' + e.message; } };
-diz('dono recalcula a cadeia inteira; ponta assinada', await v(d, nova), 'acusado: a ponta não bate');
-diz('  controle: aceitando a ponta de dentro do banco', await v(d, ant.toString('hex')), 'confere');
+const { registroDe } = await import('./verificador.mjs');
+const recalcula = (d) => { let ant = Buffer.alloc(0); d.elo.sort((a, b) => a.posicao - b.posicao);
+  for (const e of d.elo) { const c = { ...e, anterior: new Uint8Array(ant) }; const a = d.ativo.find((x) => x.elo === e.posicao), k = d.conta.find((x) => x.elo === e.posicao);
+    if (e.tipo === 'genese') c.identificador = d.cadeia[0].identificador; if (a) Object.assign(c, { ativo: a.id, casas: a.casas, teto: a.teto, registro: registroDe.ativo(a) }); if (k) Object.assign(c, { conta: k.id, ativo: k.ativo, nunca_negativa: k.nunca_negativa, registro: registroDe.conta(k) });
+    if (e.tipo === 'transacao') { c.lancamentos = d.lanc.filter((x) => x.tx === e.posicao).sort((x, y) => x.linha - y.linha); const D = d.deposito.find((x) => x.tx === e.posicao), R = d.saque.find((x) => x.tx_retencao === e.posicao), F = d.saque.find((x) => x.tx_encerramento === e.posicao); c.registro = D ? registroDe.deposito(D) : R ? registroDe.retencao(R) : registroDe[F.enviado ? 'confirmacao' : 'liberacao'](F); }
+    e.anterior = ant.toString('hex'); ant = createHash('sha256').update(bytesDoElo(c)).digest(); e.hash = ant.toString('hex'); }
+  return ant.toString('hex'); };
+const intacto = await exporta(dono); intacto.elo.sort((a, b) => a.posicao - b.posicao); const d = structuredClone(intacto); d.deposito.find((x) => x.tx === '7').saida_txid = txid('z'); const falsa = recalcula(d);
+const v = async (dados, p) => { try { return `confere, ${await verifica(dados, [p].flat())} elos`; } catch (e) { return 'acusado: ' + e.message; } };
+diz('dono recalcula a cadeia inteira; ponta assinada', await v(d, nova), 'acusado: a ponta assinada');
+diz('  controle: aceitando a ponta de dentro do banco', await v(d, falsa), 'confere');
 
+console.log('\nReescreve e assina de novo: P1 e P já assinadas, o dono troca a saída de um depósito antigo, recalcula, deposita mais e assina P2');
+const maisUm = (x) => { const u = String(x.elo.length), n = deposito(1, 'novo', '1'); x.elo.push({ ...x.elo.at(-1), posicao: u, tipo: 'transacao', chave: n.chave }); n.lancamentos.forEach((l, q) => { x.lanc.push({ tx: u, linha: String(q + 1), ...l }); const k = x.conta.find((y) => y.id === l.conta); k.saldo = String(+k.saldo + +l.valor); }); x.deposito.push({ tx: u, ...n.registro.linha }); return recalcula(x); };
+const honesto = structuredClone(intacto), H2 = maisUm(honesto), P2 = maisUm(d);
+diz('cadeia honesta que cresceu, série P1, P, P2', await v(honesto, [assinada, nova, H2]), 'confere');
+diz('cadeia honesta, duas provas com a mesma ponta', await v(honesto, [nova, nova, H2]), 'confere');
+diz('controle: cadeia reescrita, só a ponta mais nova (P2)', await v(d, [P2]), 'confere');
+diz('cadeia reescrita, só a ponta antiga (P)', await v(d, [nova]), 'acusado: a ponta assinada 1 de 1');
+diz('cadeia reescrita, série inteira P1, P, P2', await v(d, [assinada, nova, P2]), 'acusado: a ponta assinada 1 de 3');
+diz('série fora de ordem', await v(honesto, [nova, assinada, H2]), 'acusado: a ponta assinada 2 de 3'); diz('série vazia', await v(honesto, []), 'acusado: falta a série');
 const fim = await exporta(dono), n = fim.elo.length; diz('ponta assinada mais antiga que o fim da cadeia', await v(fim, assinada), 'confere');
 const corta = (x) => { const c = structuredClone(x), u = String(n - 1), y = c.deposito.find((q) => q.tx === u); for (const l of c.lanc.filter((q) => q.tx === u)) { const k = c.conta.find((q) => q.id === l.conta); k.saldo = String(+k.saldo - +l.valor); } c.elo = c.elo.filter((q) => q.posicao !== u); c.lanc = c.lanc.filter((q) => q.tx !== u); c.deposito = c.deposito.filter((q) => q !== y); return c; };
-diz('dono apaga a última transação, já assinada', await v(corta(fim), nova), 'acusado: a ponta não bate');
+diz('dono apaga a última transação, já assinada', await v(corta(fim), nova), 'acusado: a ponta assinada');
 diz('  controle: aceitando qualquer ponta, a cadeia cortada confere', await v(corta(fim), fim.elo.find((q) => q.posicao === String(n - 2)).hash), 'confere');
 
 console.log('\n4. Valor zero e forma canônica');
@@ -94,6 +105,11 @@ diz('conta pendurada num elo antigo', await tenta(m, CT(70, 'c-7', 7)), 'RH006')
 diz('lançamentos pendurados num elo de conta', await tenta(m, doc(`${ELO('conta')} ${CT(70, 'c-7', 'p.posicao+1')} insert into lanc values (p.posicao+1,1,70,'${BTC}',9),(p.posicao+1,2,1,'${BTC}',-9); insert into deposito values (p.posicao+1,'c-7','${BTC}','${txid('k')}',0,9);`)), 'RH006');
 for (const [n, v] of [['crédito sem depósito nem contrapartida, começando na linha 2', "(p.posicao+1,2,2,'"+BTC+"',7)"], ['crédito balanceado sem depósito, linhas 2 e 3', "(p.posicao+1,2,2,'"+BTC+"',7),(p.posicao+1,3,1,'"+BTC+"',-7)"]]) diz(n, await tenta(m, doc(`${ELO('transacao')} insert into lanc values ${v};`)), 'RH006');
 diz('um lançamento só', await tenta(m, doc(`${ELO('transacao')} insert into lanc values (p.posicao+1,1,1,'${BTC}',7);`)), 'RH004');
+diz('motor: depósito sem chave do pedido', await grava(m, { ...deposito(1, 'sc'), chave: null }), 'R0003'); diz('motor: retenção sem chave do pedido', await grava(m, { ...retencao(1, '9', '1'), chave: null }), 'R0003');
+diz('banco: depósito sem chave do pedido', await tenta(m, doc(`${ELO('transacao')} insert into lanc values (p.posicao+1,1,2,'${BTC}',5),(p.posicao+1,2,1,'${BTC}',-5); insert into deposito values (p.posicao+1,'c-1','${BTC}','${txid('sc')}',0,5);`)), 'RH002');
+diz('banco: retenção sem chave do pedido', await tenta(m, doc(`${ELO('transacao')} insert into lanc values (p.posicao+1,1,2,'${BTC}',-1),(p.posicao+1,2,3,'${BTC}',1); insert into saque (id,cliente,ativo,retido,tx_retencao) values (9,'c-1','${BTC}',1,p.posicao+1);`)), 'RH002');
+diz('motor: o mesmo ativo escrito slip44:00', await grava(m, { tipo: 'ativo', linha: { id: BTC + '0', casas: '8', teto: '1', confirmacoes: '6' } }), 'R0009');
+diz('banco: o mesmo ativo escrito slip44:00', await tenta(m, doc(`${ELO('ativo')} insert into ativo values ('${BTC}0',8,1,6,p.posicao+1);`)), '23514 ativo_canonico');
 diz('segunda conta disponível do mesmo cliente', await grava(m, { tipo: 'conta', linha: { id: '71', ativo: BTC, nunca_negativa: '1', papel: 'disponivel', cliente: 'c-1' } }), '23505 conta_uma_por_papel');
 diz('dono: TRUNCATE nos elos', await tenta(dono, 'truncate elo cascade'), 'RH007');
 diz('  depois de tudo, a cadeia', await confere(nova), 'confere');

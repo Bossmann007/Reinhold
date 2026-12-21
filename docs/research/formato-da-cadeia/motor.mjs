@@ -42,8 +42,8 @@ export async function semeia(c, clientes = 2) {
   for (let i = 1; i <= clientes; i++) for (const [k, papel] of [[0, 'disponivel'], [1, 'em_saque']]) r.push(await grava(c, { tipo: 'conta', linha: { id: String(2 * i + k), ativo: BTC, nunca_negativa: '1', papel, cliente: 'c-' + i } }));
   if (r.some((x) => x !== 'aceito')) throw new Error(r.join(';'));
 }
-export const deposito = (i, n, v = '5', chave) => ({ tipo: 'transacao', chave, lancamentos: [L(2 * i, v), L(1, v[0] === '-' ? v.slice(1) : '-' + v)], registro: { nome: 'deposito', linha: { cliente: 'c-' + i, ativo: BTC, saida_txid: txid(n), saida_pos: '0', valor: normaliza(v) } } });
-export const retencao = (i, id, v) => ({ tipo: 'transacao', lancamentos: [L(2 * i, '-' + v), L(2 * i + 1, v)], registro: { nome: 'retencao', linha: { id, cliente: 'c-' + i, ativo: BTC, retido: v } } });
+export const deposito = (i, n, v = '5', chave = 'dep-' + n) => ({ tipo: 'transacao', chave, lancamentos: [L(2 * i, v), L(1, v[0] === '-' ? v.slice(1) : '-' + v)], registro: { nome: 'deposito', linha: { cliente: 'c-' + i, ativo: BTC, saida_txid: txid(n), saida_pos: '0', valor: normaliza(v) } } });
+export const retencao = (i, id, v) => ({ tipo: 'transacao', chave: 'ret-' + id, lancamentos: [L(2 * i, '-' + v), L(2 * i + 1, v)], registro: { nome: 'retencao', linha: { id, cliente: 'c-' + i, ativo: BTC, retido: v } } });
 export async function exporta(c) {
   const q = async (s) => (await c.query(s)).rows;
   return { elo: await q("select posicao::text, versao, algoritmo, tipo, encode(anterior,'hex') anterior, quando::text, operador::text, chave::text, encode(hash,'hex') hash from elo"), cadeia: await q('select elo::text, identificador from cadeia'),

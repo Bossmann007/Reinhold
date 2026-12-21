@@ -8,7 +8,7 @@ create table elo (posicao bigint primary key check (posicao >= 0), versao text n
 create table ponta (um boolean primary key default true check (um), posicao bigint not null, hash bytea not null, quando bigint not null) with (fillfactor = 50);
 insert into ponta values (true, -1, '', 0);
 create table cadeia (elo bigint primary key references elo, identificador text not null check (identificador ~ '^[0-9a-f]{32}$'));
-create table ativo (id texto_rh primary key, casas int not null check (casas >= 0), teto valor_rh not null check (teto > 0), confirmacoes int not null check (confirmacoes >= 0), elo bigint not null unique references elo);
+create table ativo (id texto_rh primary key constraint ativo_canonico check (id collate "C" ~ '^rhsim:(0|[1-9][0-9]{0,31})/(slip44|token):(0|[1-9][0-9]{0,127})$'), casas int not null check (casas >= 0), teto valor_rh not null check (teto > 0), confirmacoes int not null check (confirmacoes >= 0), elo bigint not null unique references elo);
 create table conta (id bigint primary key check (id >= 0), ativo text not null references ativo, nunca_negativa boolean not null, papel text not null check (papel in ('disponivel','em_saque','carteira')),
   cliente texto_rh, saldo numeric not null default 0, elo bigint not null unique references elo, unique (id, ativo), constraint conta_uma_por_papel unique (cliente, ativo, papel), constraint cliente_nunca_negativa check (papel = 'carteira' or nunca_negativa), check ((papel = 'carteira') = (cliente is null)),
   constraint conta_nunca_negativa check (not nunca_negativa or saldo >= 0), check (saldo not in ('NaN','Infinity','-Infinity')));
@@ -89,8 +89,8 @@ create function confere_forma() returns trigger language plpgsql as $$ begin
   if exists (select 1 from lanc l join conta c on c.id = l.conta where l.tx = new.tx and c.cliente is not null) and not forma_ok(new.tx) then raise exception 'fora da forma' using errcode = 'RH002'; end if; return null; end $$;
 create constraint trigger forma after insert on lanc deferrable initially deferred for each row when (new.linha = 1) execute function confere_forma();
 create function confere_registro() returns trigger language plpgsql as $$ begin
-  if tg_table_name = 'deposito' then if not forma_ok(new.tx) then raise exception 'fora da forma' using errcode = 'RH002'; end if;
-  elsif not forma_ok(new.tx_retencao) or (new.tx_encerramento is not null and not forma_ok(new.tx_encerramento)) then raise exception 'fora da forma' using errcode = 'RH002'; end if; return null; end $$;
+  if tg_table_name = 'deposito' then if not forma_ok(new.tx) or exists (select 1 from elo where posicao = new.tx and chave is null) then raise exception 'fora da forma' using errcode = 'RH002'; end if;
+  elsif exists (select 1 from elo where posicao = new.tx_retencao and chave is null) or not forma_ok(new.tx_retencao) or (new.tx_encerramento is not null and not forma_ok(new.tx_encerramento)) then raise exception 'fora da forma' using errcode = 'RH002'; end if; return null; end $$;
 create constraint trigger registro after insert on deposito deferrable initially deferred for each row execute function confere_registro();
 create constraint trigger registro after insert or update on saque deferrable initially deferred for each row execute function confere_registro();
 create function saque_so_encerra() returns trigger language plpgsql as $$ begin

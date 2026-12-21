@@ -3,17 +3,17 @@ import copy, hashlib, json, pathlib, random, re, sys
 PREFIXO = b"reinhold/cadeia/1/sha-256\n"
 FORMA = {k: re.compile(v) for k, v in {
     "valor": r"0|-?[1-9][0-9]*|-?(0|[1-9][0-9]*)\.[0-9]*[1-9]", "inteiro": r"0|[1-9][0-9]*",
-    "texto": r"[\x21-\x7e]{1,300}", "hex64": r"[0-9a-f]{64}", "id": r"[0-9a-f]{32}",
+    "texto": r"[\x21-\x7e]{1,300}", "ativo": r"rhsim:(0|[1-9][0-9]{0,31})/(slip44|token):(0|[1-9][0-9]{0,127})", "hex64": r"[0-9a-f]{64}", "id": r"[0-9a-f]{32}",
     "bool": r"[01]", "papel": r"disponivel|em_saque|carteira"}.items()}
-# Depois da revisão entraram só recusas novas do texto (sinal, zero, limite de inteiro, registro obrigatório) e saida_pos na confirmação.
+# Depois da revisão entraram só recusas novas do texto (sinal, zero, limite de inteiro, registro e chave obrigatórios, CAIP-19 da rhsim) e saida_pos na confirmação.
 # Um elo é sempre {tipo, posicao, anterior (hex), quando, operador, chave, corpo, registro}.
 # corpo é uma lista de linhas; registro é None ou [nome, [[campo, valor], ...]].
-CORPO = {"genese": ["id"], "ativo": ["texto", "inteiro", "valor"],
-         "conta": ["inteiro", "texto", "bool"], "transacao": ["inteiro", "valor"]}
+CORPO = {"genese": ["id"], "ativo": ["ativo", "inteiro", "valor"],
+         "conta": ["inteiro", "ativo", "bool"], "transacao": ["inteiro", "valor"]}
 REGISTRO = {  # nome: (tipo do elo, campos na ordem); "?" marca campo opcional
     "ativo": ("ativo", "confirmacoes:inteiro"), "conta": ("conta", "papel:papel cliente:texto?"),
-    "deposito": ("transacao", "cliente:texto ativo:texto saida_txid:hex64 saida_pos:inteiro valor:valor"),
-    "retencao": ("transacao", "saque:inteiro cliente:texto ativo:texto retido:valor"),
+    "deposito": ("transacao", "cliente:texto ativo:ativo saida_txid:hex64 saida_pos:inteiro valor:valor"),
+    "retencao": ("transacao", "saque:inteiro cliente:texto ativo:ativo retido:valor"),
     "confirmacao": ("transacao", "saque:inteiro enviado:valor saida_txid:hex64 saida_pos:inteiro"),
     "liberacao": ("transacao", "saque:inteiro entrada_txid:hex64 entrada_pos:inteiro gasta_por:hex64")}
 REGISTRO = {n: (t, [(*c.rstrip("?").split(":"), c[-1] == "?") for c in s.split()]) for n, (t, s) in REGISTRO.items()}
@@ -39,6 +39,7 @@ def valida(e):
     exige(all(l[1] != "0" for l in e["corpo"]) if e["tipo"] == "transacao" else e["tipo"] != "ativo" or positivo(e["corpo"][0][2]), "zero ou sinal")
     if e["registro"] is None: exige(e["tipo"] in ("genese", "transacao"), "falta registro"); return
     exige(not gen, "genese com registro"); d = dict(map(tuple, e["registro"][1]))
+    exige(e["registro"][0] not in ("deposito", "retencao") or e["chave"] is not None, "pedido sem chave")
     exige(e["tipo"] != "conta" or ("cliente" in d) == (d.get("papel") != "carteira"), "papel e cliente")
     exige(all(positivo(d[c]) for c in ("valor", "retido", "enviado") if c in d), "valor não positivo")
     nome, campos = e["registro"]; resto = list(campos)
@@ -83,7 +84,7 @@ def elo(tipo, pos, anterior, quando, corpo, registro=None, chave=None, operador=
 def sorteia(r):
     g = {"inteiro": lambda: str(r.randrange(10 ** r.randint(1, 18))), "bool": lambda: r.choice("01"),
          "texto": lambda: "".join(chr(r.randint(0x21, 0x7e)) for _ in range(r.choice([1, 2, 9, 300]))),
-         "hex64": lambda: r.randbytes(32).hex(), "id": lambda: r.randbytes(16).hex(),
+         "hex64": lambda: r.randbytes(32).hex(), "ativo": lambda: f"rhsim:{r.randrange(99)}/{r.choice(['slip44', 'token'])}:{r.randrange(9999)}", "id": lambda: r.randbytes(16).hex(),
          "papel": lambda: r.choice(["disponivel", "em_saque", "carteira"]),
          "valor": lambda: "0" if r.random() < .1 else r.choice(["", "-"]) + str(r.randint(1, 10 ** 20))
                   if r.random() < .5 else r.choice(["", "-"]) + f"{r.randint(0, 99)}.{r.randint(0, 999):03d}{r.randint(1, 9)}"}
@@ -121,7 +122,7 @@ for v in ["1.50", "+1", "01", "-0", "1e3", ".5", "1.", "0.0", "1,5", "1\n", "", 
     x = copy.deepcopy(elos[4]); x["corpo"][0][1] = v; exige(recusa(codifica, x), f"aceitou {v!r}")
 casos = json.loads(pathlib.Path(__file__).with_name("recusas.json").read_text())
 for c in casos:
-    x = copy.deepcopy(elos[4]); x["registro"] = c.get("registro", x["registro"]); x["corpo"][0][1] = c.get("valor", x["corpo"][0][1])
+    x = copy.deepcopy(elos[4]); x["registro"] = c.get("registro", x["registro"]); x["corpo"][0][1] = c.get("valor", x["corpo"][0][1]); x["chave"] = c.get("chave", x["chave"])
     exige(recusa(codifica, x), "aceitou " + c["nome"])
 print("recusas: ok,", len(casos), "partilhadas")
 arq = pathlib.Path(__file__).with_name("vetor.json")

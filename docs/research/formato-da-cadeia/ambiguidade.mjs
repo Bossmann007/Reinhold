@@ -14,7 +14,7 @@ for (const [a, b] of [['1.50', '1.5'], ['1.5', '1.5'], ['-0.00', '0'], ['007', '
 for (const a of ['1e3', '+1', '', '.5', '1.', 'NaN', ' 1', 1.5]) diz(`normaliza recusa ${JSON.stringify(a)}`, R(() => normaliza(a)), 'R0009');
 for (const a of ['1.50', '-0', '01', '1e3', '0.0']) diz(`forma canônica recusa ${a}`, R(() => valor(a)), 'R0009');
 diz('primeiro byte do elo não é 0x00 nem 0x01 (prefixos da RFC 6962)', bytesDoElo(e(null))[0], 0x72);
-const base = JSON.parse(fs.readFileSync(new URL('./vetor.json', import.meta.url)))[4]; const tenta = (x) => { const y = structuredClone(base); y.anterior = new Uint8Array(32); if (x.registro) y.registro = { nome: x.registro[0], campos: x.registro[1] }; if (x.valor) y.lancamentos[0].valor = x.valor; return R(() => bytesDoElo(y).length > 0); };
-diz('controle: o elo de base é aceito', tenta({}), true); for (const x of JSON.parse(fs.readFileSync(new URL('./recusas.json', import.meta.url)))) diz('recusa partilhada: ' + x.nome, /^R000[89]$/.test(tenta(x)), true);
+const base = JSON.parse(fs.readFileSync(new URL('./vetor.json', import.meta.url)))[4]; const tenta = (x) => { const y = structuredClone(base); y.anterior = new Uint8Array(32); if (x.registro) y.registro = { nome: x.registro[0], campos: x.registro[1] }; if ('chave' in x) y.chave = x.chave; if (x.valor) y.lancamentos[0].valor = x.valor; return R(() => bytesDoElo(y).length > 0); };
+diz('controle: o elo de base é aceito', tenta({}), true); for (const x of JSON.parse(fs.readFileSync(new URL('./recusas.json', import.meta.url)))) diz('recusa partilhada: ' + x.nome, /^R000[389]$/.test(tenta(x)), true);
 const nova = { registro: ['forma-nova', [['deposito', '4']]] }; diz('nome novo é recusado pela tabela de hoje', tenta(nova), 'R0009'); REGISTROS['forma-nova'] = ['transacao', { deposito: inteiro }]; diz('  e cabe na mesma gramática com uma linha a mais na tabela', tenta(nova), true);
 process.exit(falhas ? 1 : 0);

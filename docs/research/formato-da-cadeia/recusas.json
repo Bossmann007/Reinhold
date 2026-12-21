@@ -242,5 +242,65 @@
     ]
    ]
   ]
+ },
+ {
+  "nome": "ativo slip44:00",
+  "registro": [
+   "deposito",
+   [
+    [
+     "cliente",
+     "c-1"
+    ],
+    [
+     "ativo",
+     "rhsim:1/slip44:00"
+    ],
+    [
+     "saida_txid",
+     "abababababababababababababababababababababababababababababababab"
+    ],
+    [
+     "saida_pos",
+     "0"
+    ],
+    [
+     "valor",
+     "1.5"
+    ]
+   ]
+  ]
+ },
+ {
+  "nome": "ativo de outra rede",
+  "registro": [
+   "deposito",
+   [
+    [
+     "cliente",
+     "c-1"
+    ],
+    [
+     "ativo",
+     "eip155:1/slip44:60"
+    ],
+    [
+     "saida_txid",
+     "abababababababababababababababababababababababababababababababab"
+    ],
+    [
+     "saida_pos",
+     "0"
+    ],
+    [
+     "valor",
+     "1.5"
+    ]
+   ]
+  ]
+ },
+ {
+  "nome": "depósito sem chave",
+  "chave": null
  }
 ]

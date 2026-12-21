@@ -14,15 +14,16 @@ export const normaliza = (v) => {
   const s = f ? i + '.' + f : i; return s === '0' ? s : (v[0] === '-' ? '-' : '') + s;
 };
 // Registros do cenário: tipo do elo e campos em ordem. O motor recebe esta tabela do cenário e continua neutro.
-const POS = (v) => (valor(v) === '0' || v[0] === '-' ? recusa('valor não positivo') : v), TXID = (v) => exige(/^[0-9a-f]{64}$/, v, 'txid'), PAPEL = (v) => exige(/^(disponivel|em_saque|carteira)$/, v, 'papel');
+const POS = (v) => (valor(v) === '0' || v[0] === '-' ? recusa('valor não positivo') : v), ATIVO = (v) => exige(/^rhsim:(0|[1-9][0-9]{0,31})\/(slip44|token):(0|[1-9][0-9]{0,127})$/, v, 'ativo'), TXID = (v) => exige(/^[0-9a-f]{64}$/, v, 'txid'), PAPEL = (v) => exige(/^(disponivel|em_saque|carteira)$/, v, 'papel');
 export const REGISTROS = {
   ativo: ['ativo', { confirmacoes: inteiro }], conta: ['conta', { papel: PAPEL, cliente: texto }],
-  deposito: ['transacao', { cliente: texto, ativo: texto, saida_txid: TXID, saida_pos: inteiro, valor: POS }], retencao: ['transacao', { saque: inteiro, cliente: texto, ativo: texto, retido: POS }],
+  deposito: ['transacao', { cliente: texto, ativo: ATIVO, saida_txid: TXID, saida_pos: inteiro, valor: POS }], retencao: ['transacao', { saque: inteiro, cliente: texto, ativo: ATIVO, retido: POS }],
   confirmacao: ['transacao', { saque: inteiro, enviado: POS, saida_txid: TXID, saida_pos: inteiro }], liberacao: ['transacao', { saque: inteiro, entrada_txid: TXID, entrada_pos: inteiro, gasta_por: TXID }],
 };
-function confereRegistro(tipo, r) {
+function confereRegistro(tipo, r, chave) {
   if (!r) { if (tipo !== 'transacao') recusa('elo sem registro'); return; }
   const [t, campos] = Object.hasOwn(REGISTROS, r.nome) ? REGISTROS[r.nome] : recusa('registro ' + r.nome); if (t !== tipo) recusa('registro no tipo errado');
+  if (chave === null && (r.nome === 'deposito' || r.nome === 'retencao')) throw new Error('R0003 pedido sem chave');
   let nomes = Object.keys(campos); if (r.nome === 'conta' && r.campos[0]?.[1] === 'carteira') nomes = ['papel']; if (r.nome === 'liberacao' && r.campos.length === 1) nomes = ['saque'];
   if (nomes.join() !== r.campos.map(([k]) => k).join()) recusa('campos do registro ' + r.nome); for (const [k, v] of r.campos) campos[k](v);
 }
@@ -39,11 +40,11 @@ export function bytesDoElo(e) {
   if (genese !== (e.posicao === '0') || (genese && e.chave !== null) || e.anterior.length !== (genese ? 0 : 32)) recusa('primeiro elo');
   t(e.tipo); t(inteiro(e.posicao)); b(e.anterior); t(inteiro(e.quando)); t(texto(e.operador)); opcional(e.chave);
   if (genese) t(exige(/^[0-9a-f]{32}$/, e.identificador, 'identificador'));
-  if (e.tipo === 'ativo') { t(texto(e.ativo)); t(inteiro(e.casas)); t(valor(e.teto)); if (e.teto === '0' || e.teto[0] === '-') recusa('teto'); }
-  if (e.tipo === 'conta') { t(inteiro(e.conta)); t(texto(e.ativo)); t(exige(/^[01]$/, e.nunca_negativa, 'nunca_negativa')); }
+  if (e.tipo === 'ativo') { t(ATIVO(e.ativo)); t(inteiro(e.casas)); t(valor(e.teto)); if (e.teto === '0' || e.teto[0] === '-') recusa('teto'); }
+  if (e.tipo === 'conta') { t(inteiro(e.conta)); t(ATIVO(e.ativo)); t(exige(/^[01]$/, e.nunca_negativa, 'nunca_negativa')); }
   if (e.tipo === 'transacao') { n(e.lancamentos.length); for (const l of e.lancamentos) { t(inteiro(l.conta)); t(valor(l.valor)); if (l.valor === '0') throw new Error('R0008 valor zero'); } }
   if (!genese) {
-    confereRegistro(e.tipo, e.registro);
+    confereRegistro(e.tipo, e.registro, e.chave);
     if (!e.registro) n(0);
     else { n(1); t(texto(e.registro.nome)); n(e.registro.campos.length); for (const [k, v] of e.registro.campos) { t(texto(k)); t(texto(v)); } }
   }
