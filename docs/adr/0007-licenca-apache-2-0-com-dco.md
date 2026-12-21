@@ -8,3 +8,5 @@ Rejeitados:
 - BSL ou FSL, por não serem código aberto.
 
 Consequência aceita: com DCO, o código de contribuidores externos não pode ser relicenciado pelo Enzo. Se um dia for preciso vender licença de exceção, isso exige CLA dali em diante.
+
+Emendado pelo ADR 0024 (21/12/2026): não haverá extras fechados nem licença de exceção, então o CLA não é necessário.
