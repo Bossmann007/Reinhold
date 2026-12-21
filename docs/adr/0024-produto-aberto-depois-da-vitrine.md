@@ -9,13 +9,13 @@ Decidido pelo Enzo no grilling da #35 (18 a 21/12/2026). Este ADR detalha o "pro
 
 O foco está nas duas primeiras. A transparência continua a linha do trabalho da faculdade (ADR 0006), e a inteligência on-chain segue o estilo de plataformas como o Arkham, mas aberta.
 
-**Para quem:** jornalistas e investigadores, compliance de corretoras e traders, ao mesmo tempo. Nenhum público vem antes dos outros.
+**Para quem:** jornalistas e investigadores, equipes de compliance de corretoras, e traders, ao mesmo tempo. Nenhum público vem antes dos outros.
 
 **Aberto:** o código continua Apache-2.0 com DCO (ADR 0007), sem CLA. As etiquetas também são abertas (ADR 0025). Nada é vendido como licença.
 
 **Dinheiro, em ordem:**
 1. Bolsas para código aberto de Bitcoin e patrocínio. Os recebimentos ficam publicados de forma verificável.
-2. Quando houver usuários e uma empresa aberta: API hospedada para empresas (ADR 0026), relatórios sob encomenda e consultoria, como ajudar uma corretora a publicar prova de reservas.
+2. Quando houver usuários e uma empresa constituída (com CNPJ): API hospedada para empresas (ADR 0026), relatórios sob encomenda e consultoria, como ajudar uma corretora a publicar prova de reservas.
 
 **Quando começa:** nenhum código do produto antes de três condições:
 - **a v2 entregue:**
@@ -29,10 +29,10 @@ O foco está nas duas primeiras. A transparência continua a linha do trabalho d
 
 **Nunca entra, nem depois:**
 1. Lançar token (ADR 0001).
-2. Guardar cripto de terceiros. Isso seria custódia, que exige autorização do Banco Central (Res. BCB 520/2025, `docs/research/legal.md`) e contradiz "cada pessoa roda o seu" (ADR 0003).
-3. Receber chave privada, frase-semente ou passphrase em servidor, log ou banco (ADR 0002, ADR 0026).
+2. Guardar cripto de terceiros. Isso seria custódia, serviço que só pessoa jurídica autorizada pode prestar (Lei 14.478/2022, arts. 2º e 5º, IV) e que o Banco Central regula (Res. BCB 520/2025; `docs/research/legal.md`) e contradiz "cada pessoa roda o seu" (ADR 0003).
+3. Receber chave privada, frase-semente ou passphrase em servidor, log ou banco de dados (ADR 0002, ADR 0026).
 4. Etiquetar pessoa sem prova pública (ADR 0025).
-5. Registrar ou vender o que cada pessoa consulta, anúncio ou rastreamento de uso (ADR 0026).
+5. Registrar ou vender o que cada pessoa consulta, anúncio ou coleta de dados de uso (ADR 0026).
 6. Licença fechada do código ou das etiquetas.
 7. Ferramenta para driblar compliance ou sanção, como esconder a origem de fundos. O projeto serve para expor fraude, não para escondê-la.
 
@@ -48,6 +48,6 @@ Rejeitados:
 - Começar o produto em paralelo com a v2, porque divide o tempo de uma pessoa só e põe o produto em cima de uma base que ainda muda.
 
 Consequências:
-- O ADR 0001 continua valendo: este ADR troca "vender etiquetas como dados" por etiquetas abertas e ganho com serviço.
+- Este ADR emenda o ADR 0001 (de open core para tudo aberto: sai "vender etiquetas como dados", entra ganho com serviço) e o ADR 0007 (não há extras fechados).
 - A arquitetura (nativo e navegador, sem Tauri nem Electron) espera a #36.
-- O Enzo também quer o Rune avaliado; a #36 descobre a que ele se refere.
+- O Enzo pediu para ver o "Rune". A que ele se refere é uma pergunta para ele: se for o protocolo Runes de tokens no Bitcoin, entra na análise de meme coin, e criar um token Runes cai no item 1 da lista acima. A #36 também olha o tema.

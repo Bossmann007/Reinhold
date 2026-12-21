@@ -173,7 +173,7 @@ Seguir fundos pela blockchain pública, de endereço em endereço, para descobri
 _Avoid_: tracking, monitoramento
 
 **Etiqueta**:
-Atribuição de um endereço a um dono ou categoria conhecida (corretora, golpe, mixer).
+Atribuição de um endereço ou de uma transação a um dono ou categoria conhecida (corretora, golpe, mixer).
 _Avoid_: tag, label, rótulo
 
 **Prova da etiqueta**:
