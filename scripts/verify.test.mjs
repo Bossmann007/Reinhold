@@ -186,6 +186,26 @@ for (const [caso, texto] of [
   ['link vazio', '[x]()'],
   ['link depois de bloco de código', '```\ncódigo\n```\n[x](some.md)'],
   ['link depois de crase solta', 'uma ` solta\n\n[x](some.md) e outra `'],
+  ['link depois de cerca aberta em item de lista', '* ```\n  x\n\n[x](some.md)'],
+  ['link depois de cerca aberta em lista numerada', '1. passo\n\n   ```sh\n   x\n\n2. passo [x](some.md)'],
+  ['link depois de cerca em citação', '> ```\n> x\n\n[x](some.md)\n\n```\ncódigo\n```'],
+  ['link depois de cerca em código recuado', 'texto\n\n    ```\n    x\n\nfim\n\n[x](some.md)'],
+  ['cerca que nunca fecha', '```\n[x](some.md)'],
+  ['link entre crases de itens diferentes', '* uma ` crase\n* [x](some.md) e ` outra'],
+  ['link entre crases de títulos', '# Um ` título\n[x](some.md)\n## outro ` título'],
+  ['link entre crases de células', '| a | b | c |\n|---|---|---|\n| ` | [x](some.md) | ` |'],
+  ['link depois de comentário com cerca dentro', '<!--\n```\n-->\n[x](some.md)'],
+  ['link depois de <!-- entre crases', '`<!--` e [x](some.md) -->'],
+  ['parêntese escapado', '[x](a\\(b.md)'],
+  ['parêntese solto em < >', '[x](<a (b.md>)'],
+  ['parênteses aninhados', '[x](a(b(c)).md)'],
+  ['parêntese que não fecha', '[x](some.md'],
+  ['barra escapada antes de ]', '[x\\\\](some.md)'],
+  ['referência com destino na linha de baixo', '[x][r]\n\n[r]:\n  some.md'],
+  ['referência em lista', '* [r]: some.md'],
+  ['link com título que tem parêntese', '[x](some.md "a) b")'],
+  ['âncora de título em código recuado', '[x](#falso)\n\n    # falso'],
+  ['barra depois de arquivo', '[x](README.md/)'],
   ['link em lista recuada', '- a\n\n    [x](some.md)'],
 ]) {
   test(`links: barra ${caso}`, (t) => barra(repositorio(t).escreve({ 'README.md': `${texto}\n` }).verify(), 'links', '1 problema:', 'README.md:'));
@@ -198,6 +218,12 @@ test('links: ignora o que está em código ou comentário', (t) => {
   deixaPassar(r.verify(), 'links');
 });
 
+test('links: lê arquivo com CRLF e BOM', (t) => {
+  const r = repositorio(t).escreve({ 'README.md': '\uFEFF# Início\r\n\r\n```\r\n[x](some.md)\r\n```\r\n[x](#início) \\[y\\](some.md)\r\n' });
+  deixaPassar(r.verify(), 'links');
+  barra(r.escreve({ 'README.md': '# Um\r\n\r\n[x](some.md)\r\n' }).verify(), 'links', 'README.md:3: ');
+});
+
 test('links: barra âncora que não existe', (t) => {
   const r = repositorio(t).escreve({ 'README.md': '# Um\n[x](#dois)\n[x](<docs/a b.md#três>)\n```\n# Dois\n```\n', 'docs/a b.md': '# Tres\n' });
   barra(r.verify(), 'links', '2 problemas', 'README.md:2: ', '"#dois"', 'README.md:3: ', '#três');
@@ -207,9 +233,9 @@ test('links: calcula as âncoras como o GitHub', (t) => {
   const r = repositorio(t).escreve({
     'README.md': [
       '# 1. O que é `verify_tudo`, afinal?', '## Igual', '## Igual', '## [Link](https://example.com) e **negrito** _aqui_ ##',
-      '## `Map<K>` & cia', 'Sublinhado', '===', '<a name="manual"></a>', '> ## Citado', '',
+      '## `Map<K>` & cia', 'Sublinhado', '===', '<a name="manual"></a>', '> ## Citado', '<h1 align="center">Em HTML</h1>', '',
       '[1](#1-o-que-é-verify_tudo-afinal) [2](#igual) [3](#igual-1) [4](#link-e-negrito-aqui) [5](#mapk--cia)',
-      '[6](#sublinhado) [7](#manual) [8](#citado) [9](#1-o-que-%C3%A9-verify_tudo-afinal)',
+      '[6](#sublinhado) [7](#manual) [8](#citado) [9](#1-o-que-%C3%A9-verify_tudo-afinal) [10](#em-html)',
     ].join('\n'),
   });
   deixaPassar(r.verify(), 'links');
@@ -272,6 +298,7 @@ for (const [caso, pacote] of [
   ['licença ausente', {}],
   ['dependência de desenvolvimento', { license: 'LGPL-3.0-only', dev: true }],
   ['dependência opcional', { license: 'AGPL-3.0-only', optional: true }],
+  ['dependência peer', { license: 'GPL-3.0-only', peer: true }],
   ['CC0, que só vale para dados', { license: 'CC0-1.0' }],
   ['AND com uma fora da lista', { license: '(MIT AND GPL-3.0-only)' }],
   ['expressão misturada', { license: 'MIT OR ISC AND GPL-3.0-only' }],
@@ -320,9 +347,9 @@ test('actions: deixa passar action com hash completo e na tabela, e action do pr
     '- uses: ./.github/actions/minha',
     '# - uses: actions/checkout@v7',
     '- run: echo "causes: nada"',
-  ).verify();
+  ).escreve({ '.github/actions/minha/action.yml': 'runs:\n  using: composite\n' }).verify();
   deixaPassar(resultado, 'actions');
-  assert.match(linhaDa(resultado, 'actions'), /2 uso/);
+  assert.match(linhaDa(resultado, 'actions'), /3 uso/);
 });
 
 for (const [caso, passo] of [
@@ -335,6 +362,11 @@ for (const [caso, passo] of [
   ['imagem do Docker', '- uses: docker://alpine:3'],
   ['uses entre aspas', '- "uses": actions/checkout@v7'],
   ['uses em mapa de uma linha', '- { name: x, uses: actions/checkout@v7 }'],
+  ['uses em sequência de uma linha', '- steps: [uses: actions/checkout@v7]'],
+  ['uses com chave explícita escapada', '- ? "\\x75ses"\n        : actions/checkout@v7'],
+  ['action local que não está versionada', '- uses: ./ext'],
+  ['action local fora do repositório', '- uses: ./../fora'],
+  ['caminho com ../', '- uses: ../fora'],
   ['uses com espaço antes dos dois-pontos', '- uses : actions/checkout@v7'],
   ['uses com valor na linha de baixo', '- uses: >-\n          actions/checkout@v7'],
   ['uses com chave escapada', '- "\\u0075ses": actions/checkout@v7'],
@@ -366,3 +398,16 @@ test('actions: workflow que é atalho reprova', (t) => {
 });
 
 test('actions: sem workflow diz pulado', (t) => deixaPassar(repositorio(t).verify(), 'actions', 'pulado'));
+
+// ---------------------------------------------------------------- erro interno
+
+test('saída: regra que não consegue conferir reprova, não pula', (t) => {
+  const r = repositorio(t);
+  const objeto = execFileSync('git', ['hash-object', '-w', '--stdin'], { cwd: r.pasta, env, input: '', encoding: 'utf8' }).trim();
+  // Nome fora de UTF-8 (byte 0xE9), posto direto no índice.
+  const entrada = Buffer.concat([Buffer.from(`100644 ${objeto}\tcaf`), Buffer.from([0xe9]), Buffer.from('.md\0')]);
+  execFileSync('git', ['update-index', '-z', '--index-info'], { cwd: r.pasta, env, input: entrada });
+  const resultado = r.verify();
+  assert.equal(resultado.status, 1);
+  for (const regra of ['links', 'licenças', 'actions']) assert.match(linhaDa(resultado, regra), /falhou: .*fora de UTF-8/);
+});

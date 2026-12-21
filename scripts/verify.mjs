@@ -60,39 +60,89 @@ function dco(base) {
 }
 
 // ---------------------------------------------------------------- links
-// Leitura simplificada de Markdown. Na dúvida, reprova: o que não dá para entender como
-// link vira problema em vez de passar calado. Texto que só parece link vai entre crases.
+// Leitura simplificada de Markdown. Na dúvida, reprova: cerca que nunca fecha e "](" que
+// não dá para ler viram problema. Texto que só parece link vai entre crases.
 
 const espacos = (trecho) => trecho.replace(/[^\n]/g, ' ');
+const CRASES = /(?<![`\\])(`+)(?!`)[\s\S]*?(?<!`)\1(?!`)/g;
+const MARCADOR = /(?:(?:[-*+]|\d+[.)])[ \t]+)/.source; // item de lista
+const CERCA = new RegExp(`^([ \\t>]*${MARCADOR}*)(\`{3,}(?=[^\`]*$)|~{3,})`);
+const INICIA_BLOCO = new RegExp(`^[ \\t>]*(?:$|${MARCADOR}|#{1,6}(?:\\s|$)|\\||(?:=+|-+)\\s*$)`);
+const LINHA_SO = /^[ \t>]*(?:#{1,6}(?:\s|$)|\|)/; // título e linha de tabela não continuam na seguinte
 
 // Apaga comentários, blocos cercados e código entre crases, sem mudar a posição do resto.
-const semCodigo = (md) =>
-  md.replace(
-    new RegExp(
-      [
-        /<!--[\s\S]*?-->/,
-        /^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)*(`{3,}(?=[^`\n]*$)|~{3,})[^\n]*(?:\n[\s\S]*?(?:^[ \t>]*\1[`~]*[ \t]*$|(?![\s\S]))|(?![\s\S]))/,
-        /(?<![`\\])(`+)(?!`)(?:(?!\n[ \t]*\n)[\s\S])*?(?<!`)\2(?!`)/,
-      ].map((r) => r.source).join('|'),
-      'gm',
-    ),
-    espacos,
-  );
+// Devolve também a linha da cerca que ficou aberta até o fim do arquivo, se houver.
+function semCodigo(md) {
+  const linhas = md.split('\n');
+  const conta = (texto, sinal) => texto.split(sinal).length - 1;
+  let cerca = null;
+  let bloco = []; // linhas seguidas em que uma crase pode fechar a outra
+  const fechaBloco = () => {
+    if (bloco.length === 0) return;
+    const inteiro = bloco.map((i) => linhas[i]).join('\n');
+    // Em tabela, a crase não passa de uma célula para outra.
+    const partes = /^[ \t>]*\|/.test(inteiro) ? inteiro.split(/(?<!\\)(\|)/) : [inteiro];
+    partes.map((p) => p.replace(CRASES, espacos)).join('').split('\n').forEach((l, n) => { linhas[bloco[n]] = l; });
+    bloco = [];
+  };
 
-const TITULO = /(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?/.source;
-const DESTINO = new RegExp(`^\\s*(?:<([^<>\\n]*)>|([^\\s<]\\S*))${TITULO}\\s*$`);
+  for (let i = 0; i < linhas.length; i++) {
+    if (cerca) {
+      const prefixo = /^[ \t>]*/.exec(linhas[i])[0];
+      const vazia = prefixo === linhas[i];
+      const recuo = cerca.citacoes ? prefixo : /^[ \t]*/.exec(linhas[i])[0];
+      // A cerca acaba junto com o item de lista ou a citação em que foi aberta.
+      const saiu = conta(prefixo, '>') < cerca.citacoes || (!vazia && recuo.length < cerca.recuo);
+      if (!saiu) {
+        const resto = linhas[i].slice(recuo.length).trimEnd();
+        const fecha = resto.length >= cerca.sinal.length && resto === cerca.sinal[0].repeat(resto.length);
+        linhas[i] = espacos(linhas[i]);
+        if (fecha) cerca = null;
+        continue;
+      }
+      cerca = null;
+    }
+    // Comentário, desde que o "<!--" não esteja entre crases.
+    for (let c; (c = linhas[i].replace(CRASES, espacos).indexOf('<!--')) >= 0;) {
+      let fim = i;
+      let coluna = linhas[i].indexOf('-->', c + 2);
+      while (coluna < 0 && ++fim < linhas.length) coluna = linhas[fim].indexOf('-->');
+      if (coluna < 0) break; // não fecha: o texto continua sendo conferido
+      for (let j = i; j <= fim; j++) {
+        const de = j === i ? c : 0;
+        const ate = j === fim ? coluna + 3 : linhas[j].length;
+        linhas[j] = linhas[j].slice(0, de) + espacos(linhas[j].slice(de, ate)) + linhas[j].slice(ate);
+      }
+    }
+    const m = CERCA.exec(linhas[i]);
+    if (m || INICIA_BLOCO.test(linhas[i])) fechaBloco();
+    if (m) {
+      cerca = { linha: i + 1, sinal: m[2], recuo: m[1].length, citacoes: conta(m[1], '>') };
+      linhas[i] = espacos(linhas[i]);
+      continue;
+    }
+    bloco.push(i);
+    if (LINHA_SO.test(linhas[i])) fechaBloco();
+  }
+  fechaBloco();
+  return { texto: linhas.join('\n'), aberta: cerca?.linha };
+}
+
+const PARENTESES = /\((?:\\.|[^\s()\\]|\((?:\\.|[^\s()\\])*\))*\)/.source;
+const ENDERECO = `(?:<((?:\\\\.|[^<>\\\\\\n])*)>|((?:\\\\.|[^\\s()<\\\\]|${PARENTESES})*))`;
+const TITULO = /(?:\s+(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\((?:\\.|[^()\\])*\)))?/.source;
+const DESTINO = new RegExp(`\\(\\s*${ENDERECO}${TITULO}\\s*\\)`, 'y');
+const REFERENCIA = new RegExp(`^[ \\t>]*${MARCADOR}*\\[(?!\\^)[^\\]\\n]+\\]:[ \\t]*\\n?[ \\t]*(?=\\S)${ENDERECO}${TITULO}[ \\t]*$`, 'gm');
 
 // Devolve [posição, destino] de cada link; destino undefined é link que não deu para ler.
 function links(texto) {
   const achados = [];
-  const destino = (bruto) => {
-    const m = DESTINO.exec(bruto);
-    return (m?.[1] ?? m?.[2])?.replace(/\\([!-/:-@[-`{-~])/g, '$1');
-  };
-  for (const m of texto.matchAll(/(?<!\\)\]\(((?:[^()]|\([^()]*\))*)\)/g)) achados.push([m.index, destino(m[1])]);
-  for (const m of texto.matchAll(/^[ >]*\[(?!\^)[^\]\n]+\]:[ \t]*(\S.*)$/gm)) {
-    if (DESTINO.test(m[1])) achados.push([m.index, destino(m[1])]);
+  const destino = (m) => (m?.[1] ?? m?.[2])?.replace(/\\([!-/:-@[-`{-~])/g, '$1');
+  for (const m of texto.matchAll(/(?<!(?<!\\)(?:\\\\)*\\)\]\(/g)) {
+    DESTINO.lastIndex = m.index + 1;
+    achados.push([m.index, destino(DESTINO.exec(texto))]);
   }
+  for (const m of texto.matchAll(REFERENCIA)) achados.push([m.index + m[0].indexOf('['), destino(m)]);
   for (const tag of texto.matchAll(/<[a-z](?:[^<>"']|"[^"]*"|'[^']*')*>/gi)) {
     for (const m of tag[0].matchAll(/\s(href|src|srcset)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)) {
       const valor = m[2] ?? m[3] ?? m[4];
@@ -121,11 +171,11 @@ const ancora = (titulo) =>
 
 function ancoras(md) {
   const nomes = new Set();
-  const limpo = semCodigo(md);
+  const limpo = semCodigo(md).texto;
   const linhas = md.split('\n');
   limpo.split('\n').forEach((texto, i, limpas) => {
     let titulo;
-    if (/^[ >]*#{1,6}(?=\s|$)/.test(texto)) titulo = linhas[i].replace(/^[ >]*#+/, '').replace(/\s#+\s*$/, '');
+    if (/^(?: {0,3}>)* {0,3}#{1,6}(?=\s|$)/.test(texto)) titulo = linhas[i].replace(/^[ >]*#+/, '').replace(/\s#+\s*$/, '');
     else if (/^ {0,3}(=+|-+)\s*$/.test(limpas[i + 1] ?? '') && /^\s*(?![-*+>#|]|\d+\.)\S/.test(linhas[i])) titulo = linhas[i];
     else return;
     const nome = ancora(titulo);
@@ -134,6 +184,7 @@ function ancoras(md) {
     nomes.add(unico);
   });
   for (const m of limpo.matchAll(/<[a-z][^<>]*?\s(?:id|name)\s*=\s*["']?([^\s"'<>]+)/gi)) nomes.add(m[1]);
+  for (const m of limpo.matchAll(/<h([1-6])\b[^<>]*>([\s\S]*?)<\/h\1>/gi)) nomes.add(ancora(m[2]));
   return nomes;
 }
 
@@ -151,7 +202,7 @@ function linksLocais() {
   const ancorasDe = (nome) => cache.get(nome) ?? cache.set(nome, ancoras(le(nome))).get(nome);
 
   function defeito(pagina, destino) {
-    if (destino === undefined) return 'link que não dá para ler (espaço no caminho pede %20 ou < >)';
+    if (destino === undefined) return 'link que não dá para ler (espaço no caminho pede %20 ou < >; o que não é link vai entre crases)';
     if (/^(?!file:)[a-z][a-z0-9+.-]*:|^\/\//i.test(destino)) return null;
     if (destino === '') return 'link vazio';
     let caminho, fragmento;
@@ -173,7 +224,8 @@ function linksLocais() {
   const problemas = [];
   let total = 0;
   for (const pagina of paginas) {
-    const texto = semCodigo(le(pagina));
+    const { texto, aberta } = semCodigo(le(pagina));
+    if (aberta) problemas.push(`${pagina}:${aberta}: bloco de código que nunca fecha esconde o resto do arquivo`);
     for (const [posicao, destino] of links(texto)) {
       total++;
       const erro = defeito(pagina, destino);
@@ -227,7 +279,7 @@ function licencas() {
   }
   return {
     problemas,
-    conserto: 'troque a dependência; licença fora da lista exige ADR (docs/adr/0023-codigo-de-terceiros.md)',
+    conserto: 'troque a dependência (ou declare a licença, se o pacote é daqui); licença fora da lista exige ADR (docs/adr/0023-codigo-de-terceiros.md)',
     resumo: `${total} dependência(s) com licença aceita`,
   };
 }
@@ -237,7 +289,7 @@ function licencas() {
 // Qualquer outra forma de escrever a chave uses reprova, em vez de passar calada.
 
 const USES = /^\s*(?:-\s+)?uses:\s+(["']?)([^\s"']+)\1\s*(?:#.*)?$/;
-const PARECE_USES = /(?:^|[\s{,"'])uses["']?\s*(?::|$)|"[^"]*\\[xuU][^"]*"\s*:/;
+const PARECE_USES = /(?:^|[\s[{,"'])uses["']?\s*(?::|$)|"[^"]*\\[xuU][^"]*"\s*:|\?\s+"[^"]*\\/;
 
 function actions() {
   const arquivos = versionados();
@@ -262,8 +314,14 @@ function actions() {
       if (/^\s*#/.test(linha) || !PARECE_USES.test(linha)) return;
       const onde = `${fluxo}:${i + 1}`;
       const alvo = USES.exec(linha)?.[2];
-      if (alvo?.startsWith('./')) return; // do próprio repositório: o arquivo dela também é conferido
       total++;
+      if (alvo?.startsWith('./')) {
+        // Do próprio repositório: o arquivo dela precisa estar versionado, e então também é conferido.
+        const local = posix.normalize(alvo).replace(/\/$/, '');
+        const candidatos = [local, posix.join(local, 'action.yml'), posix.join(local, 'action.yaml')];
+        if (!candidatos.some((nome) => fluxos.includes(nome))) problemas.push(`${onde}: ${alvo} não é action nem workflow versionado aqui`);
+        return;
+      }
       const m = /^([\w.-]+\/[\w.-]+)(?:\/[^@]+)?@([0-9a-f]{40})$/.exec(alvo ?? '');
       if (!alvo) problemas.push(`${onde}: uses fora da forma "uses: dono/repo@hash" numa linha só`);
       else if (!m) problemas.push(`${onde}: ${alvo} não está fixada por hash completo de commit`);
