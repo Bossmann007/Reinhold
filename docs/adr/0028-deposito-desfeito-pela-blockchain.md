@@ -1,0 +1,43 @@
+# Depósito desfeito pela blockchain: limite declarado, sem correção na v2
+
+Uma reorganização da blockchain pode desfazer um depósito que já tinha as confirmações exigidas e já virou saldo do cliente ([#39](https://github.com/Bossmann007/reinhold/issues/39)). Decisão do Enzo, em 21/12/2026: **a v2 não corrige.** O crédito continua no ledger, a dívida com o cliente continua valendo, e a prova de reservas mostra a falta on-chain.
+
+Motivo:
+- Na demonstração a blockchain é simulada por semente (ADR 0012) e não se reorganiza.
+- Desfazer o depósito criaria uma quinta forma de transação de cliente (ADR 0017), com registro, trigger e testes próprios, para um caso que a demonstração não produz.
+
+## O que a prova mostra, e o que não mostra
+
+O limite do ADR 0017 vale aqui também: **a falta só aparece se for maior que a sobra que a custodiante tiver on-chain.** A conta é direta. Com dívida `D`, saldo on-chain `O` e depósito desfeito `v`, a prova acusa quando `O − v < D`, ou seja, quando `v` é maior que a sobra `O − D`:
+
+| Dívida | On-chain antes | Sobra | Depósito desfeito | On-chain depois | A prova |
+|---|---|---|---|---|---|
+| 10 | 10 | 0 | 1 | 9 | mostra falta de 1 |
+| 10 | 10,5 | 0,5 | 1 | 9,5 | mostra falta de 0,5, não de 1 |
+| 10 | 11 | 1 | 1 | 10 | não mostra nada |
+| 10 | 12 | 2 | 1 | 11 | não mostra nada |
+
+Mais três limites:
+- Depósito ainda sem as confirmações exigidas conta no lado on-chain e não no das dívidas (ADR 0012). Ele aumenta a sobra e pode esconder a falta por um tempo.
+- A prova mostra o total que falta por ativo. Ela não diz qual depósito foi desfeito.
+- Se o pagamento voltar com outro identificador de transação, ele é outra saída on-chain, e a restrição que impede creditar duas vezes (ADR 0011) não o reconhece. Creditá-lo de novo dobra a dívida. A mesma conta acima vale para essa diferença.
+
+Se a mesma transação voltar a ser confirmada com o mesmo identificador, nada falta e nada precisa ser feito.
+
+## Estorno e depósito errado
+
+O ADR 0009 diz que correção é estorno, e o ADR 0017 diz que depósito errado não tem correção. Os dois valem, em lugares diferentes:
+- **No motor**, que é neutro, o estorno é a única forma de corrigir uma transação.
+- **No cenário da custodiante**, só existem as quatro formas do ADR 0017, e nenhuma delas é estorno. Retenção se desfaz com a liberação. Depósito errado ou desfeito pela blockchain não se desfaz na v2.
+
+## Rejeitado
+
+- **Opção B, reversão de depósito:** uma quinta forma, que tiraria o valor do disponível do cliente e seria recusada se o saldo não cobrisse. Rejeitada pelos motivos acima. Ela também não resolve o pior caso: se o cliente já sacou, a reversão é recusada e a falta continua.
+
+## Consequências
+
+- **Quando reabrir:** antes de ligar o Reinhold a uma blockchain de verdade. A forma nova cabe no formato 1 da cadeia, como um nome de registro novo (ADR 0027).
+- O teste de ataque da prova com saída inexistente na cadeia simulada (ADR 0017) já cobre o efeito: dívida sem saldo on-chain. Não há teste novo.
+- O THREAT_MODEL.md ganha a linha da reorganização, e o glossário não muda.
+
+Origem pública: um bloco recente pode ser substituído, e cada confirmação a mais reduz o risco, sem zerá-lo ([payment_processing.rst](https://github.com/bitcoin-dot-org/developer.bitcoin.org/blob/master/devguide/payment_processing.rst)).

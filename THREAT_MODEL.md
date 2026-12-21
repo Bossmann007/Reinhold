@@ -42,6 +42,7 @@ Uma página, a partir das fronteiras do [ADR 0009](docs/adr/0009-garantias-em-tr
 | 24 | R | 1, 3 | Negar quando ou por quem uma transação foi registrada | Quando, operador e chave do pedido entram no hash da cadeia (ADR 0020) | Limite declarado: o dono controla o relógio e o identificador até a ponta ser publicada |
 | 25 | T | 1, 2 | Duas gravações ao mesmo tempo bifurcando a cadeia, ou elo e lançamento gravados fora da ponta | A ponta é travada antes das contas; o banco recusa com `RH006`, e o hash anterior é único (ADR 0027) | Teste com várias conexões no PostgreSQL; teste de ataque direto no banco |
 | 26 | T, R | 3 | O dono altera o cliente de uma conta, o cadastro de um ativo ou um registro de depósito ou de saque | Tudo que não é derivado entra no hash (ADR 0027) | O verificador acusa; limite declarado: só até a última ponta assinada |
+| 27 | T | 1, 4 | Reorganização da blockchain desfaz um depósito já creditado | A v2 não corrige: a dívida continua, e a prova de reservas mostra a falta (ADR 0028) | Limite declarado: a falta só aparece se for maior que a sobra on-chain (ADR 0017) |
 
 ## O que a prova de reservas não garante
 
