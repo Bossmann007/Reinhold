@@ -17,7 +17,7 @@ export async function verifica(d, pontaAssinada) {
   const usos = { cadeia: por(d.cadeia, 'elo'), ativo: por(d.ativo, 'elo'), conta: por(d.conta, 'elo'), lanc: por(d.lanc, 'tx'), deposito: por(d.deposito, 'tx'), retencao: por(d.saque, 'tx_retencao'), encerra: por(d.saque, 'tx_encerramento') };
   let usadas = 0; const pega = (t, k) => { const r = usos[t].get(k) || []; usadas += r.length; return r; };
   const ativos = new Map(), contas = new Map(), saldo = new Map();
-  let ant = new Uint8Array(0), quando = 0n, i = 0;
+  let ant = new Uint8Array(0), quando = 0n, i = 0, ancorada = false;
   for (const e of [...d.elo].sort((a, b) => (BigInt(a.posicao) < BigInt(b.posicao) ? -1 : 1))) {
     if (e.posicao !== String(i)) falha(`posição ${i} faltando ou repetida`);
     if (e.versao !== '1' || e.algoritmo !== 'sha-256') falha(`elo ${i}: formato desconhecido`);
@@ -41,14 +41,16 @@ export async function verifica(d, pontaAssinada) {
       for (const l of ls) if (contas.get(l.conta).nunca_negativa === '1' && saldo.get(l.conta) < 0n) falha(`elo ${i}: conta negativa`);
       const r = [...pega('deposito', e.posicao).map(registroDe.deposito), ...pega('retencao', e.posicao).map(registroDe.retencao), ...pega('encerra', e.posicao).map((s) => registroDe[s.enviado === null ? 'liberacao' : 'confirmacao'](s))];
       if (r.length > 1) falha(`elo ${i}: mais de um registro`);
+      if (!r.length && ls.some((l) => contas.get(l.conta).cliente !== null)) falha(`elo ${i}: conta de cliente sem registro`);
       Object.assign(c, { lancamentos: ls, registro: r[0] });
     }
     ant = await sha256(bytesDoElo(c)); if (hex(ant) !== e.hash) falha(`elo ${i} (${e.tipo}): o hash não bate com os dados`);
+    ancorada ||= e.hash === pontaAssinada;
     i++;
   }
   const linhas = d.cadeia.length + d.ativo.length + d.conta.length + d.lanc.length + d.deposito.length + d.saque.length + d.saque.filter((s) => s.tx_encerramento !== null).length;
   if (usadas !== linhas) falha(`${linhas - usadas} linha(s) sem elo`);
   for (const c of d.conta) if (menor(c.saldo, Number(ativos.get(c.ativo).casas)) !== saldo.get(c.id)) falha(`conta ${c.id}: saldo guardado diverge`);
-  if (hex(ant) !== pontaAssinada) falha('a ponta não bate com a ponta assinada');
+  if (!ancorada) falha('a ponta não bate com a ponta assinada');
   return i;
 }

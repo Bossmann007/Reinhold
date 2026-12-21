@@ -4,7 +4,7 @@ create domain valor_rh as numeric constraint valor_canonico check (value not in 
 create table elo (posicao bigint primary key check (posicao >= 0), versao text not null check (versao = '1'), algoritmo text not null check (algoritmo = 'sha-256'),
   tipo text not null check (tipo in ('genese','ativo','conta','transacao')), anterior bytea not null constraint elo_anterior_unico unique, quando bigint not null check (quando >= 0),
   operador texto_rh not null, chave texto_rh unique, hash bytea not null unique check (length(hash) = 32),
-  check ((posicao = 0) = (tipo = 'genese')), check (length(anterior) = case when posicao = 0 then 0 else 32 end));
+  check ((posicao = 0) = (tipo = 'genese')), check (posicao <> 0 or chave is null), check (length(anterior) = case when posicao = 0 then 0 else 32 end));
 create table ponta (um boolean primary key default true check (um), posicao bigint not null, hash bytea not null, quando bigint not null) with (fillfactor = 50);
 insert into ponta values (true, -1, '', 0);
 create table cadeia (elo bigint primary key references elo, identificador text not null check (identificador ~ '^[0-9a-f]{32}$'));

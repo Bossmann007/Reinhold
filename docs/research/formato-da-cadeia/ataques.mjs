@@ -70,6 +70,11 @@ const v = async (dados, p) => { try { return `confere, ${await verifica(dados, p
 diz('dono recalcula a cadeia inteira; ponta assinada', await v(d, nova), 'acusado: a ponta não bate');
 diz('  controle: aceitando a ponta de dentro do banco', await v(d, ant.toString('hex')), 'confere');
 
+const fim = await exporta(dono), n = fim.elo.length; diz('ponta assinada mais antiga que o fim da cadeia', await v(fim, assinada), 'confere');
+const corta = (x) => { const c = structuredClone(x), u = String(n - 1), y = c.deposito.find((q) => q.tx === u); for (const l of c.lanc.filter((q) => q.tx === u)) { const k = c.conta.find((q) => q.id === l.conta); k.saldo = String(+k.saldo - +l.valor); } c.elo = c.elo.filter((q) => q.posicao !== u); c.lanc = c.lanc.filter((q) => q.tx !== u); c.deposito = c.deposito.filter((q) => q !== y); return c; };
+diz('dono apaga a última transação, já assinada', await v(corta(fim), nova), 'acusado: a ponta não bate');
+diz('  controle: aceitando qualquer ponta, a cadeia cortada confere', await v(corta(fim), fim.elo.find((q) => q.posicao === String(n - 2)).hash), 'confere');
+
 console.log('\n4. Valor zero e forma canônica');
 diz('motor: lançamento de valor zero', await grava(m, { tipo: 'transacao', lancamentos: [L(1, '0'), L(1, '-0.00')] }), 'R0008');
 const cru = (val, k = 'null') => `do $$ declare p record; begin select * into p from tranca_ponta(); insert into elo values (p.posicao+1,${vale},'transacao',p.hash,p.quando,'op-1',${k},sha256('cru')); insert into lanc values (p.posicao+1,1,1,'${BTC}',${val}),(p.posicao+1,2,1,'${BTC}',-(${val})); end $$`;

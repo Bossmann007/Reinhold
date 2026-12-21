@@ -7,6 +7,7 @@ Precisam de um PostgreSQL de teste na porta 5433, com o soquete em `/tmp` e o us
 | Comando | O que mostra |
 |---|---|
 | `npm ci` | instala `pg` e PGlite |
+| `sh tudo.sh` | todas as conferências abaixo, menos a medição |
 | `node ataques.mjs` | os três ataques da #38 contra o formato, cada um com o controle; valor zero; forma canônica |
 | `node impasse.mjs` | a ordem das travas e os controles que entram em impasse |
 | `node ambiguidade.mjs` | formas ingênuas de juntar campos colidem, o formato não |
