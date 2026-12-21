@@ -176,6 +176,14 @@ _Avoid_: tracking, monitoramento
 Atribuição de um endereço a um dono ou categoria conhecida (corretora, golpe, mixer).
 _Avoid_: tag, label, rótulo
 
+**Prova da etiqueta**:
+O link, o trecho e a data que sustentam uma etiqueta, para qualquer pessoa conferir. Etiqueta sem prova não entra.
+_Avoid_: fonte, referência, evidência
+
+**Base de etiquetas**:
+O conjunto aberto de etiquetas, publicado em arquivos versionados e assinados, sob a ODbL.
+_Avoid_: banco de labels, dataset
+
 **Análise de meme coin**:
 Busca de sinais de golpe num token (rug pull, honeypot, concentração de carteiras) como ponto de partida de um rastreio.
 _Avoid_: lançamento de token
