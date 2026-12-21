@@ -153,7 +153,7 @@ Todas as gravações passam a esperar umas pelas outras. Transações gravadas p
 | Controle: sem ponta, só as contas do ADR 0016 | 221 a 289 | 184 a 198 | 215 a 230 | 172 a 262 |
 | Controle: sem ponta e sem travar a carteira | 174 a 204 | 595 a 754 | 181 a 247 | 825 a 875 |
 
-- **Com uma conexão**, que é o uso normal da v2, as faixas da proposta e dos dois controles se sobrepõem: nesta medição o custo não se distingue da variação entre execuções. Na repetição abaixo, com `fsync` desligado, a proposta ficou atrás: de 173 a 213, contra 221 a 327 e 237 a 257.
+- **Com uma conexão**, que é o uso normal da v2, as faixas da proposta e dos dois controles se sobrepõem: nesta medição o custo não se distingue da variação entre execuções. Na repetição abaixo, com `fsync` ligado, as faixas também se sobrepõem: de 203 a 262, contra 192 a 246 e 191 a 221. Com ele desligado, a proposta ficou atrás: de 173 a 213, contra 221 a 327 e 237 a 257.
 - **Com oito conexões**, perde-se o paralelismo: de 3,7 a 5,1 vezes menos que o controle sem fila nenhuma com `fsync` ligado, e de 4,3 a 4,8 vezes com ele desligado. Os depósitos já faziam fila na conta de carteira (ADR 0016) e perdem menos: de 184 a 198 para 147 a 162 com `fsync` ligado. Em medições anteriores do mesmo dia, com um esquema quase igual, essa perda chegou a metade.
 - A tabela foi medida antes de a chave do pedido ser obrigatória. Repetida com a chave, a razão com oito conexões foi de 3,6 a 4,7 com `fsync` ligado e de 4,4 a 5,7 desligado.
 - A medição só grava depósitos. A retenção não toca a carteira, então o controle sem carteira é a melhor estimativa do que ela perde. Isso é inferência, não medida.
