@@ -120,7 +120,7 @@ Os pacotes vêm do lugar de publicação ou de quem os guardou, nunca só do ban
 
 **Série vazia, antes da primeira prova:** o verificador confere a cadeia por dentro e, se nada falhar, responde "coerente por dentro, sem ponta assinada". É um resultado à parte, nunca o mesmo de uma cadeia conferida contra a série, porque o dono pode ter recalculado tudo. Ele também não sabe se ainda não existe prova ou se não lhe entregaram nenhuma, e a mensagem manda conferir no lugar de publicação.
 
-**Limites declarados.** Nestes casos, só o lugar de publicação ou quem guardou o pacote que falta mostra o problema:
+**Limites declarados.** Nos dois primeiros, só o lugar de publicação ou quem guardou o pacote que falta mostra o problema:
 
 - **Falta o pacote mais novo.** O caminho só anda para trás, então `[P1, P]` parece completa mesmo que P2 exista. O verificador diz até qual pacote conferiu.
 - **O dono troca P por outro.** Ele assina um P2 que aponta direto para P1, e `[P1, P2]` fica completa. P e esse P2, assinados e com o mesmo anterior, provam a troca para quem tiver os dois.
