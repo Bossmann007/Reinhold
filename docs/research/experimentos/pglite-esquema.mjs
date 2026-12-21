@@ -1,0 +1,10 @@
+import { PGlite } from '@electric-sql/pglite'; import fs from 'node:fs';
+const db = new PGlite(); await db.exec(fs.readFileSync('esquema.sql','utf8'));
+console.log((await db.query('select version()')).rows[0].version.slice(0,20));
+const tenta = async (sql) => { try { await db.exec(sql); return 'ok'; } catch (e) { return e.code; } };
+console.log('saque 0,6:', await tenta('begin; insert into lanc values (1,1,-0.6),(1,2,0.6); commit;'));
+console.log('saque 0,6 de novo:', await tenta('begin; insert into lanc values (2,1,-0.6),(2,2,0.6); commit;'));
+await db.exec('rollback').catch(()=>{});
+console.log('debita e credita a mesma conta numa instrução:', await tenta('insert into lanc values (3,1,-1),(3,1,0.9),(3,2,0.1)'));
+console.log('UPDATE direto:', await tenta('update conta set saldo = 9 where id = 1'));
+console.log('saldo final:', (await db.query('select saldo from conta where id=1')).rows[0].saldo);

@@ -1,0 +1,8 @@
+{
+  "name": "reinhold-experimentos",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": { "node": ">=22" },
+  "dependencies": { "@electric-sql/pglite": "0.6.3", "fast-check": "4.11.1", "pg": "8.23.1" }
+}
