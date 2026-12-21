@@ -1,0 +1,6 @@
+// O mesmo formato.mjs, sem mudança, no Chromium: recalcula o vetor e verifica cada hash.
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const srv = http.createServer((q, r) => { const n = path.basename(q.url); if (!['formato.mjs', 'vetor.json'].includes(n)) { r.writeHead(200, { 'content-type': 'text/html' }); return r.end('<p>ok'); } r.writeHead(200, { 'content-type': n.endsWith('json') ? 'application/json' : 'text/javascript' }); r.end(fs.readFileSync(path.join(__dirname, n))); }).listen(0, '127.0.0.1', async () => {
+  const b = await chromium.launch(), p = await b.newPage(); await p.goto(`http://127.0.0.1:${srv.address().port}/`);
+  const r = await p.evaluate(async () => { const { bytesDoElo, sha256, hex } = await import('/formato.mjs'); let ant = new Uint8Array(0); const s = []; for (const e of await (await fetch('/vetor.json')).json()) { const x = bytesDoElo({ ...e, anterior: ant }); ant = await sha256(x); s.push(hex(x) === e.bytes && hex(ant) === e.hash); } return s; });
+  console.log('Chromium', b.version(), JSON.stringify(r)); await b.close(); srv.close(); process.exit(r.every(Boolean) && r.length === 5 ? 0 : 1); });

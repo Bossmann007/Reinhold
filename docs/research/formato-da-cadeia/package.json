@@ -1,0 +1,8 @@
+{
+  "name": "reinhold-formato-da-cadeia",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": { "node": ">=22" },
+  "dependencies": { "@electric-sql/pglite": "0.6.3", "pg": "8.23.1" }
+}
