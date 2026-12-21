@@ -107,7 +107,22 @@ Cadastro de ativo e de conta viram elos próprios, na mesma cadeia. Depósito, r
 
 **O verificador recebe todas as pontas da série de provas (ADR 0012), não só a última.** Cada uma precisa aparecer como hash de um elo, na ordem da série; duas provas seguidas podem ter a mesma ponta. Com uma ponta só, este ataque passa: o dono muda um registro antigo, recalcula todos os elos e assina uma ponta nova. A série de pacotes não quebra, porque os pacotes antigos continuam intactos; quem quebra é a ponta antiga, que some da cadeia reescrita. A última ponta pode ser mais antiga que o fim da cadeia, e a proteção vai até o elo dela.
 
-**Limite declarado:** quem só tem o último pacote continua sem essa proteção. As pontas antigas precisam vir do lugar de publicação ou de quem guardou os pacotes, nunca do banco do dono.
+**Como o verificador sabe que a série está completa.** Ele não aceita uma lista de pontas pronta: se P for omitido, `[P1, P2]` passaria. As pontas saem dos próprios pacotes de prova (ADR 0012):
+
+1. Parte do pacote mais novo que recebeu e confere as duas assinaturas de cada pacote, com a chave que vem do lugar de publicação.
+2. Segue o hash do pacote anterior até o primeiro, que declara não ter anterior.
+3. Se faltar um pacote no caminho, ou se um hash ou uma assinatura não bater, recusa a série inteira.
+4. Só então confere as pontas na cadeia, na ordem acima.
+
+Os pacotes vêm do lugar de publicação ou de quem os guardou, nunca só do banco do dono.
+
+**Série vazia, antes da primeira prova:** o verificador confere a cadeia por dentro e, se nada falhar, responde "coerente por dentro, sem ponta assinada". É um resultado à parte, nunca o mesmo de uma cadeia conferida contra a série, porque o dono pode ter recalculado tudo. Ele também não sabe se ainda não existe prova ou se não lhe entregaram nenhuma, e a mensagem manda conferir no lugar de publicação.
+
+**Limites declarados.** Nestes casos, só o lugar de publicação ou quem guardou o pacote que falta mostra o problema:
+
+- **Falta o pacote mais novo.** O caminho só anda para trás, então `[P1, P]` parece completa mesmo que P2 exista. O verificador diz até qual pacote conferiu.
+- **O dono troca P por outro.** Ele assina um P2 que aponta direto para P1, e `[P1, P2]` fica completa. P e esse P2, assinados e com o mesmo anterior, provam a troca para quem tiver os dois.
+- **Quem só tem o último pacote** não consegue seguir a série até o primeiro. O verificador recusa a série, em vez de conferir só aquela ponta.
 
 A liberação sem entrada gasta vale só para o saque cuja saída nunca foi montada; nesse caso os três campos somem juntos. O registro de saque ganha as colunas `saida_txid`, `saida_pos`, `entrada_txid`, `entrada_pos` e `gasta_por`, preenchidas no encerramento. A mesma saída não confirma dois saques: `UNIQUE (ativo, saida_txid, saida_pos)`, com o código `R0005`.
 
@@ -186,6 +201,7 @@ Protótipo descartável no branch [`research/formato-da-cadeia`](https://github.
 | idem, registro alterado pelo dono | depósito (saída, valor, cliente), saque (retido, saída, entrada gasta), ativo (casas, teto, confirmações), quando, operador, chave e identificador: todos acusados; **controle**, todos passam |
 | idem, cadeia recalculada inteira | acusada pela ponta assinada; **controle** aceitando a ponta de dentro do banco, passa |
 | idem, reescreve e assina de novo | o dono troca a saída de um depósito antigo, recalcula tudo, deposita mais e assina P2: com a série P1, P, P2, acusado; **controle** com só a P2, passa; a cadeia honesta que cresceu confere com a série inteira |
+| idem, limite do protótipo | ele recebe a lista de pontas pronta e recusa a lista vazia. Não abre pacote, não confere assinatura e não segue o hash do anterior; essa parte do item 3 ainda não tem teste no branch |
 | idem, chave e CAIP-19 | depósito e retenção sem chave: `R0003` e `RH002`; `slip44:00`: `R0009` e `23514` |
 | `node impasse.mjs`, leitura da prova | gravação no meio da leitura: em `REPEATABLE READ`, o devido lido bate com a ponta lida; **controle** em `READ COMMITTED`, não bate |
 | `node ataques.mjs`, bug do motor direto no banco | elo sem conteúdo, conta em elo antigo, lançamento em elo de conta, lançamentos que não começam na linha 1 e ponta apagada: `RH006`; um lançamento só: `RH004`; segunda conta do mesmo papel: `23505` |
@@ -229,6 +245,6 @@ Origens públicas:
 - **O endereço de destino de um saque não está em nenhum ADR.** Se o esquema o guardar, ele precisa entrar no registro `retencao` antes do primeiro código, ou pede versão nova. O mesmo vale para o símbolo do ativo, que hoje só aparece na tela.
 - **Transação sem efeito líquido** (`+5` e `-5` na mesma conta de carteira) continua aceita: tem valor diferente de zero e soma zero.
 - Um relógio adiantado por engano fixa o quando de todos os elos seguintes até o relógio real alcançá-lo (regra do maior, ADR 0020).
-- O verificador da cadeia precisa dos dados de todas as contas, então é de quem opera e de quem audita. O verificador do cliente (ADR 0018) só recebe a ponta, no pacote da prova. `crypto.subtle` só existe em página servida por HTTPS ou em `localhost`.
+- O verificador da cadeia precisa dos dados de todas as contas, então é de quem opera e de quem audita. O verificador do cliente (ADR 0018) não recebe a cadeia: dela, só vê a ponta que vem em cada pacote da prova. `crypto.subtle` só existe em página servida por HTTPS ou em `localhost`.
 - Este ADR emenda os ADRs 0009, 0010, 0012, 0013, 0016, 0017, 0018, 0020 e 0021.
 - Entram no glossário "Elo", "Primeiro elo", "Registro do cenário" e "Forma canônica".
