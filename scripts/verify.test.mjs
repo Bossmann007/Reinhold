@@ -141,3 +141,108 @@ test('dco: clone raso reprova, porque esconderia commits', (t) => {
   assert.equal(status, 1);
   assert.match(stdout, /^dco: falhou: .*git fetch --unshallow/m);
 });
+
+// ---------------------------------------------------------------- links
+
+const PAGINA = 'docs/Decisão nº 1 (rascunho).md';
+
+test('links: barra link local para arquivo que não existe, com arquivo e linha', (t) => {
+  const r = repositorio(t).escreve({ [PAGINA]: '# Título\n\ntexto [some](não existe.md "título")\n[some](n%C3%A3o%20existe.md)\n' });
+  barra(r.verify(), 'links', `${PAGINA}:4: "não existe.md" não existe`, `${PAGINA}:3: `);
+});
+
+test('links: deixa passar arquivo, pasta, âncora, espaço, acento e endereço externo', (t) => {
+  const r = repositorio(t).escreve({
+    'README.md': [
+      '# Início',
+      '[a](docs/Decis%C3%A3o%20n%C2%BA%201%20(rascunho).md) [b](<docs/Decisão nº 1 (rascunho).md#visão-geral> "título")',
+      '[pasta](docs/) [pasta](docs) [raiz](/docs/imagem.svg) [aqui](#início) [topo](#) [eu](./README.md)',
+      '[![selo](docs/imagem.svg)](https://example.com/x) [fora](//example.com/y) [e-mail](mailto:a@example.com)',
+      '<img alt="x" src="docs/imagem.svg"> [ref][r]',
+      '',
+      '[r]: docs/imagem.svg "título"',
+      '[^1]: nota de rodapé',
+    ].join('\n'),
+    [PAGINA]: '## Visão geral\n\n[volta](../README.md#início)\n',
+    'docs/imagem.svg': '<svg/>',
+  });
+  deixaPassar(r.verify(), 'links');
+});
+
+for (const [caso, texto] of [
+  ['link', '[x](some.md)'],
+  ['imagem', '![x](some.png)'],
+  ['imagem dentro de link', '[![x](some.png)](https://example.com)'],
+  ['link em volta de imagem', '[![x](https://example.com/x.png)](some.md)'],
+  ['link com < >', '[x](<some aqui.md>)'],
+  ['referência', '[x][r]\n\n[r]: some.md'],
+  ['href em HTML', '<a href="some.md">x</a>'],
+  ['srcset em HTML', '<source media="(x)" srcset="some.svg">'],
+  ['maiúscula trocada', '[x](readme.md)'],
+  ['caminho para fora do repositório', '[x](../README.md)'],
+  ['file:', '[x](file:///README.md)'],
+  ['% inválido', '[x](%E0%A4%A.md)'],
+  ['espaço sem %20', '[x](README copia.md)'],
+  ['link vazio', '[x]()'],
+  ['link depois de bloco de código', '```\ncódigo\n```\n[x](some.md)'],
+  ['link depois de crase solta', 'uma ` solta\n\n[x](some.md) e outra `'],
+  ['link em lista recuada', '- a\n\n    [x](some.md)'],
+]) {
+  test(`links: barra ${caso}`, (t) => barra(repositorio(t).escreve({ 'README.md': `${texto}\n` }).verify(), 'links', '1 problema:', 'README.md:'));
+}
+
+test('links: ignora o que está em código ou comentário', (t) => {
+  const r = repositorio(t).escreve({
+    'README.md': '`[x](some.md)` ``a ` [x](some.md)``\n\n```md\n[x](some.md)\n```\n\n- ~~~\n  [x](some.md)\n  ~~~\n\n<!-- [x](some.md)\n[x](some.md) -->\n',
+  });
+  deixaPassar(r.verify(), 'links');
+});
+
+test('links: barra âncora que não existe', (t) => {
+  const r = repositorio(t).escreve({ 'README.md': '# Um\n[x](#dois)\n[x](<docs/a b.md#três>)\n```\n# Dois\n```\n', 'docs/a b.md': '# Tres\n' });
+  barra(r.verify(), 'links', '2 problemas', 'README.md:2: ', '"#dois"', 'README.md:3: ', '#três');
+});
+
+test('links: calcula as âncoras como o GitHub', (t) => {
+  const r = repositorio(t).escreve({
+    'README.md': [
+      '# 1. O que é `verify_tudo`, afinal?', '## Igual', '## Igual', '## [Link](https://example.com) e **negrito** _aqui_ ##',
+      '## `Map<K>` & cia', 'Sublinhado', '===', '<a name="manual"></a>', '> ## Citado', '',
+      '[1](#1-o-que-é-verify_tudo-afinal) [2](#igual) [3](#igual-1) [4](#link-e-negrito-aqui) [5](#mapk--cia)',
+      '[6](#sublinhado) [7](#manual) [8](#citado) [9](#1-o-que-%C3%A9-verify_tudo-afinal)',
+    ].join('\n'),
+  });
+  deixaPassar(r.verify(), 'links');
+  r.escreve({ 'README.md': '## Igual\n## Igual\n[x](#igual-2)\n' });
+  barra(r.verify(), 'links', '#igual-2');
+});
+
+test('links: arquivo que existe mas não está versionado não vale como destino', (t) => {
+  const r = repositorio(t).escreve({ 'README.md': '[x](novo.md)\n' });
+  writeFileSync(join(r.pasta, 'novo.md'), '# Novo\n');
+  barra(r.verify(), 'links', 'novo.md');
+  r.git('add', '-A');
+  deixaPassar(r.verify(), 'links');
+});
+
+test('links: nome de arquivo e link hostis não viram comando nem linha nova', (t) => {
+  const r = repositorio(t).escreve({ 'a\n::error::x ##[error]y $(touch INVADIU).md': '[x](##[error]z.md)\n' });
+  const resultado = r.verify();
+  barra(resultado, 'links');
+  assert.ok(!/^\s*::|##\[/m.test(resultado.saida), resultado.saida);
+  assert.ok(!existsSync(join(r.pasta, 'INVADIU')));
+});
+
+test('links: não segue atalho (symlink) para fora do repositório', (t) => {
+  const r = repositorio(t);
+  symlinkSync('/dev/zero', join(r.pasta, 'atalho.md'));
+  deixaPassar(r.escreve({ 'README.md': '[x](atalho.md)\n' }).verify(), 'links');
+});
+
+test('links: sem arquivo .md diz pulado', (t) => deixaPassar(repositorio(t).verify(), 'links', 'pulado'));
+
+test('saída: uma linha por regra, mesmo com muitos problemas', (t) => {
+  const r = repositorio(t).escreve({ 'README.md': '[x](some.md)\n'.repeat(9) });
+  const resultado = r.verify();
+  barra(resultado, 'links', '9 problemas', 'e mais 4');
+});

@@ -5,9 +5,26 @@
 // Uma linha por regra: passou, pulado ou falhou. Sai com 0 só se nada falhou.
 // Commits, nomes de arquivo e conteúdo são dados: nada daqui passa por um shell.
 import { execFileSync } from 'node:child_process';
+import { lstatSync, readFileSync } from 'node:fs';
+import { posix } from 'node:path';
 
 const git = (...args) =>
   execFileSync('git', args, { encoding: 'utf8', maxBuffer: 2 ** 30, stdio: ['ignore', 'pipe', 'pipe'] });
+
+// Arquivos versionados que existem na pasta de trabalho. Devolve nome → é arquivo comum?
+// (atalho e submódulo contam como destino de link, mas nunca são lidos).
+function versionados() {
+  const arquivos = new Map();
+  for (const nome of git('ls-files', '-z').split('\0').filter(Boolean)) {
+    if (nome.includes('\uFFFD')) throw new Error(`nome de arquivo fora de UTF-8: ${nome}`);
+    const info = lstatSync(nome, { throwIfNoEntry: false });
+    if (info) arquivos.set(nome, info.isFile());
+  }
+  return arquivos;
+}
+
+const le = (nome) => readFileSync(nome, 'utf8').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+const linhaEm = (texto, posicao) => texto.slice(0, posicao).split('\n').length;
 
 // ---------------------------------------------------------------- dco
 // Commit novo é o que está no HEAD e não está na base, sem contar merges:
@@ -42,9 +59,137 @@ function dco(base) {
   return { problemas, conserto, resumo: `${total} commit(s) novo(s) desde ${base}` };
 }
 
+// ---------------------------------------------------------------- links
+// Leitura simplificada de Markdown. Na dúvida, reprova: o que não dá para entender como
+// link vira problema em vez de passar calado. Texto que só parece link vai entre crases.
+
+const espacos = (trecho) => trecho.replace(/[^\n]/g, ' ');
+
+// Apaga comentários, blocos cercados e código entre crases, sem mudar a posição do resto.
+const semCodigo = (md) =>
+  md.replace(
+    new RegExp(
+      [
+        /<!--[\s\S]*?-->/,
+        /^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)*(`{3,}(?=[^`\n]*$)|~{3,})[^\n]*(?:\n[\s\S]*?(?:^[ \t>]*\1[`~]*[ \t]*$|(?![\s\S]))|(?![\s\S]))/,
+        /(?<![`\\])(`+)(?!`)(?:(?!\n[ \t]*\n)[\s\S])*?(?<!`)\2(?!`)/,
+      ].map((r) => r.source).join('|'),
+      'gm',
+    ),
+    espacos,
+  );
+
+const TITULO = /(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?/.source;
+const DESTINO = new RegExp(`^\\s*(?:<([^<>\\n]*)>|([^\\s<]\\S*))${TITULO}\\s*$`);
+
+// Devolve [posição, destino] de cada link; destino undefined é link que não deu para ler.
+function links(texto) {
+  const achados = [];
+  const destino = (bruto) => {
+    const m = DESTINO.exec(bruto);
+    return (m?.[1] ?? m?.[2])?.replace(/\\([!-/:-@[-`{-~])/g, '$1');
+  };
+  for (const m of texto.matchAll(/(?<!\\)\]\(((?:[^()]|\([^()]*\))*)\)/g)) achados.push([m.index, destino(m[1])]);
+  for (const m of texto.matchAll(/^[ >]*\[(?!\^)[^\]\n]+\]:[ \t]*(\S.*)$/gm)) {
+    if (DESTINO.test(m[1])) achados.push([m.index, destino(m[1])]);
+  }
+  for (const tag of texto.matchAll(/<[a-z](?:[^<>"']|"[^"]*"|'[^']*')*>/gi)) {
+    for (const m of tag[0].matchAll(/\s(href|src|srcset)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)) {
+      const valor = m[2] ?? m[3] ?? m[4];
+      const enderecos = m[1].toLowerCase() === 'srcset' ? valor.split(',').map((v) => v.trim().split(/\s/)[0]) : [valor];
+      for (const endereco of enderecos) achados.push([tag.index + m.index, endereco]);
+    }
+  }
+  return achados.sort((a, b) => a[0] - b[0]);
+}
+
+// Âncora que o GitHub dá a um título.
+const ancora = (titulo) =>
+  titulo
+    .split(/(`+[^`]*`+)/)
+    .map((parte, i) =>
+      i % 2 ? parte : parte
+        .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+        .replace(/\[([^\]]*)\](?:\([^)]*\)|\[[^\]]*\])/g, '$1')
+        .replace(/<[^<>]+>|&#?\w+;/g, '')
+        .replace(/(?<![\p{L}\p{N}_])_+(?=\S)(.*?\S)_+(?![\p{L}\p{N}_])/gu, '$1'))
+    .join('')
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{M}\p{Nd}\p{Pc}\- ]/gu, '')
+    .replaceAll(' ', '-');
+
+function ancoras(md) {
+  const nomes = new Set();
+  const limpo = semCodigo(md);
+  const linhas = md.split('\n');
+  limpo.split('\n').forEach((texto, i, limpas) => {
+    let titulo;
+    if (/^[ >]*#{1,6}(?=\s|$)/.test(texto)) titulo = linhas[i].replace(/^[ >]*#+/, '').replace(/\s#+\s*$/, '');
+    else if (/^ {0,3}(=+|-+)\s*$/.test(limpas[i + 1] ?? '') && /^\s*(?![-*+>#|]|\d+\.)\S/.test(linhas[i])) titulo = linhas[i];
+    else return;
+    const nome = ancora(titulo);
+    let unico = nome;
+    for (let n = 1; nomes.has(unico); n++) unico = `${nome}-${n}`;
+    nomes.add(unico);
+  });
+  for (const m of limpo.matchAll(/<[a-z][^<>]*?\s(?:id|name)\s*=\s*["']?([^\s"'<>]+)/gi)) nomes.add(m[1]);
+  return nomes;
+}
+
+function linksLocais() {
+  const arquivos = versionados();
+  const destinos = new Set(['.']);
+  for (const nome of arquivos.keys()) {
+    for (let p = nome; p !== '.'; p = posix.dirname(p)) destinos.add(p);
+  }
+  const ehMd = (nome) => /\.md$/i.test(nome) && arquivos.get(nome) === true;
+  const paginas = [...arquivos.keys()].filter(ehMd);
+  if (paginas.length === 0) return { pulado: 'sem arquivo .md versionado' };
+
+  const cache = new Map();
+  const ancorasDe = (nome) => cache.get(nome) ?? cache.set(nome, ancoras(le(nome))).get(nome);
+
+  function defeito(pagina, destino) {
+    if (destino === undefined) return 'link que não dá para ler (espaço no caminho pede %20 ou < >)';
+    if (/^(?!file:)[a-z][a-z0-9+.-]*:|^\/\//i.test(destino)) return null;
+    if (destino === '') return 'link vazio';
+    let caminho, fragmento;
+    const [, antes, consulta, depois] = /^([^?#]*)(\?[^#]*)?(?:#(.*))?$/s.exec(destino);
+    try {
+      caminho = decodeURIComponent(antes);
+      fragmento = decodeURIComponent(depois ?? '');
+    } catch {
+      return `"${destino}" tem % inválido`;
+    }
+    const alvo = caminho === '' ? pagina
+      : posix.normalize(caminho.startsWith('/') ? `.${caminho}` : posix.join(posix.dirname(pagina), caminho));
+    const semBarra = alvo.replace(/\/$/, '') || '.';
+    if (!destinos.has(semBarra) || (alvo.endsWith('/') && arquivos.has(semBarra))) return `"${caminho}" não existe entre os arquivos versionados`;
+    if (fragmento && fragmento !== 'top' && !consulta && ehMd(alvo) && !ancorasDe(alvo).has(fragmento)) return `"${destino}" aponta para uma âncora que não existe`;
+    return null;
+  }
+
+  const problemas = [];
+  let total = 0;
+  for (const pagina of paginas) {
+    const texto = semCodigo(le(pagina));
+    for (const [posicao, destino] of links(texto)) {
+      total++;
+      const erro = defeito(pagina, destino);
+      if (erro) problemas.push(`${pagina}:${linhaEm(texto, posicao)}: ${erro}`);
+    }
+  }
+  return {
+    problemas,
+    conserto: 'corrija o caminho ou a âncora (maiúsculas e acentos contam) e versione o destino',
+    resumo: `${total} link(s) em ${paginas.length} arquivo(s) .md`,
+  };
+}
+
 // ---------------------------------------------------------------- saída
 
-const REGRAS = { dco };
+const REGRAS = { dco, links: linksLocais };
 
 // Nome de arquivo pode ter quebra de linha ou se passar por comando do Actions
 // ("::error::" no começo da linha, "##[error]" em qualquer lugar).
