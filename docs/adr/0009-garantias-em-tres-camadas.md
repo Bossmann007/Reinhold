@@ -30,3 +30,5 @@ Rejeitados:
 - Cadeia calculada por trigger, ou pelo motor e conferida por trigger, porque só vale no PostgreSQL e duas implementações precisariam gerar os mesmos bytes.
 
 Consequências: nenhuma camada dentro da máquina segura o dono do arquivo; só a ponta assinada fora do banco expõe a adulteração dele. Cada banco extra (DuckDB, MySQL) traz na ficha quais destas segundas camadas consegue impor.
+
+Emendado pelo [ADR 0027](0027-formato-da-cadeia.md) (21/12/2026): a cadeia cobre também o cadastro de ativo e de conta e os registros do cenário, e o banco recusa um elo fora da ponta, sem calcular o hash.

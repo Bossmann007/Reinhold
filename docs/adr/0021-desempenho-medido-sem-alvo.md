@@ -29,3 +29,5 @@ Consequências:
 - Se um número piorar muito entre medições publicadas, isso aparece na tabela, não no CI.
 - A linha "volume" do THREAT_MODEL.md passa a citar este ADR.
 - Entra no glossário "Escala de referência".
+
+Emendado pelo [ADR 0027](0027-formato-da-cadeia.md) (21/12/2026): a trava na ponta põe as gravações em fila, com o custo medido lá.

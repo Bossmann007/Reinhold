@@ -1,0 +1,203 @@
+# Formato da cadeia: ponta travada primeiro, bytes com tamanho e tudo que não é derivado no hash
+
+A cadeia de hashes (ADR 0009) não tinha ordem de travas, bytes nem lista do que cobre, e por isso bifurcava e deixava o dono trocar o cliente de uma conta sem ser acusado ([#38](https://github.com/Bossmann007/reinhold/issues/38)). Este ADR fixa o **formato 1**. A regra que decide tudo: **toda coluna guardada ou entra no hash, ou é derivada e o verificador a recalcula.** Não há terceira opção.
+
+## 1. Ordem das travas: a ponta, depois as contas
+
+- A tabela `ponta` tem uma linha só: posição, hash e quando do último elo.
+- Toda gravação trava a ponta primeiro, com `FOR NO KEY UPDATE`, e só depois as contas, em ordem de identificador (ADR 0016). Vale também para cadastro de ativo e de conta.
+- O banco impõe a ordem, sem confiar no motor:
+  - O motor lê e trava a ponta pela função `tranca_ponta()`, que roda com os direitos do dono. O papel do motor não tem `UPDATE` em `ponta` nem em `conta`, então não consegue travar uma conta antes da ponta: `SELECT ... FOR NO KEY UPDATE` exige esse direito.
+  - O trigger do elo trava a ponta, recusa com `RH006` o elo que não vem logo depois dela ou cujo quando é menor, e avança a ponta.
+  - O trigger do saldo (ADR 0016) trava a ponta antes das contas. Ele recusa com `RH006` lançamento de outro elo e lançamento acrescentado a um elo que já tem os seus.
+- `UNIQUE` no hash anterior fica como segunda barreira declarativa contra bifurcação.
+- A trava dura até o COMMIT, então o motor não faz nada externo com ela na mão. O papel do motor tem `idle_in_transaction_session_timeout`, para uma conexão parada não segurar a fila. O valor de partida é 5 s; não foi calibrado.
+
+## 2. Os bytes
+
+Tudo que entra no hash é uma sequência destas peças, sem nada entre elas:
+
+- **N(k):** o número `k` em 4 bytes, sem sinal, do byte mais significativo para o menos.
+- **T(x):** `N(tamanho de x em bytes)` seguido dos bytes de `x`.
+- **O(x):** campo opcional. Ausente é `N(0)`; presente é `N(1)` seguido de `T(x)`.
+
+O hash do elo é `SHA-256(prefixo ‖ cabeçalho ‖ corpo)`, com os 32 bytes inteiros.
+
+- **Prefixo:** os 26 bytes ASCII de `reinhold/cadeia/1/sha-256` mais uma quebra de linha (`0x0a`). Junta a separação de domínio, a versão do formato e o algoritmo. Não leva tamanho na frente de propósito: com `N`, o primeiro byte seria `0x00`, que é o prefixo de folha da RFC 6962 usado na árvore da prova (ADR 0012).
+- **Cabeçalho:** `T(tipo) T(posição) T(hash anterior) T(quando) T(operador) O(chave do pedido)`. O hash anterior vai em 32 bytes crus; todo o resto é texto.
+- **Corpo, por tipo:**
+
+| Tipo | Corpo |
+|---|---|
+| `genese` | `T(identificador da cadeia)` |
+| `ativo` | `T(CAIP-19) T(casas) T(teto)` e o registro |
+| `conta` | `T(número da conta) T(CAIP-19 do ativo) T(nunca negativa: 1 ou 0)` e o registro |
+| `transacao` | `N(quantidade de lançamentos)`, depois `T(número da conta) T(valor)` de cada um, na ordem da coluna `linha` (1, 2, 3...), e o registro |
+
+- **Registro do cenário:** ausente é `N(0)`. Presente é `N(1) T(nome) N(quantidade de campos)`, depois `T(nome do campo) T(valor)` de cada um, na ordem abaixo. Campo ausente não aparece. O motor só codifica pares de texto e continua neutro (ADR 0004); quem conhece os nomes é o cenário.
+
+| Registro | Campos, nesta ordem |
+|---|---|
+| `ativo` | `confirmacoes` |
+| `conta` | `papel` (`disponivel`, `em_saque` ou `carteira`), `cliente` |
+| `deposito` | `cliente`, `ativo`, `saida_txid`, `saida_pos`, `valor` |
+| `retencao` | `saque`, `cliente`, `ativo`, `retido` |
+| `confirmacao` | `saque`, `enviado`, `saida_txid` |
+| `liberacao` | `saque`, `entrada_txid`, `entrada_pos`, `gasta_por` |
+
+**Primeiro elo:** tipo `genese`, posição `0`, hash anterior com tamanho zero (`N(0)`, sem bytes). O identificador da cadeia são 16 bytes sorteados na criação do banco, em 32 dígitos hexadecimais minúsculos. Ele impede que a ponta de um ledger valha para outro com os mesmos dados. Nos testes ele vem da semente de dados.
+
+**Forma canônica.** O que está fora dela é recusado, pelo motor e pelo banco. O verificador também recusa, e nunca conserta:
+
+- **Valor e teto:** decimal sem expoente, sem `+`, sem zero à esquerda, com ponto decimal e sem zero à direita na parte decimal. Zero é só `0`. Expressão: `^(0|-?[1-9][0-9]*|-?(0|[1-9][0-9]*)\.[0-9]*[1-9])$`.
+  - O motor recebe valor só como texto, tira os zeros à direita (`1.50` vira `1.5`; isso não é arredondar) e só então confere as casas. Número do JavaScript é recusado.
+  - O banco confere com `scale(v) = min_scale(v)`. Isso fecha o ponto que o ADR 0010 deixou aberto.
+- **Inteiro** (posição, número da conta, número do saque, casas, confirmações, posição da saída): `0`, ou dígitos sem zero à esquerda.
+- **Quando:** milissegundos desde 1970-01-01T00:00:00Z, inteiro. A coluna é `bigint`, não `timestamptz`.
+- **Texto:** de 1 a 300 caracteres ASCII visíveis (`0x21` a `0x7e`), sem espaço. Vale para operador, chave do pedido, cliente e CAIP-19.
+- **Saída e entrada on-chain** (`saida_txid`, `entrada_txid`, `gasta_por`): na cadeia simulada (`rhsim`, ADR 0022), 64 dígitos hexadecimais minúsculos. Sem isso, a mesma saída em maiúsculas passaria pela restrição única e seria creditada de novo. Uma rede nova define a sua forma antes de entrar.
+
+**Evolução:**
+- O elo guarda a versão (`1`) e o algoritmo (`sha-256`), e é deles que sai o prefixo. O verificador só aceita pares que conhece, e a versão nunca diminui ao longo da cadeia.
+- **Uma forma nova de transação cabe no formato 1.** Ela é um nome de registro novo, com a sua lista de campos; a gramática e os hashes antigos não mudam. Exige ADR, forma fixa e teste (ADR 0017), e um verificador atualizado: o antigo recusa nome que não conhece.
+- Mudar o cabeçalho, o corpo de um tipo, a lista de campos de um registro existente, criar um tipo de elo ou trocar o algoritmo exige versão nova.
+
+## 3. O que entra no hash
+
+Cadastro de ativo e de conta viram elos próprios, na mesma cadeia. Depósito, retenção, confirmação e liberação entram no elo da transação que sustentam. A transação é identificada pela posição do elo; não há outro número.
+
+| O que entra | Ataque que passa se ficar de fora |
+|---|---|
+| Lançamentos (conta, valor, ordem) | O dono muda um saldo e ajusta a contrapartida |
+| Conta: cliente e papel | O dono passa o saldo de um cliente para outro sem mexer em lançamento |
+| Conta: nunca negativa | O dono desliga a regra e esconde que a conta podia ficar negativa (caso FTX, ADR 0013) |
+| Conta e ativo: número e CAIP-19 | O dono troca de qual moeda é a dívida |
+| Ativo: casas e teto | O dono sobe o teto depois de gravar um valor que devia ter sido recusado |
+| Ativo: confirmações exigidas | O dono nega que creditava cedo demais |
+| Depósito: saída, valor, cliente | O dono aponta o crédito para outra saída on-chain, ou libera a saída para creditá-la de novo |
+| Retenção: saque, cliente, retido | O dono liga o encerramento a outro saque ou muda o valor retido |
+| Confirmação: enviado e `saida_txid` | O dono aponta para outra saída como se fosse o pagamento do cliente |
+| Liberação: entrada gasta e quem a gastou | O dono inventa depois a justificativa da liberação (regra B do ADR 0013) |
+| Quando e operador | O dono muda a data ou o autor (ADR 0020) |
+| Chave do pedido | O dono troca a chave, e o mesmo pedido é aceito de novo (regra D do ADR 0013) |
+| Hash anterior | Não há cadeia |
+| Posição | Nenhum ataque novo: o hash anterior já fixa a ordem. Entra porque é a identidade da transação e diz onde a cadeia quebrou |
+| Identificador da cadeia, versão, algoritmo | A ponta de outro ledger, ou de outro formato, passa por esta |
+
+**Derivados, fora do hash e recalculados pelo verificador:** saldo guardado, a linha `ponta`, a rede do ativo (ADR 0022) e o ativo repetido no lançamento.
+
+**O verificador** também acusa linha que nenhum elo descreve, elo sem o seu registro e posição faltando. A ponta assinada pode ser mais antiga que o fim da cadeia: ela precisa aparecer como hash de um elo, e só protege até ele.
+
+A liberação sem entrada gasta vale só para o saque cuja saída nunca foi montada; nesse caso os três campos somem juntos. O registro de saque ganha as colunas `saida_txid`, `entrada_txid`, `entrada_pos` e `gasta_por`, preenchidas no encerramento.
+
+## 4. Valor zero é recusado
+
+Um lançamento de valor zero não move nada, e uma transação só com zeros criaria um elo sem fato contábil. Nenhuma das quatro formas do ADR 0017 precisa dele: sem sobra de taxa, o lançamento da sobra não existe. O motor recusa, e o banco confere com `CHECK (v <> 0)`.
+
+Códigos novos no catálogo de recusas (ADR 0018):
+
+| Código | Motor | Banco | Exemplo |
+|---|---|---|---|
+| `R0008` | lançamento de valor zero | `23514` em `lanc_valor_nao_zero` | `0` ou `-0.00` |
+| `R0009` | campo fora da forma canônica | `23514` em `valor_canonico`, `texto_canonico` ou `saida_canonica` | `1e3`, `NaN`, chave com espaço |
+| `R0010` | gravação fora da ponta | `RH006` nos triggers do elo e do saldo; `23505` em `elo_anterior_unico` | segundo elo sobre o mesmo hash anterior |
+| `R0011` | cadastro ou elo não muda | `RH007` nos triggers de elo, ativo e conta | UPDATE no cliente de uma conta |
+
+## 5. Custo da fila
+
+Todas as gravações passam a esperar umas pelas outras. Transações gravadas por segundo, menor e maior de 3 execuções de 1,5 s, cada uma um depósito com 2 lançamentos e o esquema completo:
+
+| PostgreSQL | 1 conexão, `fsync` ligado | 8 conexões, `fsync` ligado | 1 conexão, desligado | 8 conexões, desligado |
+|---|---|---|---|---|
+| **Proposta: ponta travada** | 293 a 322 | 219 a 255 | 398 a 409 | 294 a 314 |
+| Controle: sem ponta, só as contas do ADR 0016 | 275 a 411 | 335 a 447 | 359 a 381 | 221 a 391 |
+| Controle: sem ponta e sem travar a carteira | 359 a 435 | 1.251 a 1.349 | 313 a 341 | 965 a 1.033 |
+
+- **Com uma conexão**, que é o uso normal da v2, o custo da ponta fica dentro da variação entre execuções.
+- **Com oito conexões**, perde-se o paralelismo: de 3 a 6 vezes menos que o controle sem fila nenhuma. Quem perde mais são as retenções, que não tocam a carteira e antes não faziam fila. Os depósitos já faziam fila na conta de carteira (ADR 0016) e perdem menos: de 335 a 447 para 219 a 255 com `fsync` ligado, porque a ponta fica travada por mais tempo que a conta.
+- PGlite, em memória, uma conexão: 272 por segundo em 3.000 depósitos, uma execução só.
+- Verificar 120.003 elos (100 mil transações e 10 mil clientes, a escala de referência): de 10,8 a 11,7 s em 2 execuções, no Node, com `crypto.subtle`.
+
+Condições: 21/12/2026, máquina virtual com 4 núcleos Xeon a 2,8 GHz, Linux 6.18, Node 22.24, PostgreSQL 16.16 por soquete local, PGlite 0.6.3 (PostgreSQL 19.0). A medição usa um protótipo, com seis idas ao banco por transação. Os números não se comparam com os do ADR 0021: lá a gravação era um INSERT só, com menos triggers, e o mesmo script daquele ADR deu 1.748 por segundo nesta máquina.
+
+O custo é aceito: a v2 roda na máquina de uma pessoa e não tem alvo de volume (ADR 0021).
+
+## 6. Vetor de teste
+
+Cinco elos encadeados, todos do operador `op-1`, com o ativo `rhsim:1/slip44:0`. Dados sintéticos.
+
+| Posição | Quando | Conteúdo | Bytes | Hash |
+|---|---|---|---|---|
+| 0 | `1700000000000` | `genese`, identificador `00112233445566778899aabbccddeeff`, sem chave | 110 | `7dbe62d4462cd8d6da84c61df6e0f937505725aadb76afccfbca091154cea0cb` |
+| 1 | `1700000000001` | `ativo`, casas `8`, teto `21000000`, `confirmacoes` `6`, sem chave | 180 | `3f5309f97e31c57ce0bcf5164eae74edf54ff371fe73affa936c2b664d923c79` |
+| 2 | `1700000000002` | `conta` `1`, nunca negativa `0`, papel `carteira`, sem cliente, sem chave | 173 | `078613a726b30347395ef870e09acc91256ffcc72d2b26994f4ef9292956bd72` |
+| 3 | `1700000000003` | `conta` `2`, nunca negativa `1`, papel `disponivel`, cliente `c-1`, sem chave | 193 | `063fd341e2cd2574b4922aeaaee552efe642e30f109c2d177e9e56345195e18c` |
+| 4 | `1700000000004` | `transacao`, chave `ped-1`, lançamentos conta `2` valor `1.5` e conta `1` valor `-1.5`; depósito do cliente `c-1`, saída `000102…1e1f` (os 32 bytes de `00` a `1f`), posição `0`, valor `1.5` | 330 | `7bd277410f71e1cd5749576fd7285f39fea4c546d30ca17a080c9eaf168902c1` |
+
+Bytes do elo 0:
+
+```text
+7265696e686f6c642f6361646569612f312f7368612d3235360a0000000667656e6573650000000130000000000000000d31373030303030303030303030000000046f702d3100000000000000203030313132323333343435353636373738383939616162626363646465656666
+```
+
+Bytes do elo 4:
+
+```text
+7265696e686f6c642f6361646569612f312f7368612d3235360a000000097472616e736163616f000000013400000020063fd341e2cd2574b4922aeaaee552efe642e30f109c2d177e9e56345195e18c0000000d31373030303030303030303034000000046f702d3100000001000000057065642d3100000002000000013200000003312e350000000131000000042d312e3500000001000000086465706f7369746f0000000500000007636c69656e746500000003632d3100000005617469766f00000010726873696d3a312f736c697034343a300000000a73616964615f7478696400000040303030313032303330343035303630373038303930613062306330643065306631303131313231333134313531363137313831393161316231633164316531660000000973616964615f706f7300000001300000000576616c6f7200000003312e35
+```
+
+## Evidência
+
+Protótipo descartável no branch [`research/formato-da-cadeia`](https://github.com/Bossmann007/reinhold/tree/research/formato-da-cadeia/docs/research/formato-da-cadeia). Os experimentos anteriores (`cadeia.mjs` e `junto.mjs`, no branch `research/experimentos`) foram repetidos em 21/12/2026 com o mesmo resultado da #38.
+
+| Comando | Resultado |
+|---|---|
+| `node cadeia.mjs` | sem trava, 50 de 50 rodadas bifurcaram; `UNIQUE`, 0 de 50 com metade recusada (`23505`); ponta travada, 0 de 50 e 100 aceitas |
+| `node junto.mjs` | troca de cliente não acusada; valor zero aceito |
+| `node impasse.mjs` | proposta: 2 conexões com contas cruzadas, 200 de 200 aceitas; 8 conexões com contas cruzadas, depósitos e cadastro, 400 de 400 aceitas |
+| idem, controles | uma conexão ponta→conta e outra conta→ponta: impasse (`40P01`) em 20 de 20; contas cruzadas sem ponta nem ordem: 20 de 20; papel do motor travando conta: `42501` |
+| `node ataques.mjs`, bifurcação | recusada pelo trigger (`RH006`); sem o trigger, pela restrição (`23505`); **controle** sem os dois, a cadeia bifurca e o verificador acusa; 50 rodadas com 2 conexões, 0 bifurcações e 100 aceitas |
+| idem, troca de cliente da conta | motor `42501`; dono `RH007`; dono com o trigger desligado, acusado no elo da conta; **controle** com só lançamentos no hash, passa |
+| idem, registro alterado pelo dono | depósito (saída, valor, cliente), saque (retido, saída, entrada gasta), ativo (casas, teto, confirmações), quando, operador, chave e identificador: todos acusados; **controle**, todos passam |
+| idem, cadeia recalculada inteira | acusada pela ponta assinada; **controle** aceitando a ponta de dentro do banco, passa |
+| `node ambiguidade.mjs` | com separador `\|`, dois elos diferentes dão os mesmos bytes; com tamanho, não |
+| `node vetor.mjs`, `python3 formato.py`, `node navegador.cjs` | os cinco hashes batem no Node, no Python e no Chromium 159 |
+| `node pglite.mjs`, `node medir.mjs` | tabela do item 5 |
+
+Origens públicas:
+- `FOR NO KEY UPDATE` exige direito de `UPDATE`, e o `ORDER BY` com trava pode devolver linha já mudada: [select.sgml](https://github.com/postgres/postgres/blob/master/doc/src/sgml/ref/select.sgml);
+- impasse se evita travando sempre na mesma ordem: [mvcc.sgml](https://github.com/postgres/postgres/blob/master/doc/src/sgml/mvcc.sgml);
+- `min_scale`: [func-math.sgml](https://github.com/postgres/postgres/blob/master/doc/src/sgml/func/func-math.sgml);
+- prefixos diferentes por uso do hash: RFC 6962, em `docs/research/proof-of-liabilities.md`.
+
+## Rejeitados
+
+- **Travas:**
+  - Só `UNIQUE` no hash anterior, porque metade das gravações simultâneas é recusada e precisa repetir.
+  - Contas antes da ponta, porque entra em impasse com qualquer caminho que comece pela ponta, e o motor não sabe a posição do elo antes de travar.
+  - Travar o último elo com `ORDER BY ... LIMIT 1`, porque quem espera acorda com o elo velho (20 de 20 no teste).
+  - Trava consultiva, porque nada no banco obriga a usá-la.
+  - Encadear depois, em lote, para manter o paralelismo: enquanto o lote não fecha, há transação gravada fora da cadeia.
+- **Bytes:**
+  - Texto com separador, porque é ambíguo.
+  - JSON canônico ([JCS, RFC 8785](https://github.com/cyberphone/json-canonicalization)), porque os números dele são os do JavaScript e os valores teriam de ir como texto de qualquer jeito; sobra uma regra de ordenação e de escape a mais para cada implementação errar.
+  - CBOR determinístico, porque pede biblioteca ou um codificador próprio maior que as três peças acima. A especificação não foi aberta aqui.
+  - Unicode livre, porque a mesma palavra tem mais de uma sequência de bytes e o `TextEncoder` troca textos inválidos diferentes pelo mesmo caractere.
+  - Data em texto ou `timestamptz`, porque o texto depende do fuso da sessão, e o banco guarda microssegundos que o `Date` do JavaScript perde: o dono mudaria esses dígitos sem ser acusado.
+- **Cobertura:**
+  - Só lançamentos, pelo ataque da #38.
+  - Repetir os dados da conta em cada transação, porque uma conta sem movimento ficaria fora do hash.
+  - Uma cadeia para o cadastro e outra para as transações, porque seriam duas pontas para assinar, sem ordem entre elas.
+- **Valor zero:** aceitar e ignorar, porque o elo existiria sem fato contábil.
+
+## Consequências
+
+- **Cadastro não muda no formato 1**, nem o teto de um ativo de oferta variável. Mudar exige ADR e versão nova.
+- **O banco não recalcula o hash** (ADR 0009). Se um bug do motor gravar um hash errado, só o verificador mostra, e o elo não tem conserto. Por isso todo teste que grava termina com o verificador.
+- **Antes da ponta assinada, nada protege.** O dono pode recalcular tudo que veio depois da última ponta publicada.
+- **O endereço de destino de um saque não está em nenhum ADR.** Se o esquema o guardar, ele precisa entrar no registro `retencao` antes do primeiro código, ou pede versão nova. O mesmo vale para o símbolo do ativo, que hoje só aparece na tela.
+- **Transação sem efeito líquido** (`+5` e `-5` na mesma conta de carteira) continua aceita: tem valor diferente de zero e soma zero.
+- Um relógio adiantado por engano fixa o quando de todos os elos seguintes até o relógio real alcançá-lo (regra do maior, ADR 0020).
+- O verificador da cadeia precisa dos dados de todas as contas, então é de quem opera e de quem audita. O verificador do cliente (ADR 0018) só recebe a ponta, no pacote da prova. `crypto.subtle` só existe em página servida por HTTPS ou em `localhost`.
+- Este ADR emenda os ADRs 0009, 0010, 0016, 0018, 0020 e 0021.
+- Entram no glossário "Elo", "Primeiro elo", "Registro do cenário" e "Forma canônica".

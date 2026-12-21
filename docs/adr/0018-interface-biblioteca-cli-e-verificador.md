@@ -65,3 +65,5 @@ Consequências:
 - Entram no glossário "Verificador do cliente" e "Catálogo de recusas".
 - A interface gráfica do cenário inteiro fica para depois da v2.
 - Publicar no npm também fica para depois. Quando houver pacote, o verificador do cliente é publicado junto e atestado da mesma forma.
+
+Emendado pelo [ADR 0027](0027-formato-da-cadeia.md) (21/12/2026): entram no catálogo os códigos `R0008` a `R0011`, com `RH006` e `RH007` no banco.

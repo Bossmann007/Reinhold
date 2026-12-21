@@ -25,3 +25,5 @@ Rejeitados:
 - Limitar a ativos de até 8 casas, porque contradiz a [#12](https://github.com/Bossmann007/reinhold/issues/12).
 
 Consequências: o `CHECK` de valor finito entra junto do de casas em todo banco. `scale()` conta zeros à direita (`1.50` tem 2 casas); como o motor trata esses zeros fica para o desenho do esquema. A ficha de cada banco futuro diz o limite de dígitos dele (o DuckDB vai até 38).
+
+Emendado pelo [ADR 0027](0027-formato-da-cadeia.md) (21/12/2026): o motor tira os zeros à direita antes de conferir as casas, e o banco recusa valor guardado com eles.
