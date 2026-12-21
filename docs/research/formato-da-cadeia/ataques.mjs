@@ -92,6 +92,8 @@ diz('elo de transação sem lançamento', await tenta(m, doc(ELO('transacao'))),
 const CT = (id, cli, elo) => `insert into conta values (${id},'${BTC}',true,'disponivel','${cli}',0,${elo});`;
 diz('conta pendurada num elo antigo', await tenta(m, CT(70, 'c-7', 7)), 'RH006');
 diz('lançamentos pendurados num elo de conta', await tenta(m, doc(`${ELO('conta')} ${CT(70, 'c-7', 'p.posicao+1')} insert into lanc values (p.posicao+1,1,70,'${BTC}',9),(p.posicao+1,2,1,'${BTC}',-9); insert into deposito values (p.posicao+1,'c-7','${BTC}','${txid('k')}',0,9);`)), 'RH006');
+for (const [n, v] of [['crédito sem depósito nem contrapartida, começando na linha 2', "(p.posicao+1,2,2,'"+BTC+"',7)"], ['crédito balanceado sem depósito, linhas 2 e 3', "(p.posicao+1,2,2,'"+BTC+"',7),(p.posicao+1,3,1,'"+BTC+"',-7)"]]) diz(n, await tenta(m, doc(`${ELO('transacao')} insert into lanc values ${v};`)), 'RH006');
+diz('um lançamento só', await tenta(m, doc(`${ELO('transacao')} insert into lanc values (p.posicao+1,1,1,'${BTC}',7);`)), 'RH004');
 diz('segunda conta disponível do mesmo cliente', await grava(m, { tipo: 'conta', linha: { id: '71', ativo: BTC, nunca_negativa: '1', papel: 'disponivel', cliente: 'c-1' } }), '23505 conta_uma_por_papel');
 diz('dono: TRUNCATE nos elos', await tenta(dono, 'truncate elo cascade'), 'RH007');
 diz('  depois de tudo, a cadeia', await confere(nova), 'confere');

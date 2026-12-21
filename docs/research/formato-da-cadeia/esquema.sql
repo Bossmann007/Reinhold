@@ -32,7 +32,8 @@ create trigger elo_na_ponta before insert on elo for each row execute function e
 create function aplica_saldo() returns trigger language plpgsql security definer as $$
 declare p bigint; begin
   select posicao into p from ponta for no key update;
-  if p is null or not exists (select 1 from elo where posicao = p and tipo = 'transacao') or exists (select 1 from novos where tx <> p) or (select count(*) from novos) <> (select count(*) from lanc where tx = p) then raise exception 'lancamento fora do elo da ponta' using errcode = 'RH006'; end if;
+  if p is null or not exists (select 1 from elo where posicao = p and tipo = 'transacao') or exists (select 1 from novos where tx <> p) or (select count(*) from novos) <> (select count(*) from lanc where tx = p)
+    or (select min(linha) <> 1 or max(linha) <> count(*) from novos) then raise exception 'lancamento fora do elo da ponta' using errcode = 'RH006'; end if;
   perform 1 from conta where id in (select conta from novos) order by id for no key update;
   perform set_config('reinhold.aplicando', 'sim', true);
   update conta c set saldo = trim_scale(c.saldo + s.total) from (select conta, sum(v) total from novos group by conta) s where c.id = s.conta;
@@ -51,9 +52,10 @@ create function elo_completo() returns trigger language plpgsql as $$ declare ok
     when 'conta' then exists (select 1 from conta where elo = new.posicao) else exists (select 1 from lanc where tx = new.posicao) end;
   if not ok then raise exception 'elo sem conteudo' using errcode = 'RH006'; end if; return null; end $$;
 create constraint trigger completo after insert on elo deferrable initially deferred for each row execute function elo_completo();
--- Encerrar um saque também começa pela ponta.
+-- Registro do cenário também começa pela ponta.
 create function ponta_antes() returns trigger language plpgsql security definer as $$ begin perform 1 from ponta for no key update; return null; end $$;
-create trigger ponta_antes before update on saque for each statement execute function ponta_antes();
+create trigger ponta_antes before insert on deposito for each statement execute function ponta_antes();
+create trigger ponta_antes before insert or update on saque for each statement execute function ponta_antes();
 create function conta_guarda() returns trigger language plpgsql as $$ begin
   if tg_op = 'INSERT' then if new.saldo <> 0 then raise exception 'conta nasce com saldo zero' using errcode = 'RH001'; end if; return new; end if;
   if (new.id, new.ativo, new.nunca_negativa, new.papel, new.cliente, new.elo) is distinct from (old.id, old.ativo, old.nunca_negativa, old.papel, old.cliente, old.elo) then raise exception 'cadastro nao muda' using errcode = 'RH007'; end if;

@@ -19,7 +19,7 @@ if (!isMainThread) {
 } else {
   const su = await con('postgres', 'postgres'); console.log((await su.query('select version()')).rows[0].version.slice(0, 18), 'soquete local; node', process.version);
   for (const b of ['fc_fila', 'fc_carteira', 'fc_livre']) { const d = await criaBanco(b), m = await con('reinhold_motor', b); await semeia(m, 800);
-    const sem = b === 'fc_livre'; if (b !== 'fc_fila') await d.query(`create sequence s start 100000; grant usage on s to reinhold_motor; alter table elo disable trigger elo_na_ponta;
+    const sem = b === 'fc_livre'; if (b !== 'fc_fila') await d.query(`create sequence s start 100000; grant usage on s to reinhold_motor; alter table elo disable trigger elo_na_ponta; alter table deposito disable trigger ponta_antes; alter table saque disable trigger ponta_antes;
       create or replace function tranca_ponta(out posicao bigint, out hash bytea, out quando bigint) language sql security definer set search_path=public,pg_temp as $$ select nextval('s'), sha256(currval('s')::text::bytea), 0::bigint $$;
       create or replace function aplica_saldo() returns trigger language plpgsql security definer set search_path=public,pg_temp as $$ begin perform 1 from conta where id in (select conta from novos) ${sem ? "and papel <> 'carteira'" : ''} order by id for no key update; perform set_config('reinhold.aplicando','sim',true);
         update conta c set saldo = trim_scale(c.saldo+s.total) from (select conta, sum(v) total from novos group by conta) s where c.id=s.conta ${sem ? "and c.papel <> 'carteira'" : ''}; perform set_config('reinhold.aplicando','',true); return null; end $$;`);
