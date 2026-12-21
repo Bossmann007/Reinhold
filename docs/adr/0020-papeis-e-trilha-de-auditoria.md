@@ -26,11 +26,11 @@ Cada pessoa roda o seu Reinhold (ADR 0003), e uma pessoa só opera o banco. Por 
   - a chave do pedido que a originou, quando houver (regra D do ADR 0013).
 - A ordem das transações vem da cadeia, não do número de identificação. O papel do motor consegue escolher esse número ao inserir (`OVERRIDING SYSTEM VALUE`), então ele não serve como prova de ordem.
 - O **verificador**:
-  - reconstrói a trilha a partir dos dados e confere a ponta assinada;
+  - reconstrói a trilha a partir dos dados e confere a ponta assinada de cada pacote da série de provas, não só a última (ADR 0027);
   - confere que o "quando" nunca diminui ao longo da cadeia.
 - **Limite declarado:** o dono do banco controla o relógio e o identificador, então pode mentir sobre quando e quem.
   - A ponta assinada e publicada só dá um limite: tudo antes dela existia na data da publicação.
-  - O que ele não consegue é mudar uma transação depois de a ponta ter sido assinada e publicada sem que a cadeia acuse.
+  - O que ele não consegue é mudar uma transação depois de a ponta ter sido assinada e publicada sem que o verificador acuse, desde que ele confira a cadeia contra a série inteira de provas. Quem confere só a última ponta não vê a mudança, porque o dono pode reescrever a cadeia e assinar uma ponta nova. O ADR 0027 declara os outros limites da série.
 
 **Fora da v2, declarado:** autenticação, vários operadores com permissões diferentes, separação entre quem pede e quem aprova um saque, papéis por cliente e assinatura de cada transação por quem a fez. Isso vale para um serviço com várias pessoas, que a v2 não é.
 
@@ -72,4 +72,4 @@ Consequências:
 - O THREAT_MODEL.md ganha as linhas "bug no motor usando direitos de dono ou mascarando tabela" e "quem e quando registrou".
 - Entram no glossário "Papel do banco", "Operador" e "Trilha de auditoria".
 
-Emendado pelo [ADR 0027](0027-formato-da-cadeia.md) (21/12/2026): o motor trava a ponta por uma função do dono, e as colunas que encerram um saque passam a incluir a saída on-chain e a entrada gasta.
+Emendado pelo [ADR 0027](0027-formato-da-cadeia.md) (21/12/2026): o motor trava a ponta por uma função do dono, e as colunas que encerram um saque passam a incluir a saída on-chain e a entrada gasta. O verificador confere a série inteira de pontas assinadas, não uma só.

@@ -55,7 +55,7 @@ A única escrita aceita de um valor, texto ou data. Outra escrita do mesmo dado 
 _Avoid_: normalização, formato padrão
 
 **Verificador**:
-Programa independente do motor que recalcula a cadeia a partir dos dados e diz se ela bate com a ponta.
+Programa independente do motor que recalcula a cadeia a partir dos dados e diz se ela bate com as pontas assinadas de toda a série de provas.
 _Avoid_: auditor, validador
 
 **Verificador do cliente**:
