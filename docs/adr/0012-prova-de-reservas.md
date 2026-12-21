@@ -40,3 +40,5 @@ Rejeitados:
 - Assinatura só clássica, porque contradiz a frase de destino (ADR 0001), e só uma família pós-quântica, porque os reticulados foram enfraquecidos em teoria no fim de 2026 (`docs/research/post-quantum-2026.md`).
 
 Consequências: a demonstração não é custódia real e não usa o nome reservado às prestadoras de serviços de ativos virtuais. O carimbo de tempo e a prova de conhecimento zero ficam como evolução. A troca de algoritmo é possível porque cada assinatura e cada hash dizem qual algoritmo usaram.
+
+Emendado pelos ADRs [0027](0027-formato-da-cadeia.md) e [0028](0028-deposito-desfeito-pela-blockchain.md) (21/12/2026): depósito ainda sem confirmações não deixa a prova do lado conservador: ele aumenta a sobra on-chain e pode esconder uma falta. A ponta e os saldos do pacote são lidos no mesmo instante, numa transação só de leitura em `REPEATABLE READ`. Quem confere a cadeia usa as pontas de todos os pacotes da série.

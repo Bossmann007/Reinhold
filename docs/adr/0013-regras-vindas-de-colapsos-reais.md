@@ -16,3 +16,5 @@ Rejeitados:
 - Valores sem teto, porque `numeric` sem escala (ADR 0010) aceita qualquer tamanho.
 
 Consequências: mais quatro restrições declarativas no banco e quatro testes de ataque. Os números dos casos vêm de imprensa ou de fontes que este ambiente não abriu; precisam ser conferidos antes de aparecer no README.
+
+Emendado pelo [ADR 0027](0027-formato-da-cadeia.md) (21/12/2026): a regra B fica só no código do cenário. O ledger não registra a saída montada, então nem o banco nem o verificador a conferem.
