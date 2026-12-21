@@ -19,10 +19,10 @@ Uma página, a partir das fronteiras do [ADR 0009](docs/adr/0009-garantias-em-tr
 | 1 | T | 1, 2 | Transação desbalanceada | O motor recusa; o trigger adiado confere a soma de novo no COMMIT (ADR 0009) | Teste de ataque pelo motor e direto no banco |
 | 2 | T | 1 | Transação com menos de dois lançamentos | Só o motor, pelo formato da chamada; o banco não confere (ADR 0009) | Teste de ataque pelo motor |
 | 3 | T | 2 | Alterar ou apagar um lançamento | O motor não tem essa operação; trigger bloqueia UPDATE, DELETE e TRUNCATE (ADR 0009); no PostgreSQL, o papel do motor nem tem esses direitos (ADR 0020) | Teste de ataque direto no banco |
-| 4 | T | 1, 2 | Valor com casas a mais, NaN, infinito ou acima do teto do ativo | Motor e `CHECK` (ADR 0010, regra C do ADR 0013) | Teste de ataque; caso Bitcoin 2010 no museu |
+| 4 | T | 1, 2 | Valor com casas a mais, NaN, infinito ou acima do teto do ativo; lançamento de valor zero | Motor e `CHECK` (ADR 0010, regra C do ADR 0013, ADR 0027) | Teste de ataque; caso Bitcoin 2010 no museu |
 | 5 | E | 2 | Desligar "nunca negativa" de uma conta | Propriedade imutável; o banco bloqueia UPDATE (regra A do ADR 0013) | Teste de ataque; caso FTX no museu |
 | 6 | T | 1 | Dois saques concorrentes deixando a conta negativa | Conta nunca negativa no motor e no banco; na corrida real quem recusa é o `CHECK` da conta, depois da trava (ADR 0011, ADR 0016) | Teste com duas conexões no PostgreSQL; caso Flexcoin |
-| 7 | S | 1 | Depósito creditado duas vezes, ou sem saída on-chain | Uma saída on-chain é creditada uma vez só (ADR 0011) | Teste de ataque; caso QuadrigaCX |
+| 7 | S | 1 | Depósito creditado duas vezes, ou sem saída on-chain | Uma saída on-chain é creditada uma vez só (ADR 0011), com uma escrita só aceita para ela (ADR 0027) | Teste de ataque; caso QuadrigaCX |
 | 8 | S | 1 | Saque reapresentado com outro txid | O saque é reconhecido pelas entradas que gasta (regra B do ADR 0013) | Teste de ataque; caso Mt. Gox |
 | 9 | T | 1 | Pedido repetido gerando dois efeitos | Chave única por pedido (regra D do ADR 0013) | Teste de ataque |
 | 10 | T, R | 3, 4 | O dono reescreve a cadeia inteira no próprio banco e nega a versão anterior | A ponta é assinada fora do banco, e a série de provas liga cada pacote ao anterior (ADR 0009, ADR 0012) | O verificador acusa no CI |
@@ -40,6 +40,8 @@ Uma página, a partir das fronteiras do [ADR 0009](docs/adr/0009-garantias-em-tr
 | 22 | T, E | 3 | Outro programa na máquina escrevendo no arquivo do banco | Fora do escopo: é papel do sistema operacional (ADR 0009) | Declarado no README e no ADR 0009 |
 | 23 | E | 1, 2 | Bug no motor usando direitos de dono, ou uma tabela temporária com o nome de uma do esquema enganando um trigger | Papéis `reinhold_dono` e `reinhold_motor`, dono sem superusuário, `search_path` fixo com `pg_temp` por último e sem tabela temporária para o motor (ADR 0020) | Teste de ataque no PostgreSQL; no PGlite, declarado |
 | 24 | R | 1, 3 | Negar quando ou por quem uma transação foi registrada | Quando, operador e chave do pedido entram no hash da cadeia (ADR 0020) | Limite declarado: o dono controla o relógio e o identificador até a ponta ser publicada |
+| 25 | T | 1, 2 | Duas gravações ao mesmo tempo bifurcando a cadeia, ou elo e lançamento gravados fora da ponta | A ponta é travada antes das contas; o banco recusa com `RH006`, e o hash anterior é único (ADR 0027) | Teste com várias conexões no PostgreSQL; teste de ataque direto no banco |
+| 26 | T, R | 3 | O dono altera o cliente de uma conta, o cadastro de um ativo ou um registro de depósito ou de saque | Tudo que não é derivado entra no hash (ADR 0027) | O verificador acusa; limite declarado: só até a última ponta assinada |
 
 ## O que a prova de reservas não garante
 

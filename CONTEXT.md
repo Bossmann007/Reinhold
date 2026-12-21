@@ -38,6 +38,22 @@ _Avoid_: blockchain, log
 O último hash da cadeia. Só expõe adulteração se ficar assinada fora do banco.
 _Avoid_: cabeça, head, topo
 
+**Elo**:
+Uma posição da cadeia de hashes: o primeiro elo, um cadastro de ativo, um cadastro de conta ou uma transação.
+_Avoid_: bloco, nó, registro da cadeia
+
+**Primeiro elo**:
+O elo que abre a cadeia de um ledger e carrega o identificador sorteado dela. Não tem hash anterior.
+_Avoid_: bloco gênese, elo zero
+
+**Registro do cenário**:
+Os dados que dizem o que uma conta, um ativo ou uma transação significa no cenário, como o cliente da conta ou a saída on-chain do depósito. Entra no elo, e o motor não o interpreta.
+_Avoid_: metadados, anexo, payload
+
+**Forma canônica**:
+A única escrita aceita de um valor, texto ou data. Outra escrita do mesmo dado é recusada, para que o mesmo fato dê sempre o mesmo hash.
+_Avoid_: normalização, formato padrão
+
 **Verificador**:
 Programa independente do motor que recalcula a cadeia a partir dos dados e diz se ela bate com a ponta.
 _Avoid_: auditor, validador
