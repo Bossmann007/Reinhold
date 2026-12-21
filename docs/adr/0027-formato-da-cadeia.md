@@ -257,5 +257,5 @@ Origens públicas:
 - **Transação sem efeito líquido** (`+5` e `-5` na mesma conta de carteira) continua aceita: tem valor diferente de zero e soma zero.
 - Um relógio adiantado por engano fixa o quando de todos os elos seguintes até o relógio real alcançá-lo (regra do maior, ADR 0020).
 - O verificador da cadeia precisa dos dados de todas as contas, então é de quem opera e de quem audita. O verificador do cliente (ADR 0018) não recebe a cadeia: dela, só vê a ponta que vem em cada pacote da prova. `crypto.subtle` só existe em página servida por HTTPS ou em `localhost`.
-- Este ADR emenda os ADRs 0009, 0010, 0012, 0013, 0016, 0017, 0018, 0020 e 0021.
+- Este ADR emenda os ADRs 0009, 0010, 0012, 0013, 0014, 0016, 0017, 0018, 0020 e 0021.
 - Entram no glossário "Elo", "Primeiro elo", "Registro do cenário" e "Forma canônica".
