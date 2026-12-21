@@ -64,6 +64,8 @@ Todo campo é obrigatório, com duas exceções, em que o campo some da lista e 
 - **Quando:** milissegundos desde 1970-01-01T00:00:00Z, inteiro. A coluna é `bigint`, não `timestamptz`.
 - **Texto:** de 1 a 300 caracteres ASCII visíveis (`0x21` a `0x7e`), sem espaço. Vale para operador, chave do pedido e cliente.
 - **Ativo (CAIP-19):** na v2, só a cadeia simulada: `^rhsim:(0|[1-9][0-9]{0,31})/(slip44|token):(0|[1-9][0-9]{0,127})$`. `slip44` é a moeda da própria rede, e `token` é um token nela. Sem zero à esquerda, `rhsim:1/slip44:0` e `rhsim:1/slip44:00` não viram dois ativos.
+  - **Cada rede tem uma só moeda própria:** para cada `rhsim:N`, no máximo um ativo `slip44`. Por enquanto isso é só regra de texto, sem código de recusa. No protótipo, o motor, o banco e o verificador aceitam `rhsim:1/slip44:0` e `rhsim:1/slip44:60` juntos.
+  - **Consequência, declarada:** com os dois cadastrados, a mesma saída on-chain é creditada uma vez em cada um, porque a restrição única inclui o ativo. A recusa precisa entrar no catálogo (ADR 0018), com teste de ataque, antes de o cadastro aceitar uma segunda moeda.
 - **Saída e entrada on-chain** (`saida_txid`, `entrada_txid`, `gasta_por`): na cadeia simulada (`rhsim`, ADR 0022), 64 dígitos hexadecimais minúsculos. Sem isso, a mesma saída em maiúsculas passaria pela restrição única e seria creditada de novo. Uma rede nova define antes de entrar a sua forma, também para o CAIP-19: um endereço de contrato com maiúsculas e outro sem seriam dois ativos.
 
 Quem decodifica recusa marca de presença diferente de 0 e 1, registro ou campo fora das tabelas e bytes que sobram.
