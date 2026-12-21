@@ -44,6 +44,6 @@ Consequências: a demonstração não é custódia real e não usa o nome reserv
 Emendado pelos ADRs [0027](0027-formato-da-cadeia.md) e [0028](0028-deposito-desfeito-pela-blockchain.md) (21/12/2026): depósito ainda sem confirmações não deixa a prova do lado conservador: ele aumenta a sobra on-chain e pode esconder uma falta. A ponta e os saldos do pacote são lidos no mesmo instante, numa transação só de leitura em `REPEATABLE READ`. Quem confere a cadeia usa as pontas de todos os pacotes da série, seguindo o hash do anterior até o primeiro (ADR 0027, item 3).
 
 Sobre a série, a mesma emenda acrescenta:
-- O primeiro pacote declara que não tem anterior. Sem isso, uma série cortada no começo pareceria completa.
-- A melhoria 3 promete demais. Trocar ou apagar uma prova antiga só aparece para quem guardou essa prova ou uma posterior que aponte para ela. Quem só guardou uma prova anterior não vê a troca.
-- Falta definir, no formato do pacote, quais bytes entram no hash do pacote anterior e se as assinaturas fazem parte deles.
+- O primeiro pacote declara que não tem anterior. Isso mostra o corte feito por um terceiro. Contra o dono não basta: com as chaves, ele pode assinar um segundo primeiro pacote (ADR 0027, item 3).
+- A melhoria 3 promete demais. Trocar ou apagar uma prova antiga só aparece para quem guardou essa prova ou uma posterior que aponte para ela. Quem só guardou uma prova anterior não vê a troca, a não ser que o dono tenha refeito a série desde antes dela.
+- O hash de um pacote cobre o campo "hash do anterior" dele; os passos do ADR 0027 dependem disso. Falta definir, no formato do pacote, os outros bytes que entram nesse hash e se as assinaturas fazem parte deles.

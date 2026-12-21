@@ -30,7 +30,7 @@ Cada pessoa roda o seu Reinhold (ADR 0003), e uma pessoa só opera o banco. Por 
   - confere que o "quando" nunca diminui ao longo da cadeia.
 - **Limite declarado:** o dono do banco controla o relógio e o identificador, então pode mentir sobre quando e quem.
   - A ponta assinada e publicada só dá um limite: tudo antes dela existia na data da publicação.
-  - O que ele não consegue é mudar uma transação depois de a ponta ter sido assinada e publicada sem que o verificador acuse, desde que ele confira a cadeia contra a série inteira de provas. Quem confere só a última ponta não vê a mudança, porque o dono pode reescrever a cadeia e assinar uma ponta nova. O ADR 0027 declara os outros limites da série.
+  - O que ele não consegue é mudar uma transação depois de a ponta ter sido assinada e publicada sem que o verificador acuse, desde que ele confira a cadeia contra a série inteira de provas. Quem confere só a última ponta não vê a mudança, porque o dono pode reescrever a cadeia e assinar uma ponta nova. O ADR 0027 declara os outros limites da série: o dono pode assinar uma série nova, e só quem guardou um pacote antigo ou compara com o publicado percebe.
 
 **Fora da v2, declarado:** autenticação, vários operadores com permissões diferentes, separação entre quem pede e quem aprova um saque, papéis por cliente e assinatura de cada transação por quem a fez. Isso vale para um serviço com várias pessoas, que a v2 não é.
 

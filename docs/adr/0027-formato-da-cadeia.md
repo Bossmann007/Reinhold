@@ -65,7 +65,8 @@ Todo campo é obrigatório, com duas exceções, em que o campo some da lista e 
 - **Texto:** de 1 a 300 caracteres ASCII visíveis (`0x21` a `0x7e`), sem espaço. Vale para operador, chave do pedido e cliente.
 - **Ativo (CAIP-19):** na v2, só a cadeia simulada: `^rhsim:(0|[1-9][0-9]{0,31})/(slip44|token):(0|[1-9][0-9]{0,127})$`. `slip44` é a moeda da própria rede, e `token` é um token nela. Sem zero à esquerda, `rhsim:1/slip44:0` e `rhsim:1/slip44:00` não viram dois ativos.
   - **Cada rede tem uma só moeda própria:** para cada `rhsim:N`, no máximo um ativo `slip44`. Por enquanto isso é só regra de texto, sem código de recusa. No protótipo, o motor, o banco e o verificador aceitam `rhsim:1/slip44:0` e `rhsim:1/slip44:60` juntos.
-  - **Consequência, declarada:** com os dois cadastrados, a mesma saída on-chain é creditada uma vez em cada um, porque a restrição única inclui o ativo. A recusa precisa entrar no catálogo (ADR 0018), com teste de ataque, antes de o cadastro aceitar uma segunda moeda.
+  - **Consequência, declarada:** com os dois cadastrados, a mesma saída on-chain é creditada uma vez em cada um, porque a restrição única inclui o ativo. A recusa entra no catálogo (ADR 0018), com teste de ataque, junto com o primeiro código do cadastro de ativos.
+  - **A regra não cobre moeda e token.** A mesma saída em `rhsim:1/slip44:0` e em `rhsim:1/token:7` também é creditada nos dois, porque a unicidade do ADR 0011 vale só dentro do mesmo ativo. O ledger não sabe qual ativo a saída carrega.
 - **Saída e entrada on-chain** (`saida_txid`, `entrada_txid`, `gasta_por`): na cadeia simulada (`rhsim`, ADR 0022), 64 dígitos hexadecimais minúsculos. Sem isso, a mesma saída em maiúsculas passaria pela restrição única e seria creditada de novo. Uma rede nova define antes de entrar a sua forma, também para o CAIP-19: um endereço de contrato com maiúsculas e outro sem seriam dois ativos.
 
 Quem decodifica recusa marca de presença diferente de 0 e 1, registro ou campo fora das tabelas e bytes que sobram.
@@ -111,20 +112,28 @@ Cadastro de ativo e de conta viram elos próprios, na mesma cadeia. Depósito, r
 
 **Como o verificador sabe que a série está completa.** Ele não aceita uma lista de pontas pronta: se P for omitido, `[P1, P2]` passaria. As pontas saem dos próprios pacotes de prova (ADR 0012):
 
-1. Parte do pacote mais novo que recebeu e confere as duas assinaturas de cada pacote, com a chave que vem do lugar de publicação.
-2. Segue o hash do pacote anterior até o primeiro, que declara não ter anterior.
-3. Se faltar um pacote no caminho, ou se um hash ou uma assinatura não bater, recusa a série inteira.
-4. Só então confere as pontas na cadeia, na ordem acima.
+1. **Assinaturas.** Confere as duas de cada pacote recebido, com as duas chaves públicas da custodiante, uma por algoritmo, que vêm do lugar de publicação. Pacote repetido, com o mesmo hash, conta uma vez.
+2. **Nada falta.** Todo pacote apontado como anterior está entre os recebidos.
+3. **Nada sobra.** Não há dois pacotes com o mesmo anterior, nem dois que declarem não ter anterior. Se houver, o verificador mostra os dois: assinados pela mesma custodiante, eles provam a troca.
+4. **Um caminho só.** Com isso, resta uma sequência única, que passa por todos os pacotes: do que nenhum outro aponta como anterior até o que declara não ter anterior.
+5. **Pontas.** Lida ao contrário, do pacote mais velho para o mais novo, essa sequência dá a ordem em que as pontas precisam aparecer na cadeia.
+
+Se um dos passos falhar, o verificador recusa a série inteira. Se todos passarem, ele mostra até qual pacote conferiu e o hash do primeiro pacote, para a pessoa comparar com o publicado. Os passos 2 a 4 dependem de o campo "hash do anterior" entrar no hash do próprio pacote (ADR 0012); fora dele, daria para trocar o anterior sem mudar o hash.
 
 Os pacotes vêm do lugar de publicação ou de quem os guardou, nunca só do banco do dono.
 
 **Série vazia, antes da primeira prova:** o verificador confere a cadeia por dentro e, se nada falhar, responde "coerente por dentro, sem ponta assinada". É um resultado à parte, nunca o mesmo de uma cadeia conferida contra a série, porque o dono pode ter recalculado tudo. Ele também não sabe se ainda não existe prova ou se não lhe entregaram nenhuma, e a mensagem manda conferir no lugar de publicação.
 
-**Limites declarados.** Nos dois primeiros, só o lugar de publicação ou quem guardou o pacote que falta mostra o problema:
+**Limites declarados.** O dono tem as chaves, então pode assinar outra história. O verificador só recusa se receber também um pacote da história antiga:
 
-- **Falta o pacote mais novo.** O caminho só anda para trás, então `[P1, P]` parece completa mesmo que P2 exista. O verificador diz até qual pacote conferiu.
-- **O dono troca P por outro.** Ele assina um P2 que aponta direto para P1, e `[P1, P2]` fica completa. P e esse P2, assinados e com o mesmo anterior, provam a troca para quem tiver os dois.
-- **Quem só tem o último pacote** não consegue seguir a série até o primeiro. O verificador recusa a série, em vez de conferir só aquela ponta.
+- **Falta o pacote mais novo.** O verificador não sabe qual pacote é o mais novo: só sabe qual nenhum outro recebido aponta como anterior. `[P1, P]` passa mesmo que P2 exista.
+- **O dono troca P por outro.** Ele assina um P2 que aponta direto para P1. `[P1, P2]` passa; `[P1, P, P2]` é recusada no passo 3.
+- **O dono assina um segundo primeiro pacote.** É o ataque mais forte: ele reescreve a cadeia desde o começo e assina uma série nova, com um pacote só ou com vários. Sozinha, ela passa inteira. Com qualquer pacote antigo junto, é recusada no passo 2 ou no 3.
+- **Quem percebe:** quem guardou um pacote que ficou fora da história nova, ou quem compara o hash do primeiro pacote com o publicado. O lugar de publicação não basta sozinho, porque o dono também pode apagar a release de lá (`docs/research/proof-of-reserves-publication.md`, item das releases imutáveis).
+- **Só um pacote recebido.** Se ele declara não ter anterior, a série tem um pacote e passa, com os limites acima. Se aponta para um anterior, é recusada no passo 2.
+- **Troca de chave.** Com chaves novas, os pacotes antigos falham no passo 1 e a série inteira é recusada. A v2 não define como trocar de chave.
+
+**A definir no SPEC:** nenhum ADR manda comparar o total devido do pacote com a soma dos saldos dos clientes no ledger, na ponta daquele pacote. O ADR 0022 (regra 18) só compara o total com o on-chain e com a soma das folhas.
 
 A liberação sem entrada gasta vale só para o saque cuja saída nunca foi montada; nesse caso os três campos somem juntos. O registro de saque ganha as colunas `saida_txid`, `saida_pos`, `entrada_txid`, `entrada_pos` e `gasta_por`, preenchidas no encerramento. A mesma saída não confirma dois saques: `UNIQUE (ativo, saida_txid, saida_pos)`, com o código `R0005`.
 
@@ -153,7 +162,7 @@ Todas as gravações passam a esperar umas pelas outras. Transações gravadas p
 | Controle: sem ponta, só as contas do ADR 0016 | 221 a 289 | 184 a 198 | 215 a 230 | 172 a 262 |
 | Controle: sem ponta e sem travar a carteira | 174 a 204 | 595 a 754 | 181 a 247 | 825 a 875 |
 
-- **Com uma conexão**, que é o uso normal da v2, as faixas da proposta e dos dois controles se sobrepõem: nesta medição o custo não se distingue da variação entre execuções. Na repetição abaixo, com `fsync` ligado, as faixas também se sobrepõem: de 203 a 262, contra 192 a 246 e 191 a 221. Com ele desligado, a proposta ficou atrás: de 173 a 213, contra 221 a 327 e 237 a 257.
+- **Com uma conexão**, que é o uso normal da v2, as faixas da proposta e dos dois controles se sobrepõem: nesta medição o custo não se distingue da variação entre execuções. Na repetição abaixo, com `fsync` ligado, as faixas também se sobrepõem: de 203 a 262, contra 192 a 246 e 191 a 221. Com ele desligado, a proposta ficou atrás: de 173 a 213, contra 221 a 327 e 237 a 257. Todos os números da repetição vêm de uma mesma execução de `node medir.mjs`, e a saída dela não foi publicada no branch.
 - **Com oito conexões**, perde-se o paralelismo: de 3,7 a 5,1 vezes menos que o controle sem fila nenhuma com `fsync` ligado, e de 4,3 a 4,8 vezes com ele desligado. Os depósitos já faziam fila na conta de carteira (ADR 0016) e perdem menos: de 184 a 198 para 147 a 162 com `fsync` ligado. Em medições anteriores do mesmo dia, com um esquema quase igual, essa perda chegou a metade.
 - A tabela foi medida antes de a chave do pedido ser obrigatória. Repetida com a chave, a razão com oito conexões foi de 3,6 a 4,7 com `fsync` ligado e de 4,4 a 5,7 desligado.
 - A medição só grava depósitos. A retenção não toca a carteira, então o controle sem carteira é a melhor estimativa do que ela perde. Isso é inferência, não medida.
@@ -243,7 +252,7 @@ Origens públicas:
 - **Cadastro não muda no formato 1**, nem o teto de um ativo de oferta variável. Mudar exige ADR e versão nova.
 - **Endereços da carteira ficam fora da cadeia** (ADR 0022, regra 23). O cliente os confere no pacote assinado da prova, com a prova de controle (ADR 0012), não no ledger.
 - **O banco não recalcula o hash** (ADR 0009). Se um bug do motor gravar um hash errado, só o verificador mostra, e o elo não tem conserto. Por isso todo teste que grava termina com o verificador.
-- **O que veio depois da última ponta publicada não tem proteção.** O dono pode recalcular esse trecho. O que veio antes só está protegido para quem confere com a série inteira de pontas (item 3).
+- **O que veio depois da última ponta publicada não tem proteção.** O dono pode recalcular esse trecho. O que veio antes só está protegido para quem confere com a série inteira de pontas, com os limites do item 3.
 - **O endereço de destino de um saque não está em nenhum ADR.** Se o esquema o guardar, ele precisa entrar no registro `retencao` antes do primeiro código, ou pede versão nova. O mesmo vale para o símbolo do ativo, que hoje só aparece na tela.
 - **Transação sem efeito líquido** (`+5` e `-5` na mesma conta de carteira) continua aceita: tem valor diferente de zero e soma zero.
 - Um relógio adiantado por engano fixa o quando de todos os elos seguintes até o relógio real alcançá-lo (regra do maior, ADR 0020).
