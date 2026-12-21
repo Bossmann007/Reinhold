@@ -8,7 +8,7 @@ export async function criaBanco(nome) {
   await su.query(`drop database if exists ${nome} with (force)`); await su.query(`create database ${nome} owner reinhold_dono`); await su.query(`revoke temporary on database ${nome} from public`); await su.end();
   const dono = await con('reinhold_dono', nome); await dono.query(fs.readFileSync(new URL('./esquema.sql', import.meta.url), 'utf8'));
   for (const { p } of (await dono.query("select oid::regprocedure::text p from pg_proc where pronamespace='public'::regnamespace")).rows) await dono.query(`alter function ${p} set search_path = public, pg_temp`);
-  await dono.query(`grant select on all tables in schema public to reinhold_motor; grant insert on elo, cadeia, ativo, conta, lanc, deposito, saque to reinhold_motor; grant update (tx_encerramento, enviado, saida_txid, entrada_txid, entrada_pos, gasta_por) on saque to reinhold_motor`);
+  await dono.query(`grant select on all tables in schema public to reinhold_motor; grant insert on elo, cadeia, ativo, conta, lanc, deposito, saque to reinhold_motor; grant update (tx_encerramento, enviado, saida_txid, saida_pos, entrada_txid, entrada_pos, gasta_por) on saque to reinhold_motor`);
   return dono;
 }
 const ins = (c, t, o) => { const k = Object.keys(o); return c.query(`insert into ${t} (${k}) values (${k.map((_, i) => '$' + (i + 1))})`, Object.values(o)); };
@@ -28,7 +28,7 @@ export async function grava(c, pedido, { quando = String(Date.now()), operador =
     if (e.lancamentos) await c.query('insert into lanc (tx, linha, conta, ativo, v) values ' + e.lancamentos.map((_, i) => `($1,${i + 1},$${3 * i + 2},$${3 * i + 3},$${3 * i + 4})`), [e.posicao, ...e.lancamentos.flatMap((y) => [y.conta, y.ativo, y.valor])]);
     if (x?.nome === 'deposito') await ins(c, 'deposito', { tx: e.posicao, ...x.linha });
     if (x?.nome === 'retencao') await ins(c, 'saque', { tx_retencao: e.posicao, ...x.linha });
-    if (x?.nome === 'confirmacao') await c.query('update saque set tx_encerramento=$1, enviado=$2, saida_txid=$3 where id=$4', [e.posicao, x.linha.enviado, x.linha.saida_txid, x.linha.id]);
+    if (x?.nome === 'confirmacao') await c.query('update saque set tx_encerramento=$1, enviado=$2, saida_txid=$3, saida_pos=$4 where id=$5', [e.posicao, x.linha.enviado, x.linha.saida_txid, x.linha.saida_pos, x.linha.id]);
     if (x?.nome === 'liberacao') await c.query('update saque set tx_encerramento=$1, entrada_txid=$2, entrada_pos=$3, gasta_por=$4 where id=$5', [e.posicao, x.linha.entrada_txid, x.linha.entrada_pos, x.linha.gasta_por, x.linha.id]);
     if (depois) await depois();
     await c.query('commit'); return 'aceito';
@@ -49,7 +49,7 @@ export async function exporta(c) {
   return { elo: await q("select posicao::text, versao, algoritmo, tipo, encode(anterior,'hex') anterior, quando::text, operador::text, chave::text, encode(hash,'hex') hash from elo"), cadeia: await q('select elo::text, identificador from cadeia'),
     ativo: await q('select id::text, casas::text, teto::text, confirmacoes::text, elo::text from ativo'), conta: await q('select id::text, ativo, nunca_negativa::int::text, papel, cliente::text, saldo::text, elo::text from conta'),
     lanc: await q('select tx::text, linha::text, conta::text, ativo, v::text valor from lanc'), deposito: await q('select tx::text, cliente::text, ativo, saida_txid, saida_pos::text, valor::text from deposito'),
-    saque: await q('select id::text, cliente::text, ativo, retido::text, tx_retencao::text, tx_encerramento::text, enviado::text, saida_txid, entrada_txid, entrada_pos::text, gasta_por from saque') };
+    saque: await q('select id::text, cliente::text, ativo, retido::text, tx_retencao::text, tx_encerramento::text, enviado::text, saida_txid, saida_pos::text, entrada_txid, entrada_pos::text, gasta_por from saque') };
 }
 export const ponta = async (c) => (await c.query("select encode(hash,'hex') h from ponta")).rows[0].h;
 export const tenta = async (c, sql) => { try { await c.query('begin'); await c.query(sql); await c.query('commit'); return 'aceito'; } catch (e) { await c.query('rollback'); return `recusado ${e.code}${e.constraint ? ' ' + e.constraint : ''}`; } };

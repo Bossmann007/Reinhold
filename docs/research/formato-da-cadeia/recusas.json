@@ -1,0 +1,246 @@
+[
+ {
+  "nome": "saida_pos com zero à esquerda",
+  "registro": [
+   "deposito",
+   [
+    [
+     "cliente",
+     "c-1"
+    ],
+    [
+     "ativo",
+     "rhsim:1/slip44:0"
+    ],
+    [
+     "saida_txid",
+     "abababababababababababababababababababababababababababababababab"
+    ],
+    [
+     "saida_pos",
+     "00"
+    ],
+    [
+     "valor",
+     "1.5"
+    ]
+   ]
+  ]
+ },
+ {
+  "nome": "valor com zero à direita",
+  "registro": [
+   "deposito",
+   [
+    [
+     "cliente",
+     "c-1"
+    ],
+    [
+     "ativo",
+     "rhsim:1/slip44:0"
+    ],
+    [
+     "saida_txid",
+     "abababababababababababababababababababababababababababababababab"
+    ],
+    [
+     "saida_pos",
+     "0"
+    ],
+    [
+     "valor",
+     "1.50"
+    ]
+   ]
+  ]
+ },
+ {
+  "nome": "valor negativo no depósito",
+  "registro": [
+   "deposito",
+   [
+    [
+     "cliente",
+     "c-1"
+    ],
+    [
+     "ativo",
+     "rhsim:1/slip44:0"
+    ],
+    [
+     "saida_txid",
+     "abababababababababababababababababababababababababababababababab"
+    ],
+    [
+     "saida_pos",
+     "0"
+    ],
+    [
+     "valor",
+     "-1.5"
+    ]
+   ]
+  ]
+ },
+ {
+  "nome": "txid em maiúsculas",
+  "registro": [
+   "deposito",
+   [
+    [
+     "cliente",
+     "c-1"
+    ],
+    [
+     "ativo",
+     "rhsim:1/slip44:0"
+    ],
+    [
+     "saida_txid",
+     "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB"
+    ],
+    [
+     "saida_pos",
+     "0"
+    ],
+    [
+     "valor",
+     "1.5"
+    ]
+   ]
+  ]
+ },
+ {
+  "nome": "nome desconhecido",
+  "registro": [
+   "inventado",
+   [
+    [
+     "valor",
+     "1"
+    ]
+   ]
+  ]
+ },
+ {
+  "nome": "campo faltando",
+  "registro": [
+   "deposito",
+   [
+    [
+     "cliente",
+     "c-1"
+    ],
+    [
+     "ativo",
+     "rhsim:1/slip44:0"
+    ],
+    [
+     "saida_txid",
+     "abababababababababababababababababababababababababababababababab"
+    ],
+    [
+     "saida_pos",
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "nome": "campos fora de ordem",
+  "registro": [
+   "deposito",
+   [
+    [
+     "valor",
+     "1.5"
+    ],
+    [
+     "saida_pos",
+     "0"
+    ],
+    [
+     "saida_txid",
+     "abababababababababababababababababababababababababababababababab"
+    ],
+    [
+     "ativo",
+     "rhsim:1/slip44:0"
+    ],
+    [
+     "cliente",
+     "c-1"
+    ]
+   ]
+  ]
+ },
+ {
+  "nome": "registro de outro tipo",
+  "registro": [
+   "ativo",
+   [
+    [
+     "confirmacoes",
+     "6"
+    ]
+   ]
+  ]
+ },
+ {
+  "nome": "liberação com parte da entrada",
+  "registro": [
+   "liberacao",
+   [
+    [
+     "saque",
+     "1"
+    ],
+    [
+     "entrada_txid",
+     "abababababababababababababababababababababababababababababababab"
+    ]
+   ]
+  ]
+ },
+ {
+  "nome": "lançamento zero",
+  "valor": "0"
+ },
+ {
+  "nome": "lançamento 1.50",
+  "valor": "1.50"
+ },
+ {
+  "nome": "lançamento 1e3",
+  "valor": "1e3"
+ },
+ {
+  "nome": "inteiro acima de 2^63-1",
+  "registro": [
+   "deposito",
+   [
+    [
+     "cliente",
+     "c-1"
+    ],
+    [
+     "ativo",
+     "rhsim:1/slip44:0"
+    ],
+    [
+     "saida_txid",
+     "abababababababababababababababababababababababababababababababab"
+    ],
+    [
+     "saida_pos",
+     "9223372036854775808"
+    ],
+    [
+     "valor",
+     "1.5"
+    ]
+   ]
+  ]
+ }
+]

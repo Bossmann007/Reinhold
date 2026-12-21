@@ -5,6 +5,7 @@ FORMA = {k: re.compile(v) for k, v in {
     "valor": r"0|-?[1-9][0-9]*|-?(0|[1-9][0-9]*)\.[0-9]*[1-9]", "inteiro": r"0|[1-9][0-9]*",
     "texto": r"[\x21-\x7e]{1,300}", "hex64": r"[0-9a-f]{64}", "id": r"[0-9a-f]{32}",
     "bool": r"[01]", "papel": r"disponivel|em_saque|carteira"}.items()}
+# Depois da revisão entraram só recusas novas do texto (sinal, zero, limite de inteiro, registro obrigatório) e saida_pos na confirmação.
 # Um elo é sempre {tipo, posicao, anterior (hex), quando, operador, chave, corpo, registro}.
 # corpo é uma lista de linhas; registro é None ou [nome, [[campo, valor], ...]].
 CORPO = {"genese": ["id"], "ativo": ["texto", "inteiro", "valor"],
@@ -13,13 +14,15 @@ REGISTRO = {  # nome: (tipo do elo, campos na ordem); "?" marca campo opcional
     "ativo": ("ativo", "confirmacoes:inteiro"), "conta": ("conta", "papel:papel cliente:texto?"),
     "deposito": ("transacao", "cliente:texto ativo:texto saida_txid:hex64 saida_pos:inteiro valor:valor"),
     "retencao": ("transacao", "saque:inteiro cliente:texto ativo:texto retido:valor"),
-    "confirmacao": ("transacao", "saque:inteiro enviado:valor saida_txid:hex64"),
+    "confirmacao": ("transacao", "saque:inteiro enviado:valor saida_txid:hex64 saida_pos:inteiro"),
     "liberacao": ("transacao", "saque:inteiro entrada_txid:hex64 entrada_pos:inteiro gasta_por:hex64")}
 REGISTRO = {n: (t, [(*c.rstrip("?").split(":"), c[-1] == "?") for c in s.split()]) for n, (t, s) in REGISTRO.items()}
 def exige(cond, msg):
     if not cond: raise ValueError(msg)
 def forma(nome, x):
     exige(isinstance(x, str) and FORMA[nome].fullmatch(x), f"fora da forma {nome}: {x!r}")
+    exige(nome != "inteiro" or int(x) < 2 ** 63, "inteiro grande demais")
+def positivo(x): return x != "0" and x[0] != "-"
 def valida(e):
     exige(set(e) == {"tipo", "posicao", "anterior", "quando", "operador", "chave", "corpo", "registro"}, "chaves")
     exige(e["tipo"] in CORPO, "tipo desconhecido")
@@ -32,10 +35,15 @@ def valida(e):
     for linha in e["corpo"]:
         exige(len(linha) == len(CORPO[e["tipo"]]), "colunas")
         for f, x in zip(CORPO[e["tipo"]], linha): forma(f, x)
-    if e["registro"] is None: return
+    exige(not gen or e["chave"] is None, "genese com chave")
+    exige(all(l[1] != "0" for l in e["corpo"]) if e["tipo"] == "transacao" else e["tipo"] != "ativo" or positivo(e["corpo"][0][2]), "zero ou sinal")
+    if e["registro"] is None: exige(e["tipo"] in ("genese", "transacao"), "falta registro"); return
+    exige(not gen, "genese com registro"); d = dict(map(tuple, e["registro"][1]))
+    exige(e["tipo"] != "conta" or ("cliente" in d) == (d.get("papel") != "carteira"), "papel e cliente")
+    exige(all(positivo(d[c]) for c in ("valor", "retido", "enviado") if c in d), "valor não positivo")
     nome, campos = e["registro"]; resto = list(campos)
     exige(nome in REGISTRO and REGISTRO[nome][0] == e["tipo"], "registro não cabe neste tipo")
-    for campo, f, opcional in REGISTRO[nome][1]:
+    for campo, f, opcional in REGISTRO[nome][1][:1 if nome == "liberacao" and len(resto) == 1 else None]:
         if resto and resto[0][0] == campo: forma(f, resto.pop(0)[1])
         else: exige(opcional, f"falta {campo}")
     exige(not resto, "campo desconhecido, repetido ou fora de ordem")
@@ -98,7 +106,11 @@ elos, saida, h = [], [], ""
 for i, (tipo, corpo, reg, chave) in enumerate(ENTRADAS):
     elos.append(elo(tipo, i, h, Q + i, corpo, reg, chave)); b = codifica(elos[-1])
     h = hashlib.sha256(b).hexdigest(); saida.append((b.hex(), h)); print(i, tipo, len(b), h)
-r = random.Random(38); todos = elos + [sorteia(r) for _ in range(2000)]
+r = random.Random(38); todos = list(elos)
+while len(todos) < 2005:
+    x = sorteia(r)
+    try: valida(x); todos.append(x)
+    except ValueError: pass
 exige(all(decodifica(codifica(e)) == e for e in todos), "ida e volta falhou"); print("ida e volta:", len(todos), "ok")
 def recusa(f, x):
     try: return f(x) is None
@@ -107,7 +119,11 @@ ruins = [bytes.fromhex(saida[4][0]) + b"\0", bytes.fromhex(saida[4][0])[:-1]]  #
 exige(all(recusa(decodifica, x) for x in ruins), "decodificador aceitou bytes ruins")
 for v in ["1.50", "+1", "01", "-0", "1e3", ".5", "1.", "0.0", "1,5", "1\n", "", 1.5]:
     x = copy.deepcopy(elos[4]); x["corpo"][0][1] = v; exige(recusa(codifica, x), f"aceitou {v!r}")
-print("recusas: ok")
+casos = json.loads(pathlib.Path(__file__).with_name("recusas.json").read_text())
+for c in casos:
+    x = copy.deepcopy(elos[4]); x["registro"] = c.get("registro", x["registro"]); x["corpo"][0][1] = c.get("valor", x["corpo"][0][1])
+    exige(recusa(codifica, x), "aceitou " + c["nome"])
+print("recusas: ok,", len(casos), "partilhadas")
 arq = pathlib.Path(__file__).with_name("vetor.json")
 if arq.exists():
     vetor = json.loads(arq.read_text()); certo = len(vetor) == len(saida)

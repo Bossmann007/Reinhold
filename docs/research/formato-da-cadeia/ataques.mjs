@@ -7,7 +7,7 @@ const dono = await criaBanco('fc_ataques'), m = await con('reinhold_motor', 'fc_
 await semeia(m);
 diz('depósito, valor escrito como 5.00', await grava(m, deposito(1, 'a', '5.00', 'ped-1')), 'aceito');
 diz('retenção de 2', await grava(m, retencao(1, '1', '2')), 'aceito');
-diz('confirmação enviando 1.5', await grava(m, { tipo: 'transacao', lancamentos: [L(3, '-2'), L(1, '1.5'), L(2, '0.5')], registro: { nome: 'confirmacao', linha: { id: '1', enviado: '1.5', saida_txid: txid('s') } } }), 'aceito');
+diz('confirmação enviando 1.5', await grava(m, { tipo: 'transacao', lancamentos: [L(3, '-2'), L(1, '1.5'), L(2, '0.5')], registro: { nome: 'confirmacao', linha: { id: '1', enviado: '1.5', saida_txid: txid('s'), saida_pos: '0' } } }), 'aceito');
 diz('retenção de 1', await grava(m, retencao(1, '2', '1')), 'aceito');
 diz('liberação, com a entrada gasta', await grava(m, { tipo: 'transacao', lancamentos: [L(3, '-1'), L(2, '1')], registro: { nome: 'liberacao', linha: { id: '2', entrada_txid: txid('e'), entrada_pos: '0', gasta_por: txid('g') } } }), 'aceito');
 const assinada = await ponta(m); const confere = async (p = assinada) => { try { return `confere, ${await verifica(await exporta(dono), p)} elos`; } catch (e) { return 'acusado: ' + e.message; } };
@@ -19,10 +19,10 @@ const eloVelho = (pos, ant) => `insert into elo values (${pos},${vale},'transaca
 diz('motor grava um segundo elo sobre um hash anterior antigo', await tenta(m, eloVelho('(select posicao+1 from ponta)', 'hash')), 'RH006');
 await dono.query('alter table elo disable trigger elo_na_ponta');
 diz('  o mesmo, com o trigger desligado: a restrição única segura', await tenta(dono, eloVelho('(select posicao+1 from ponta)', 'hash')), '23505 elo_anterior_unico');
-await dono.query('alter table elo drop constraint elo_anterior_unico');
+await dono.query('alter table elo drop constraint elo_anterior_unico; alter table elo disable trigger completo');
 diz('  controle, sem trigger e sem restrição: bifurca', await tenta(dono, eloVelho('(select posicao+1 from ponta)', 'hash')), 'aceito');
 diz('  e o verificador acusa', await confere(), 'acusado');
-await dono.query(`alter table elo disable trigger imutavel; delete from elo where hash = sha256('x'); alter table elo enable trigger imutavel; alter table elo add constraint elo_anterior_unico unique (anterior); alter table elo enable trigger elo_na_ponta`);
+await dono.query(`alter table elo disable trigger imutavel; delete from elo where hash = sha256('x'); alter table elo enable trigger imutavel; alter table elo add constraint elo_anterior_unico unique (anterior); alter table elo enable trigger elo_na_ponta; alter table elo enable trigger completo`);
 let bif = 0; const res = {}; for (let i = 0; i < 50; i++) for (const r of await Promise.all([grava(m, deposito(1, 'b1-' + i, '1')), grava(m2, deposito(2, 'b2-' + i, '1'))])) res[r] = (res[r] || 0) + 1;
 bif = (await dono.query('select count(*)::int n from (select 1 from elo group by anterior having count(*)>1) x')).rows[0].n;
 diz('50 rodadas, 2 conexões gravando juntas', `bifurcações ${bif} ${JSON.stringify(res)}`, 'bifurcações 0 {"aceito":100}');
@@ -42,7 +42,7 @@ const adultera = async (nome, tabela, muda, volta, controle = true) => {
 };
 const U = (t, set, back, w) => [t, `update ${t} set ${set} where ${w}`, `update ${t} set ${back} where ${w}`];
 await adultera('dono troca o cliente da conta', ...U('conta', "cliente='c-9'", "cliente='c-1'", 'id=2'));
-await adultera('dono desliga nunca_negativa', ...U('conta', 'nunca_negativa=false', 'nunca_negativa=true', 'id=2'));
+await adultera('dono desliga nunca_negativa', 'conta', 'alter table conta drop constraint cliente_nunca_negativa; update conta set nunca_negativa=false where id=2', "update conta set nunca_negativa=true where id=2; alter table conta add constraint cliente_nunca_negativa check (papel = 'carteira' or nunca_negativa)");
 await adultera('dono troca a saída on-chain do depósito', ...U('deposito', `saida_txid='${txid('z')}'`, `saida_txid='${txid('a')}'`, 'tx=7'));
 await adultera('dono aumenta o valor do registro de depósito', ...U('deposito', 'valor=50', 'valor=5', 'tx=7'));
 await adultera('dono troca o cliente do depósito', ...U('deposito', "cliente='c-2'", "cliente='c-1'", 'tx=7'));
@@ -82,5 +82,23 @@ diz('banco: lançamento de valor zero', await tenta(m, cru('0')), '23514 lanc_va
 diz('banco: 1.50 guardado com zero à direita', await tenta(m, cru('1.50')), '23514 valor_canonico');
 diz('banco: NaN', await tenta(m, cru("'NaN'::numeric")), '23514 valor_canonico');
 diz('banco: operador ou chave com acento', await tenta(m, cru('1', "'pedido-é'")), '23514 texto_canonico');
-diz('banco: mesma saída on-chain em maiúsculas', await grava(m, { ...deposito(1, 'a'), registro: { nome: 'deposito', linha: { cliente: 'c-1', ativo: BTC, saida_txid: txid('a').toUpperCase(), saida_pos: '0', valor: '5' } } }), '23514 saida_canonica');
+const mai = { ...deposito(1, 'a'), registro: { nome: 'deposito', linha: { cliente: 'c-1', ativo: BTC, saida_txid: txid('a').toUpperCase(), saida_pos: '0', valor: '5' } } };
+diz('motor: mesma saída on-chain em maiúsculas', await grava(m, mai), 'R0009');
+const doc = (corpo) => `do $$ declare p record; begin select * into p from tranca_ponta(); ${corpo} end $$`, ELO = (t) => `insert into elo values (p.posicao+1,${vale},'${t}',p.hash,p.quando,'op-1',null,sha256('cru'));`;
+diz('banco: mesma saída on-chain em maiúsculas', await tenta(m, doc(`${ELO('transacao')} insert into lanc values (p.posicao+1,1,2,'${BTC}',5),(p.posicao+1,2,1,'${BTC}',-5); insert into deposito values (p.posicao+1,'c-1','${BTC}',upper('${txid('a')}'),0,5);`)), '23514 saida_canonica');
+
+console.log('\n5. Achados da revisão: o banco segura um bug do motor, e o verificador segura elos falsos do dono');
+diz('elo de transação sem lançamento', await tenta(m, doc(ELO('transacao'))), 'RH006'); diz('elo de conta sem conta', await tenta(m, doc(ELO('conta'))), 'RH006');
+const CT = (id, cli, elo) => `insert into conta values (${id},'${BTC}',true,'disponivel','${cli}',0,${elo});`;
+diz('conta pendurada num elo antigo', await tenta(m, CT(70, 'c-7', 7)), 'RH006');
+diz('lançamentos pendurados num elo de conta', await tenta(m, doc(`${ELO('conta')} ${CT(70, 'c-7', 'p.posicao+1')} insert into lanc values (p.posicao+1,1,70,'${BTC}',9),(p.posicao+1,2,1,'${BTC}',-9); insert into deposito values (p.posicao+1,'c-7','${BTC}','${txid('k')}',0,9);`)), 'RH006');
+diz('segunda conta disponível do mesmo cliente', await grava(m, { tipo: 'conta', linha: { id: '71', ativo: BTC, nunca_negativa: '1', papel: 'disponivel', cliente: 'c-1' } }), '23505 conta_uma_por_papel');
+diz('dono: TRUNCATE nos elos', await tenta(dono, 'truncate elo cascade'), 'RH007');
+diz('  depois de tudo, a cadeia', await confere(nova), 'confere');
+await dono.query('begin'); await dono.query('delete from ponta'); diz('linha da ponta apagada pelo dono: o elo é recusado', await dono.query(`insert into elo select 9999,versao,algoritmo,tipo,sha256('n'),quando,operador,null,sha256('y') from elo where posicao=7`).then(() => 'aceito', (e) => 'recusado ' + e.code), 'RH006'); await dono.query('rollback');
+for (const [n, ped] of [['dono credita a mesma saída outra vez, com elo bem calculado', deposito(1, 'a', '5')], ['dono credita outro cliente que não o do depósito', { ...deposito(1, 'x1', '1'), lancamentos: [L(4, '1'), L(1, '-1')] }]]) {
+  await dono.query('alter table deposito drop constraint saida_unica; alter table lanc disable trigger forma; alter table deposito disable trigger registro');
+  diz(n + ': grava sem as travas', await grava(dono, ped), 'aceito'); diz('  e o verificador acusa', await confere(await ponta(dono)), 'acusado');
+  await dono.query(`create table t as select max(posicao) p from elo; alter table elo disable trigger user; alter table lanc disable trigger user; alter table deposito disable trigger user; alter table conta disable trigger user; update conta c set saldo = trim_scale(saldo - l.v) from lanc l, t where l.conta = c.id and l.tx = p; delete from deposito using t where tx = p; delete from lanc using t where tx = p; delete from elo using t where posicao = p; update ponta set (posicao, hash, quando) = (select posicao, hash, quando from elo order by posicao desc limit 1); drop table t; alter table elo enable trigger user; alter table lanc enable trigger user; alter table conta enable trigger user; alter table deposito enable trigger user; alter table deposito add constraint saida_unica unique (ativo, saida_txid, saida_pos)`); }
+diz('verificador com tudo desfeito', await confere(nova), 'confere');
 await Promise.all([m.end(), m2.end(), dono.end()]); console.log(erros ? `\n${erros} FALHA(S)` : '\nTODOS COMO ESPERADO'); process.exit(erros ? 1 : 0);

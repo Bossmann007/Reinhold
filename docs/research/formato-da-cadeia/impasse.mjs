@@ -1,5 +1,5 @@
 // Ordem das travas: ponta antes das contas. Controles: a ordem inversa e a trava na última linha.
-import { con, criaBanco, semeia, grava, deposito, L, exporta, ponta } from './motor.mjs'; import { verifica } from './verificador.mjs';
+import { con, criaBanco, semeia, grava, deposito, retencao, L, exporta, ponta } from './motor.mjs'; import { verifica } from './verificador.mjs';
 const su = await con('postgres', 'postgres'); await su.query("alter system set deadlock_timeout='50ms'"); await su.query('select pg_reload_conf()');
 const dono = await criaBanco('fc_impasse'); const N = 8; const m = await Promise.all(Array.from({ length: N }, () => con('reinhold_motor', 'fc_impasse')));
 await semeia(m[0], 4);
@@ -15,11 +15,15 @@ const d2 = await con('reinhold_dono', 'fc_impasse');
 const roda = async (passos) => { const r = {}; for (let k = 0; k < 20; k++) { const b = barreira(2); for (const x of await Promise.all(passos.map(async ([c, um, dois]) => { await c.query('begin'); try { await c.query(um); await b(); await c.query(dois); await c.query('commit'); return 'aceito'; } catch (e) { await c.query('rollback'); return e.code; } }))) cont(r, x); } return r; };
 const P = 'select 1 from ponta for no key update', C = (i) => `select 1 from conta where id=${i} for no key update`;
 { const r = await roda([[dono, P, C(100)], [d2, C(100), P]]); diz('controle: uma conexão ponta→conta, outra conta→ponta, 20 rodadas', r, r['40P01'] === 20); }
+{ const s = await grava(m[0], retencao(1, '1', '1')); const S = 'select 1 from saque where id=1 for no key update', T = 'select * from tranca_ponta()';
+  const r = await roda([[m[0], T, S], [m[1], S, T]]); diz('LIMITE: motor trava o saque com SELECT antes da ponta', r, s === 'aceito' && r['40P01'] === 20);
+  const F = `update saque set tx_encerramento=0 where id=1`, z = {}; for (let k = 0; k < 20; k++) for (const x of await Promise.all([m[0], m[1]].map(async (c, i) => { await c.query('begin'); try { if (i) await c.query(F); else { await c.query(T); await c.query(F); } return 'aceito'; } catch (e) { return e.code; } finally { await c.query('rollback'); } }))) cont(z, x);
+  diz('proposta: UPDATE no saque sem ler a ponta antes, 20 rodadas', z, z.aceito === 40); }
 { const r = await roda([[dono, C(100), C(101)], [d2, C(101), C(100)]]); diz('controle: sem ponta, contas em ordem cruzada, 20 rodadas', r, r['40P01'] === 20); }
 // Controle: em vez da linha ponta, travar a última linha da cadeia. Quem espera acorda com a linha velha.
-{ const r = {}; for (let k = 0; k < 20; k++) { const velha = (await dono.query('select max(posicao)::int p from elo')).rows[0].p; await dono.query('begin'); const q = 'select posicao::int p from elo order by posicao desc limit 1 for no key update'; await dono.query(q); await d2.query('begin'); const espera = d2.query(q);
+{ await dono.query('alter table elo disable trigger completo'); const r = {}; for (let k = 0; k < 20; k++) { const velha = (await dono.query('select max(posicao)::int p from elo')).rows[0].p; await dono.query('begin'); const q = 'select posicao::int p from elo order by posicao desc limit 1 for no key update'; await dono.query(q); await d2.query('begin'); const espera = d2.query(q);
     await new Promise((s) => setTimeout(s, 15)); await dono.query(`insert into elo select posicao+1,'1','sha-256','transacao',hash,quando,'op-1',null,sha256(hash) from ponta`); await dono.query('commit'); cont(r, (await espera).rows[0].p === velha ? 'leu a ponta velha' : 'leu a ponta nova'); await d2.query('rollback'); }
-  diz('controle: travar o último elo com ORDER BY, 20 rodadas', r, r['leu a ponta velha'] === 20); }
+  await dono.query('alter table elo enable trigger completo'); diz('controle: travar o último elo com ORDER BY, 20 rodadas', r, r['leu a ponta velha'] === 20); }
 // Conexão que para segurando a ponta: o limite de ociosidade solta a fila.
 { const a = await con('reinhold_motor', 'fc_impasse', { idle_in_transaction_session_timeout: 300 }); await a.query('begin'); await a.query('select * from tranca_ponta()'); const t = performance.now(); const x = await grava(m[0], cruza(0)); const dt = Math.round(performance.now() - t); diz('conexão parada com a ponta travada, limite de 300 ms', { [x]: 1, esperou_ms: dt }, x === 'aceito' && dt > 200 && dt < 2000); }
 await su.query('alter system reset deadlock_timeout'); await su.query('select pg_reload_conf()');

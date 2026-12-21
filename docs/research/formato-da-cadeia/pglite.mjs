@@ -8,4 +8,4 @@ const c = async () => { try { return `confere, ${await verifica(await exporta(db
 diz('verificador', await c(), 'confere'); diz('motor: valor zero', await grava(db, { tipo: 'transacao', lancamentos: [L(1, '0'), L(1, '0')] }), 'R0008');
 diz('elo fora da ponta', await tenta(db, `insert into elo select 9999,versao,algoritmo,tipo,sha256('n'),quando,operador,null,sha256('x') from elo where posicao=5`), 'RH006');
 diz('troca de cliente, trigger ligado', await tenta(db, "update conta set cliente='c-9' where id=2"), 'RH007');
-await db.exec("alter table conta disable trigger user; update conta set cliente='c-9' where id=2"); diz('troca de cliente, trigger desligado', await c(), 'acusado'); await db.close(); process.exit(falhas ? 1 : 0);
+await db.exec("alter table conta disable trigger user; update conta set cliente='x-9' where id=2"); diz('troca de cliente, trigger desligado', await c(), 'acusado'); await db.close(); process.exit(falhas ? 1 : 0);
