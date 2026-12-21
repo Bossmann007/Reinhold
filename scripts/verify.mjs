@@ -187,9 +187,54 @@ function linksLocais() {
   };
 }
 
+// ---------------------------------------------------------------- licenças
+// A licença lida é a que cada pacote declara, copiada pelo npm para o package-lock.json.
+
+const ACEITAS = new Set(['MIT', 'BSD-2-Clause', 'BSD-3-Clause', 'ISC', 'Apache-2.0', 'PostgreSQL']); // ADR 0023
+
+// Aceita uma licença, "A OR B" (basta uma) ou "A AND B" (todas). Misturar os dois reprova.
+function licencaAceita(licenca) {
+  if (typeof licenca !== 'string') return false;
+  const expressao = licenca.replace(/^\((.*)\)$/, '$1');
+  return expressao.split(' OR ').some((l) => ACEITAS.has(l)) && !expressao.includes(' AND ')
+    || expressao.split(' AND ').every((l) => ACEITAS.has(l));
+}
+
+function licencas() {
+  const arquivos = versionados();
+  const travas = [...arquivos.keys()].filter((nome) => posix.basename(nome) === 'package-lock.json');
+  if (travas.length === 0) return { pulado: 'sem package-lock.json' };
+  const problemas = [];
+  let total = 0;
+  for (const trava of travas) {
+    let texto, pacotes;
+    try {
+      texto = arquivos.get(trava) ? le(trava) : '';
+      pacotes = JSON.parse(texto).packages;
+    } catch { /* cai no aviso abaixo */ }
+    if (!pacotes?.['']) { // todo package-lock.json atual tem a entrada do próprio projeto
+      problemas.push(`${trava}:1: não dá para ler a lista "packages" (refaça com npm install --package-lock-only)`);
+      continue;
+    }
+    for (const [nome, pacote] of Object.entries(pacotes)) {
+      if (nome === '') continue; // o próprio projeto
+      if (pacote.link && Object.hasOwn(pacotes, pacote.resolved)) continue; // o alvo do link é conferido na entrada dele
+      total++;
+      if (licencaAceita(pacote.license)) continue;
+      const onde = `${trava}:${linhaEm(texto, texto.indexOf(`${JSON.stringify(nome)}:`))}`;
+      problemas.push(`${onde}: ${nome} ${pacote.license ? `tem licença ${JSON.stringify(pacote.license)}` : 'não declara licença'}`);
+    }
+  }
+  return {
+    problemas,
+    conserto: 'troque a dependência; licença fora da lista exige ADR (docs/adr/0023-codigo-de-terceiros.md)',
+    resumo: `${total} dependência(s) com licença aceita`,
+  };
+}
+
 // ---------------------------------------------------------------- saída
 
-const REGRAS = { dco, links: linksLocais };
+const REGRAS = { dco, links: linksLocais, 'licenças': licencas };
 
 // Nome de arquivo pode ter quebra de linha ou se passar por comando do Actions
 // ("::error::" no começo da linha, "##[error]" em qualquer lugar).

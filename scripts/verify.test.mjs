@@ -246,3 +246,57 @@ test('saída: uma linha por regra, mesmo com muitos problemas', (t) => {
   const resultado = r.verify();
   barra(resultado, 'links', '9 problemas', 'e mais 4');
 });
+
+// ---------------------------------------------------------------- licenças
+
+const trava = (pacotes, resto = { lockfileVersion: 3 }) =>
+  JSON.stringify({ name: 'x', ...resto, packages: { '': { name: 'x' }, ...pacotes } }, null, 2);
+
+test('licenças: sem package-lock.json diz pulado, nunca passou', (t) => {
+  const resultado = repositorio(t).escreve({ 'package.json': '{}' }).verify();
+  deixaPassar(resultado, 'licenças', 'pulado');
+  assert.equal(linhaDa(resultado, 'licenças'), 'licenças: pulado: sem package-lock.json');
+});
+
+test('licenças: deixa passar as licenças do ADR 0023, inclusive à escolha', (t) => {
+  const lista = ['MIT', 'BSD-2-Clause', 'BSD-3-Clause', 'ISC', 'Apache-2.0', 'PostgreSQL', '(Apache-2.0 OR PostgreSQL)', 'MIT OR GPL-3.0-only', '(MIT AND ISC)'];
+  const pacotes = Object.fromEntries(lista.map((license, i) => [`node_modules/p${i}`, { version: '1.0.0', license }]));
+  const resultado = repositorio(t).escreve({ 'package-lock.json': trava(pacotes) }).verify();
+  deixaPassar(resultado, 'licenças');
+  assert.match(linhaDa(resultado, 'licenças'), /9 dependência/);
+});
+
+for (const [caso, pacote] of [
+  ['licença fora da lista', { license: 'GPL-3.0-only' }],
+  ['licença ausente', {}],
+  ['dependência de desenvolvimento', { license: 'LGPL-3.0-only', dev: true }],
+  ['dependência opcional', { license: 'AGPL-3.0-only', optional: true }],
+  ['CC0, que só vale para dados', { license: 'CC0-1.0' }],
+  ['AND com uma fora da lista', { license: '(MIT AND GPL-3.0-only)' }],
+  ['expressão misturada', { license: 'MIT OR ISC AND GPL-3.0-only' }],
+  ['exceção com WITH', { license: 'Apache-2.0 WITH LLVM-exception' }],
+  ['SEE LICENSE IN', { license: 'SEE LICENSE IN LICENSE' }],
+  ['licença que não é texto', { license: { type: 'MIT' } }],
+  ['link para pasta que não está na lista', { link: true, resolved: 'pacotes/some' }],
+]) {
+  test(`licenças: barra ${caso}`, (t) => {
+    const r = repositorio(t).escreve({ 'package-lock.json': trava({ 'node_modules/ok': { license: 'MIT' }, 'node_modules/ok/node_modules/ruim': pacote }) });
+    barra(r.verify(), 'licenças', '1 problema:', 'package-lock.json:11: ', 'node_modules/ok/node_modules/ruim', 'docs/adr/0023');
+  });
+}
+
+test('licenças: confere package-lock.json em subpasta e pacote local', (t) => {
+  const r = repositorio(t).escreve({ 'página nova/package-lock.json': trava({ 'node_modules/a': { link: true, resolved: 'pacotes/a' }, 'pacotes/a': {} }) });
+  barra(r.verify(), 'licenças', '1 problema:', 'página nova/package-lock.json:', 'pacotes/a');
+});
+
+test('licenças: package-lock.json ilegível, antigo ou atalho reprova', (t) => {
+  const r = repositorio(t);
+  for (const texto of ['{', 'null', '{"packages": []}', '{"lockfileVersion": 1, "dependencies": {"a": {"version": "1.0.0"}}}']) {
+    barra(r.escreve({ 'package-lock.json': texto }).verify(), 'licenças', 'package-lock.json');
+  }
+  rmSync(join(r.pasta, 'package-lock.json'));
+  symlinkSync('/dev/zero', join(r.pasta, 'package-lock.json'));
+  r.git('add', '-A');
+  barra(r.verify(), 'licenças', 'package-lock.json');
+});
