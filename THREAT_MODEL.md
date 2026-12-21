@@ -23,7 +23,7 @@ Uma página, a partir das fronteiras do [ADR 0009](docs/adr/0009-garantias-em-tr
 | 5 | E | 2 | Desligar "nunca negativa" de uma conta | Propriedade imutável; o banco bloqueia UPDATE (regra A do ADR 0013) | Teste de ataque; caso FTX no museu |
 | 6 | T | 1 | Dois saques concorrentes deixando a conta negativa | Conta nunca negativa no motor e no banco; na corrida real quem recusa é o `CHECK` da conta, depois da trava (ADR 0011, ADR 0016) | Teste com duas conexões no PostgreSQL; caso Flexcoin |
 | 7 | S | 1 | Depósito creditado duas vezes, ou sem saída on-chain | Uma saída on-chain é creditada uma vez só (ADR 0011), com uma escrita só aceita para ela (ADR 0027) | Teste de ataque; caso QuadrigaCX |
-| 8 | S | 1 | Saque reapresentado com outro txid | O saque é reconhecido pelas entradas que gasta (regra B do ADR 0013) | Teste de ataque; caso Mt. Gox |
+| 8 | S | 1 | Saque reapresentado com outro txid | O saque é reconhecido pelas entradas que gasta (regra B do ADR 0013) | Teste de ataque; caso Mt. Gox. Limite declarado: o ledger não registra se a saída foi montada, então só o código do cenário confere (ADR 0027) |
 | 9 | T | 1 | Pedido repetido gerando dois efeitos | Chave única por pedido (regra D do ADR 0013) | Teste de ataque |
 | 10 | T, R | 3, 4 | O dono reescreve a cadeia inteira no próprio banco e nega a versão anterior | A ponta é assinada fora do banco, e a série de provas liga cada pacote ao anterior (ADR 0009, ADR 0012) | O verificador acusa no CI |
 | 11 | S, T | 4 | Prova com total diminuído, nó duplicado, nó interno como folha ou cliente fictício negativo | Árvore de soma com prefixos, sem nó duplicado e com folha só de saldo positivo (ADR 0012) | Testes de ataque da prova |
