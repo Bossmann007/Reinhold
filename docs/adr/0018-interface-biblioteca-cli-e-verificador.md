@@ -66,4 +66,4 @@ Consequências:
 - A interface gráfica do cenário inteiro fica para depois da v2.
 - Publicar no npm também fica para depois. Quando houver pacote, o verificador do cliente é publicado junto e atestado da mesma forma.
 
-Emendado pelo [ADR 0027](0027-formato-da-cadeia.md) (21/12/2026): entram no catálogo os códigos `R0008` a `R0011`, com `RH006` e `RH007` no banco. A página do cliente só diz que conferiu a série se ele escolher todos os pacotes, do mais novo ao primeiro. Com um pacote só, confere o resto e diz que a série não foi conferida.
+Emendado pelo [ADR 0027](0027-formato-da-cadeia.md) (21/12/2026): entram no catálogo os códigos `R0008` a `R0011`, com `RH006` e `RH007` no banco. Um `RAISE` de trigger não traz o nome de quem recusou; por isso, cada um preenche o campo `CONSTRAINT` do erro com o nome da regra, e é esse nome que o teste confere. Onde duas regras têm o mesmo código, o teste traz também o par: o mesmo pedido, só com aquele defeito corrigido, é aceito. A página do cliente só diz que conferiu a série se ele escolher todos os pacotes, do mais novo ao primeiro. Com um pacote só, confere o resto e diz que a série não foi conferida.
