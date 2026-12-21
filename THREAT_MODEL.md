@@ -17,7 +17,7 @@ Uma página, a partir das fronteiras do [ADR 0009](docs/adr/0009-garantias-em-tr
 | # | STRIDE | Fronteira | Ameaça | Coberta por | Prova ou declaração |
 |---|---|---|---|---|---|
 | 1 | T | 1, 2 | Transação desbalanceada | O motor recusa; o trigger adiado confere a soma de novo no COMMIT (ADR 0009) | Teste de ataque pelo motor e direto no banco |
-| 2 | T | 1 | Transação com menos de dois lançamentos | Só o motor, pelo formato da chamada; o banco não confere (ADR 0009) | Teste de ataque pelo motor |
+| 2 | T | 1 | Transação com menos de dois lançamentos | O motor recusa, pelo formato da chamada (ADR 0009); o banco recusa elo sem lançamento, e um lançamento só não soma zero (ADR 0027) | Teste de ataque pelo motor e direto no banco |
 | 3 | T | 2 | Alterar ou apagar um lançamento | O motor não tem essa operação; trigger bloqueia UPDATE, DELETE e TRUNCATE (ADR 0009); no PostgreSQL, o papel do motor nem tem esses direitos (ADR 0020) | Teste de ataque direto no banco |
 | 4 | T | 1, 2 | Valor com casas a mais, NaN, infinito ou acima do teto do ativo; lançamento de valor zero | Motor e `CHECK` (ADR 0010, regra C do ADR 0013, ADR 0027) | Teste de ataque; caso Bitcoin 2010 no museu |
 | 5 | E | 2 | Desligar "nunca negativa" de uma conta | Propriedade imutável; o banco bloqueia UPDATE (regra A do ADR 0013) | Teste de ataque; caso FTX no museu |

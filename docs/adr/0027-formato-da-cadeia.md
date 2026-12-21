@@ -9,10 +9,11 @@ A cadeia de hashes (ADR 0009) não tinha ordem de travas, bytes nem lista do que
 - O banco confere, sem depender do motor:
   - O motor lê e trava a ponta pela função `tranca_ponta()`, que roda com os direitos do dono. O papel do motor não tem `UPDATE` em `ponta` nem em `conta`, então não consegue travar uma conta antes da ponta: `SELECT ... FOR NO KEY UPDATE` exige esse direito.
   - O trigger do elo trava a ponta, recusa com `RH006` o elo que não vem logo depois dela ou cujo quando é menor, e avança a ponta. Sem a linha da ponta, recusa tudo.
-  - O trigger do saldo (ADR 0016) trava a ponta antes das contas. Ele recusa com `RH006` lançamento fora do elo da ponta, em elo que não é de transação, ou acrescentado a um elo que já tem os seus.
+  - O trigger do saldo (ADR 0016) trava a ponta antes das contas. Ele recusa com `RH006` lançamento fora do elo da ponta, em elo que não é de transação, acrescentado a um elo que já tem os seus, ou com `linha` que não seja 1, 2, 3... sem falha.
   - Os triggers de cadastro travam a ponta e recusam com `RH006` ativo ou conta que não aponta para o elo da ponta, do tipo certo.
   - Um trigger adiado recusa com `RH006`, no COMMIT, elo sem o seu conteúdo.
-  - Um trigger de instrução trava a ponta antes de qualquer `UPDATE` em saque.
+  - Um trigger de instrução trava a ponta antes de gravar depósito ou saque e antes de encerrar um saque.
+  - Com isso, e com o valor zero recusado (item 4), o banco passa a recusar também a transação com menos de dois lançamentos, que o ADR 0009 deixava só no motor: nenhum lançamento é `RH006`, e um só não soma zero (`RH004`).
 - **Limite declarado:** o papel do motor tem `UPDATE` nas colunas de encerramento do saque (ADR 0020), então ainda pode travar um saque com um `SELECT` explícito antes da ponta. Isso dá impasse, e o PostgreSQL desfaz uma das duas transações: perde-se uma tentativa, não a cadeia. O motor não pode fazer isso, e um teste precisa conferir.
 - `UNIQUE` no hash anterior fica como segunda barreira declarativa contra bifurcação.
 - A trava dura até o COMMIT, então o motor não faz nada externo com ela na mão. O papel do motor tem `idle_in_transaction_session_timeout`, para uma conexão parada não segurar a fila. O valor de partida é 5 s; não foi calibrado.
@@ -127,15 +128,15 @@ Todas as gravações passam a esperar umas pelas outras. Transações gravadas p
 
 | PostgreSQL | 1 conexão, `fsync` ligado | 8 conexões, `fsync` ligado | 1 conexão, desligado | 8 conexões, desligado |
 |---|---|---|---|---|
-| **Proposta: ponta travada** | 179 a 189 | 117 a 134 | 279 a 356 | 201 a 221 |
-| Controle: sem ponta, só as contas do ADR 0016 | 150 a 258 | 267 a 315 | 223 a 275 | 203 a 318 |
-| Controle: sem ponta e sem travar a carteira | 231 a 293 | 804 a 835 | 245 a 257 | 835 a 874 |
+| **Proposta: ponta travada** | 181 a 261 | 147 a 162 | 194 a 241 | 181 a 192 |
+| Controle: sem ponta, só as contas do ADR 0016 | 221 a 289 | 184 a 198 | 215 a 230 | 172 a 262 |
+| Controle: sem ponta e sem travar a carteira | 174 a 204 | 595 a 754 | 181 a 247 | 825 a 875 |
 
-- **Com uma conexão**, que é o uso normal da v2, a proposta fica dentro da faixa do controle do ADR 0016. Contra o controle sem carteira, ela é mais lenta com `fsync` ligado.
-- **Com oito conexões**, perde-se o paralelismo: de 4 a 7 vezes menos que o controle sem fila nenhuma. Os depósitos já faziam fila na conta de carteira (ADR 0016) e mesmo assim perdem mais da metade com `fsync` ligado: de 267 a 315 para 117 a 134.
+- **Com uma conexão**, que é o uso normal da v2, as faixas da proposta e dos dois controles se sobrepõem: o custo não se distingue da variação entre execuções.
+- **Com oito conexões**, perde-se o paralelismo: de 4 a 5 vezes menos que o controle sem fila nenhuma. Os depósitos já faziam fila na conta de carteira (ADR 0016) e perdem menos: de 184 a 198 para 147 a 162 com `fsync` ligado. Em medições anteriores do mesmo dia, com um esquema quase igual, essa perda chegou a metade.
 - A medição só grava depósitos. A retenção não toca a carteira, então o controle sem carteira é a melhor estimativa do que ela perde. Isso é inferência, não medida.
-- PGlite, em memória, uma conexão: de 196 a 269 por segundo, em 3 execuções de 3.000 depósitos.
-- Verificar 120.003 elos (100 mil transações e 10 mil clientes, a escala de referência): de 14,2 a 15,4 s em 2 execuções, no Node, com `crypto.subtle`.
+- PGlite, em memória, uma conexão: de 240 a 260 por segundo, em 3 execuções de 3.000 depósitos.
+- Verificar 120.003 elos (100 mil transações e 10 mil clientes, a escala de referência): de 13,4 a 15,3 s em 3 execuções, no Node, com `crypto.subtle`. Uma execução da revisão levou 16,5 s.
 
 Condições: 21/12/2026, máquina virtual com 4 núcleos Xeon a 2,8 GHz, Linux 6.18, Node 22.24, PostgreSQL 16.16 por soquete local, PGlite 0.6.3 (PostgreSQL 19.0). A medição usa um protótipo, com seis idas ao banco por transação. Os números não se comparam com os do ADR 0021: lá a gravação era um INSERT só, com menos triggers, e o mesmo script daquele ADR deu 1.748 por segundo nesta máquina.
 
@@ -179,7 +180,7 @@ Protótipo descartável no branch [`research/formato-da-cadeia`](https://github.
 | idem, troca de cliente da conta | motor `42501`; dono `RH007`; dono com o trigger desligado, acusado no elo da conta; **controle** com só lançamentos no hash, passa |
 | idem, registro alterado pelo dono | depósito (saída, valor, cliente), saque (retido, saída, entrada gasta), ativo (casas, teto, confirmações), quando, operador, chave e identificador: todos acusados; **controle**, todos passam |
 | idem, cadeia recalculada inteira | acusada pela ponta assinada; **controle** aceitando a ponta de dentro do banco, passa |
-| idem, bug do motor direto no banco | elo sem conteúdo, conta em elo antigo, lançamento em elo de conta e ponta apagada: `RH006`; segunda conta do mesmo papel: `23505` |
+| idem, bug do motor direto no banco | elo sem conteúdo, conta em elo antigo, lançamento em elo de conta, lançamentos que não começam na linha 1 e ponta apagada: `RH006`; um lançamento só: `RH004`; segunda conta do mesmo papel: `23505` |
 | idem, elo falso com hash certo, sem as travas do banco | a mesma saída creditada de novo e o crédito a outro cliente: gravados, e acusados pelo verificador |
 | `node ambiguidade.mjs` | com separador `\|`, dois elos diferentes dão os mesmos bytes; com tamanho, não. Os 13 elos de `recusas.json` são recusados em JavaScript e em Python |
 | `node vetor.mjs`, `python3 formato.py`, `node navegador.cjs` | os cinco hashes batem no Node, no Python e no Chromium 159. O codificador em Python foi escrito por um agente que só leu o texto dos itens 2 e 6, sem os hashes nem o código em JavaScript, e acertou os cinco de primeira; depois da revisão entraram nele as recusas novas do texto. Ele também decodifica, e 2.005 elos voltaram iguais |
