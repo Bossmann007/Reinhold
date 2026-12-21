@@ -71,3 +71,5 @@ Consequências:
 - Os testes de ataque conferem que o papel do motor recebe "permissão negada" ao tentar UPDATE num lançamento e ao tentar desligar um trigger, e que uma tabela temporária com o nome de uma tabela do esquema não engana nem o `CHECK` nem a soma zero.
 - O THREAT_MODEL.md ganha as linhas "bug no motor usando direitos de dono ou mascarando tabela" e "quem e quando registrou".
 - Entram no glossário "Papel do banco", "Operador" e "Trilha de auditoria".
+
+Emendado pelo [ADR 0027](0027-formato-da-cadeia.md) (21/12/2026): o motor trava a ponta por uma função do dono, e as colunas que encerram um saque passam a incluir a saída on-chain e a entrada gasta.

@@ -72,3 +72,7 @@ Consequências:
 - Desfazer uma retenção é a liberação. Um estorno nunca credita uma conta disponível.
 - O registro de depósito guarda o valor da saída. Um depósito registrado errado não tem correção na v2: a mesma saída não pode ser creditada de novo. Fica declarado como limite, e corrigir isso exige ADR.
 - Qualquer transação nova que mexa em conta de cliente exige ADR, forma fixa e teste de ataque.
+
+Emendado pelo [ADR 0027](0027-formato-da-cadeia.md) (21/12/2026): encerrar um saque também preenche a saída on-chain que o confirmou, ou a entrada gasta que justificou a liberação.
+
+Emendado pelo [ADR 0028](0028-deposito-desfeito-pela-blockchain.md) (21/12/2026): depósito desfeito por reorganização da blockchain também não tem correção na v2; o estorno do ADR 0009 vale para o motor, não para as quatro formas deste ADR.

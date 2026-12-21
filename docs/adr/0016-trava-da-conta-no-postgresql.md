@@ -48,3 +48,5 @@ Consequências:
 - O saldo guardado é dado derivado, que o verificador recalcula.
 - Se a tabela de lançamentos um dia for particionada, um INSERT direto numa partição não dispara o trigger da tabela-mãe. Isso precisará de trigger em cada partição.
 - Os números de desempenho ficam para a #30.
+
+Emendado pelo [ADR 0027](0027-formato-da-cadeia.md) (21/12/2026): o trigger do saldo trava a ponta da cadeia antes das contas.
