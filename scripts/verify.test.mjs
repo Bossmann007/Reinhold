@@ -193,6 +193,8 @@ for (const [caso, texto] of [
   ['cerca que nunca fecha', '```\n[x](some.md)'],
   ['link entre crases de itens diferentes', '* uma ` crase\n* [x](some.md) e ` outra'],
   ['link entre crases de títulos', '# Um ` título\n[x](some.md)\n## outro ` título'],
+  ['link entre crases dentro e fora de citação', 'uma ` crase\n> [x](some.md) e ` outra'],
+  ['link entre crases separadas por ***', 'uma ` crase\n***\n[x](some.md) e ` outra'],
   ['link entre crases de células', '| a | b | c |\n|---|---|---|\n| ` | [x](some.md) | ` |'],
   ['link depois de comentário com cerca dentro', '<!--\n```\n-->\n[x](some.md)'],
   ['link depois de <!-- entre crases', '`<!--` e [x](some.md) -->'],
@@ -210,6 +212,27 @@ for (const [caso, texto] of [
 ]) {
   test(`links: barra ${caso}`, (t) => barra(repositorio(t).escreve({ 'README.md': `${texto}\n` }).verify(), 'links', '1 problema:', 'README.md:'));
 }
+
+// Outra cerca vem depois do link: se a primeira não acabar onde deve, ela engole o link.
+for (const [caso, texto] of [
+  ['em item de lista', '* ```\n  x\n\n[x](some.md)'],
+  ['em item de lista com tab', '*\t```\n\tx\n\n[x](some.md)'],
+  ['em lista numerada', '1. passo\n\n   ```sh\n   x\n\n2. passo [x](some.md)'],
+  ['em citação', '> ```\n> x\n\n[x](some.md)'],
+  ['em código recuado', 'texto\n\n    ```\n    x\n\nfim\n\n[x](some.md)'],
+  ['recuada fora de lista e fechada na coluna 0', 'Rode:\n\n  ```sh\n  npm test\n```\n\n[x](some.md)'],
+  ['recuada depois que a lista acabou', '- a\n\nfim\n\n  ```sh\nnpm test\n```\n\n[x](some.md)'],
+]) {
+  test(`links: a cerca ${caso} acaba onde o GitHub acaba`, (t) => {
+    const r = repositorio(t).escreve({ 'README.md': `${texto}\n\n\`\`\`\ncódigo\n\`\`\`\n` });
+    barra(r.verify(), 'links', '1 problema:', '"some.md" não existe');
+  });
+}
+
+test('links: ignora o que está em cerca de lista com tab e em cerca com conteúdo à esquerda', (t) => {
+  const r = repositorio(t).escreve({ 'README.md': '*\t```\n\t[x](some.md)\n\t```\n\nfim\n\n  ```\n[x](some.md)\n  ```\n' });
+  deixaPassar(r.verify(), 'links');
+});
 
 test('links: ignora o que está em código ou comentário', (t) => {
   const r = repositorio(t).escreve({

@@ -67,7 +67,8 @@ const espacos = (trecho) => trecho.replace(/[^\n]/g, ' ');
 const CRASES = /(?<![`\\])(`+)(?!`)[\s\S]*?(?<!`)\1(?!`)/g;
 const MARCADOR = /(?:(?:[-*+]|\d+[.)])[ \t]+)/.source; // item de lista
 const CERCA = new RegExp(`^([ \\t>]*${MARCADOR}*)(\`{3,}(?=[^\`]*$)|~{3,})`);
-const INICIA_BLOCO = new RegExp(`^[ \\t>]*(?:$|${MARCADOR}|#{1,6}(?:\\s|$)|\\||(?:=+|-+)\\s*$)`);
+const EM_ITEM = new RegExp(`^[ \\t>]*${MARCADOR}+`);
+const INICIA_BLOCO = new RegExp(`^[ \\t>]*(?:$|${MARCADOR}|#{1,6}(?:\\s|$)|\\||(?:=+|-+|\\*{3,}|_{3,})\\s*$)`);
 const LINHA_SO = /^[ \t>]*(?:#{1,6}(?:\s|$)|\|)/; // título e linha de tabela não continuam na seguinte
 
 // Apaga comentários, blocos cercados e código entre crases, sem mudar a posição do resto.
@@ -75,6 +76,10 @@ const LINHA_SO = /^[ \t>]*(?:#{1,6}(?:\s|$)|\|)/; // título e linha de tabela n
 function semCodigo(md) {
   const linhas = md.split('\n');
   const conta = (texto, sinal) => texto.split(sinal).length - 1;
+  // Coluna em que começa o texto da linha (tab vai até o próximo múltiplo de 4).
+  const coluna = (prefixo) => [...prefixo].reduce((c, sinal) => (sinal === '\t' ? c + 4 - (c % 4) : c + 1), 0);
+  const recuoDe = (texto) => /^(?:[ \t]*>)*[ \t]*/.exec(texto)[0];
+  let item = 0; // coluna do conteúdo do item de lista aberto; 0 fora de lista
   let cerca = null;
   let bloco = []; // linhas seguidas em que uma crase pode fechar a outra
   const fechaBloco = () => {
@@ -88,11 +93,11 @@ function semCodigo(md) {
 
   for (let i = 0; i < linhas.length; i++) {
     if (cerca) {
-      const prefixo = /^[ \t>]*/.exec(linhas[i])[0];
+      const prefixo = recuoDe(linhas[i]);
       const vazia = prefixo === linhas[i];
       const recuo = cerca.citacoes ? prefixo : /^[ \t]*/.exec(linhas[i])[0];
       // A cerca acaba junto com o item de lista ou a citação em que foi aberta.
-      const saiu = conta(prefixo, '>') < cerca.citacoes || (!vazia && recuo.length < cerca.recuo);
+      const saiu = conta(prefixo, '>') < cerca.citacoes || (!vazia && coluna(recuo) < cerca.recuo);
       if (!saiu) {
         const resto = linhas[i].slice(recuo.length).trimEnd();
         const fecha = resto.length >= cerca.sinal.length && resto === cerca.sinal[0].repeat(resto.length);
@@ -114,10 +119,19 @@ function semCodigo(md) {
         linhas[j] = linhas[j].slice(0, de) + espacos(linhas[j].slice(de, ate)) + linhas[j].slice(ate);
       }
     }
-    const m = CERCA.exec(linhas[i]);
-    if (m || INICIA_BLOCO.test(linhas[i])) fechaBloco();
+    const comMarcador = EM_ITEM.exec(linhas[i])?.[0];
+    const inicio = coluna(recuoDe(linhas[i]));
+    if (comMarcador) item = coluna(comMarcador);
+    else if (linhas[i].trim() && inicio < item && !(linhas[i - 1] ?? '').trim()) item = 0;
+    let m = CERCA.exec(linhas[i]);
+    if (m && !comMarcador) {
+      if (inicio < item) item = 0;
+      if (inicio - item - 2 * conta(m[1], '>') >= 4) m = null; // recuo de código, não de cerca
+    }
+    const entraEmCitacao = conta(recuoDe(linhas[i]), '>') > conta(recuoDe(linhas[i - 1] ?? ''), '>');
+    if (m || entraEmCitacao || INICIA_BLOCO.test(linhas[i])) fechaBloco();
     if (m) {
-      cerca = { linha: i + 1, sinal: m[2], recuo: m[1].length, citacoes: conta(m[1], '>') };
+      cerca = { linha: i + 1, sinal: m[2], recuo: item, citacoes: conta(m[1], '>') };
       linhas[i] = espacos(linhas[i]);
       continue;
     }
