@@ -31,7 +31,7 @@ Uma transação nova que anula outra. É a única forma de corrigir um lançamen
 _Avoid_: correção, ajuste, rollback
 
 **Cadeia de hashes**:
-Sequência em que o hash de cada transação inclui o hash anterior e o algoritmo usado, calculada pelo motor.
+Sequência de elos em que o hash de cada um inclui o hash anterior e o algoritmo usado, calculada pelo motor.
 _Avoid_: blockchain, log
 
 **Ponta da cadeia**:
