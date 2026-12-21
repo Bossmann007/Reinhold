@@ -39,7 +39,7 @@ $ npm run atacar -- flexcoin      # ilustrativo; com REINHOLD_PG_URL apontando p
   ✔ O golpe não passou: o motor foi enganado pela corrida, e o banco recusou.
 ```
 
-O Reinhold é um ledger que **recusa** o que está errado, **confere de novo** no banco e **expõe** adulteração, até a feita pelo dono do banco, com a ponta da cadeia de hashes assinada fora dele. Cada caso abaixo aconteceu de verdade (colapsos de custodiante e uma falha do próprio Bitcoin) e virou um teste de ataque. Ele roda a cada push e PR e só passa se o Reinhold recusar o golpe.
+O Reinhold é um ledger que **recusa** o que está errado, **confere de novo** no banco e **expõe** adulteração, até a feita pelo dono do banco, com as pontas da cadeia de hashes assinadas fora dele, uma a cada prova de reservas, e conferidas em série. Cada caso abaixo aconteceu de verdade (colapsos de custodiante e uma falha do próprio Bitcoin) e virou um teste de ataque. Ele roda a cada push e PR e só passa se o Reinhold recusar o golpe.
 
 | Caso real | O que falhou | O que o Reinhold faz | Teste |
 |---|---|---|---|
