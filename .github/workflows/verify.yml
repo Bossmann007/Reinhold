@@ -1,0 +1,38 @@
+# Verify: confere as regras do repositório (DCO, links locais, licenças e actions
+# fixadas) com o scripts/verify, e testa o próprio verificador (issue #41).
+# Verify: checks the repository rules (DCO, local links, licenses and pinned
+# actions) with scripts/verify, and tests the checker itself (issue #41).
+name: Verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions: read-all
+
+jobs:
+  verify:
+    name: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # a regra do DCO precisa do histórico
+
+      - name: Testa o verificador
+        run: node --test scripts/verify.test.mjs
+
+      - name: Confere o repositório
+        if: ${{ !cancelled() }}
+        env:
+          # No push, a ponta anterior da main; no PR, a main atual. O evento de PR
+          # também traz "before", mas ele só cobriria o último push.
+          BASE: ${{ github.event_name == 'push' && github.event.before || 'origin/main' }}
+        run: scripts/verify "$BASE"
