@@ -39,15 +39,19 @@ O último hash da cadeia. Só expõe adulteração se ficar assinada fora do ban
 _Avoid_: cabeça, head, topo
 
 **Elo**:
-Uma posição da cadeia de hashes: o primeiro elo, um cadastro de ativo, um cadastro de conta ou uma transação.
+Uma posição da cadeia de hashes: o primeiro elo, um cadastro de ativo, um cadastro de conta, uma transação ou uma anotação.
 _Avoid_: bloco, nó, registro da cadeia
 
 **Primeiro elo**:
 O elo que abre a cadeia de um ledger e carrega o identificador sorteado dela. Não tem hash anterior.
 _Avoid_: bloco gênese, elo zero
 
+**Anotação**:
+Elo que registra um fato do cenário sem mover valor, como a montagem de um saque. Não tem lançamentos.
+_Avoid_: evento, log, transação vazia
+
 **Registro do cenário**:
-Os dados que dizem o que uma conta, um ativo ou uma transação significa no cenário, como o cliente da conta ou a saída on-chain do depósito. Entra no elo, e o motor não o interpreta.
+Os dados que dizem o que uma conta, um ativo, uma transação ou uma anotação significa no cenário, como o cliente da conta ou a saída on-chain do depósito. Entra no elo, e o motor não o interpreta.
 _Avoid_: metadados, anexo, payload
 
 **Forma canônica**:
@@ -164,12 +168,32 @@ _Avoid_: retirada, resgate
 Transação que move o valor do saque e a taxa de rede estimada do saldo disponível do cliente para o saldo em saque, enquanto o saque não termina.
 _Avoid_: reserva, bloqueio, hold
 
+**Montagem**:
+O registro de que a saída de um saque foi montada, com as entradas on-chain que ela gasta, feito antes de transmitir. Um saque pode ter mais de uma, sempre com uma entrada comum a todas.
+_Avoid_: envio, transmissão, broadcast
+
+**Endereço de destino**:
+O endereço on-chain para onde a custodiante registrou que pagaria um saque. Não prova que a saída pagou esse endereço.
+_Avoid_: endereço do cliente, carteira do cliente
+
+**Valor pedido**:
+Quanto o cliente deve receber no endereço de destino, sem taxa. É gravado na retenção, e a saída que confirma o saque precisa valer exatamente isso.
+_Avoid_: valor do saque, valor enviado, valor retido
+
+**Pagamento solto**:
+Saída da carteira que paga o destino de um saque, no ativo dele, e não é a confirmação conferida de outro saque.
+_Avoid_: pagamento perdido, pagamento órfão
+
+**Registro atrasado**:
+Montagem gravada depois que a transação já confirmou, só para confirmar um saque pago sem registro.
+_Avoid_: montagem retroativa, correção
+
 **Confirmação do saque**:
 Transação que encerra um saque enviado: tira a retenção do saldo em saque, desconta da carteira o valor enviado com a taxa real e devolve a sobra ao saldo disponível.
 _Avoid_: liquidação, baixa
 
 **Liberação**:
-Transação que devolve ao saldo disponível a retenção de um saque que não foi concluído.
+Transação que devolve ao saldo disponível a retenção de um saque que não foi concluído. Se houve montagem, só vale quando nenhuma delas pode mais confirmar.
 _Avoid_: cancelamento, estorno
 
 ### Autocustódia
