@@ -1,6 +1,6 @@
 # Depois da vitrine: uma plataforma aberta de transparência e inteligência on-chain
 
-Decidido pelo Enzo no grilling da #35 (18 a 21/12/2026). Este ADR detalha o "produto depois" do ADR 0001. Nada daqui entra na v2.
+Decidido pelo Enzo no grilling da #35 (18 a 21/12/2026). Este ADR detalha o "produto depois" do ADR 0001. Etiquetas e rastreio entram na v2 (ADR 0030); o resto continua para depois.
 
 **O que é:** uma plataforma que junta, num lugar só, três frentes:
 - **transparência:** o ledger que recusa fraude e expõe adulteração, a prova de reservas e o verificador do cliente;
@@ -17,7 +17,7 @@ O foco está nas duas primeiras. A transparência continua a linha do trabalho d
 1. Bolsas para código aberto de Bitcoin e patrocínio. Os recebimentos ficam publicados de forma verificável.
 2. Quando houver usuários e uma empresa constituída (com CNPJ): API hospedada para empresas (ADR 0026), relatórios sob encomenda e consultoria, como ajudar uma corretora a publicar prova de reservas.
 
-**Quando começa:** nenhum código do produto antes de três condições:
+**Quando começa:** nenhum código do produto antes de três condições (para etiquetas e rastreio, veja a emenda no fim):
 - **a v2 entregue:**
   - primeira release com atestado de build (ADR 0015);
   - CI verde no PGlite e no PostgreSQL;
@@ -51,3 +51,5 @@ Consequências:
 - Este ADR emenda o ADR 0001 (de open core para tudo aberto: sai "vender etiquetas como dados", entra ganho com serviço) e o ADR 0007 (não há extras fechados).
 - A arquitetura (nativo e navegador, sem Tauri nem Electron) espera a #36.
 - O Enzo pediu para ver o "Rune". A que ele se refere é uma pergunta para ele: se for o protocolo Runes de tokens no Bitcoin, entra na análise de meme coin, e criar um token Runes cai no item 1 da lista acima. A #36 também olha o tema.
+
+Emendado pelo [ADR 0030](0030-etiquetas-e-mapa-antes-do-ledger.md) (21/12/2026): o buscador de etiquetas e o mapa de rastreio passam para a v2, antes do ledger. Para os dois, deixam de valer as condições "a v2 entregue" e "a arquitetura do app decidida". Se a busca da marca e a leitura da regra da universidade travam também o código aberto é pergunta em aberto no ADR 0030; até a resposta, travam. O rejeitado "começar o produto em paralelo com a v2" continua: as frentes são feitas uma de cada vez, em outra ordem.
