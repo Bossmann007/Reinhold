@@ -38,7 +38,11 @@ Rascunho de 22/12/2026. O código só começa quando o Enzo preencher a linha ac
 
 **Primeiro passo, antes do resto.** Se algum item falhar, a fatia para e volta ao Enzo:
 - pedir a página da OKX 20 vezes por programa e contar quantas trazem os links;
-- baixar o XML da OFAC, anotar o caminho exato do redirecionamento e conferir a estrutura descrita abaixo.
+- baixar o XML da OFAC e conferir o redirecionamento e a estrutura descritos abaixo.
+
+**Dois PRs de código, sob o mesmo `Approved:`:**
+- **PR 1, OFAC de ponta a ponta:** critérios 2, 5, 6, 7, 9, 10 e 16, a parte da OFAC em 14 e 15 e o código 2 do critério 8. A OKX conta como fonte ausente: o que não for achado dá `incompleto`, e os dois comandos saem com 2.
+- **PR 2, OKX:** critérios 1, 3, 4, 11, 12 e 13, o resto de 8, 14 e 15 e os ataques à página, ao ZIP e ao CSV dela. Os outros ataques fecham no PR 1.
 
 ### Comandos
 
@@ -153,7 +157,7 @@ O resto é recusado, inclusive EVM, testnet, Litecoin e Dogecoin. **Limite:** en
 | XML da OFAC | 100 MB | 10 min |
 
 - O tamanho é contado durante a leitura, já descomprimido, sem confiar no declarado.
-- **Servidores exatos, só HTTPS, reconferidos a cada redirecionamento:** `www.okx.com`, `static.okx.com`, `sanctionslistservice.ofac.treas.gov` e `s3.us-gov-west-1.amazonaws.com`. O do S3 é dividido com outros donos, então o começo do caminho, com o nome do bucket, também é conferido.
+- **Servidores exatos, só HTTPS, reconferidos a cada redirecionamento:** `www.okx.com`, `static.okx.com`, `sanctionslistservice.ofac.treas.gov` e `wc2h-sls-prod-public-published.s3.us-gov-west-1.amazonaws.com`. Neste último, o caminho começa com `/Published/` e termina com `/SDN.XML`.
 
 ### Guardar e trocar
 
@@ -220,7 +224,7 @@ O `node:sqlite` ainda é [experimental no Node 22](https://github.com/nodejs/nod
 | Busca durante um `baixar`; dois `baixar` juntos; processo morto antes da troca | A busca vê uma versão inteira, a velha ou a nova |
 | Lista com queda de 21%; a mesma com `--aceitar-queda`; queda de 13% | Mantém a antiga e sai com 2; aceita; aceita |
 | `~/.reinhold` ou a pasta de etiquetas é um atalho; `umask` aberta | Recusa e não escreve no destino; as permissões continuam 0700 e 0600 |
-| Link ou redirecionamento para outro servidor, outro bucket ou HTTP | Recusa |
+| Link ou redirecionamento para outro servidor, inclusive outro nome antes de `.s3.us-gov-west-1.amazonaws.com`, para HTTP ou, na OFAC, para caminho fora de `/Published/…/SDN.XML` | Recusa |
 | ZIP com dois arquivos, contagem falsa, cifra, ZIP64, CRC errado, corte, bytes sobrando ou cabeçalhos que se contradizem | Recusa |
 | ZIP, página ou XML que passa do limite, inclusive com tamanho declarado falso; linha longa demais | Para no limite e recusa |
 | Nome dentro do ZIP com `../` ou caminho absoluto | Nada aparece fora da pasta do download |
@@ -230,6 +234,7 @@ O `node:sqlite` ainda é [experimental no Node 22](https://github.com/nodejs/nod
 | Endereço que saiu da lista da OFAC | Depois do novo download, a etiqueta S some |
 
 **Limites declarados:**
+- se a OFAC trocar o servidor do redirecionamento, o `baixar` recusa e mantém a lista antiga até o SPEC e o código serem atualizados;
 - quem publica a lista vê o IP de quem baixa;
 - o endereço digitado fica no histórico do terminal; `--arquivo` evita isso;
 - **pesquisar o endereço no site da OFAC, ou num explorador, revela o endereço a eles.** Para conferir uma sanção, use o `uid` no XML baixado;
