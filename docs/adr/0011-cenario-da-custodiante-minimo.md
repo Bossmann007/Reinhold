@@ -7,7 +7,7 @@ O cenário da custodiante é uma demonstração: quem roda o Reinhold faz o pape
 - **Saque:** a retenção é uma transação que move o valor do disponível para o em saque. A confirmação tira do em saque e da carteira; a liberação devolve ao disponível. O motor continua só com transações imutáveis.
 - **Conta nunca negativa:** é propriedade de conta no motor, não regra do cenário. O cenário marca como nunca negativas as contas disponíveis dos clientes. O motor recusa, o banco confere de novo no COMMIT, e o teste de ataque são dois saques concorrentes disputando o mesmo saldo. Como travar a conta no PostgreSQL com várias conexões fica para o esquema, com esse teste como critério.
 - **Depósito:** vira saldo disponível numa transação só, depois das confirmações exigidas para o ativo. A prova mede as dívidas e o saldo on-chain na mesma altura de bloco (#9).
-- **Taxa de rede:** o cliente paga. A retenção cobre o valor mais uma taxa estimada; na confirmação, a taxa real sai da retenção e a sobra volta ao disponível. A custodiante nunca monta a saída com taxa acima da retida: se a rede encareceu, ela espera ou libera o saque.
+- **Taxa de rede:** o cliente paga. A retenção cobre o valor mais uma taxa estimada; na confirmação, a taxa real sai da retenção e a sobra volta ao disponível. A custodiante nunca monta a saída, nem a monta de novo, com taxa acima da retida: se a rede encareceu, ela espera ou libera o saque.
 - **Cliente:** só um identificador opaco. Nome, documento e KYC ficam fora do Reinhold.
 
 Regras do cenário, cada uma declarativa no banco além da recusa no código (ADR 0009):
@@ -31,3 +31,5 @@ Rejeitados:
 O valor separado de um saque se chama retenção, não reserva, para não confundir com as reservas da prova de reservas.
 
 Consequências: ao fechar um saque, a carteira no ledger diminui o mesmo que a on-chain, porque a taxa sai junto com o valor. Depósitos ainda sem as confirmações exigidas já estão on-chain e ainda não no ledger; a regra de corte da #9 trata essa diferença. O ledger pessoal, depois, reaproveita o motor e a conta nunca negativa sem nada deste cenário.
+
+Emendado pelo [ADR 0029](0029-montagem-do-saque-e-destino.md) (21/12/2026): o saque guarda o endereço de destino, e cada montagem da sua saída é registrada antes de transmitir. O cliente continua só um identificador opaco, mas um endereço ligado a uma pessoa real é dado pessoal; por isso, só endereços fictícios.

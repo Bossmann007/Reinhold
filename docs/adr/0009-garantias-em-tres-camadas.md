@@ -34,3 +34,5 @@ Consequências: nenhuma camada dentro da máquina segura o dono do arquivo; só 
 Emendado pelo [ADR 0027](0027-formato-da-cadeia.md) (21/12/2026): a cadeia cobre também o cadastro de ativo e de conta e os registros do cenário, e o banco recusa um elo fora da ponta, sem calcular o hash. O mínimo de dois lançamentos passa a ser recusado também no banco. O verificador confere as pontas de toda a série de provas, não só a última.
 
 Emendado pelo [ADR 0028](0028-deposito-desfeito-pela-blockchain.md) (21/12/2026): o estorno vale para o motor; no cenário da custodiante, depósito errado ou desfeito pela blockchain não tem correção na v2.
+
+Emendado pelo [ADR 0029](0029-montagem-do-saque-e-destino.md) (21/12/2026): a cadeia cobre também a montagem da saída de um saque, que não move valor e por isso não tem lançamento. O mínimo de dois lançamentos continua valendo para toda transação.

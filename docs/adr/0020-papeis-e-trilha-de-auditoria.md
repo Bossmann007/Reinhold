@@ -73,3 +73,5 @@ Consequências:
 - Entram no glossário "Papel do banco", "Operador" e "Trilha de auditoria".
 
 Emendado pelo [ADR 0027](0027-formato-da-cadeia.md) (21/12/2026): o motor trava a ponta por uma função do dono, e as colunas que encerram um saque passam a incluir a saída on-chain e a entrada gasta. O verificador confere a série inteira de pontas assinadas, não uma só.
+
+Emendado pelo [ADR 0029](0029-montagem-do-saque-e-destino.md) (21/12/2026): o papel do motor ganha INSERT nas tabelas da montagem, e nenhum direito de mudá-las. A montagem é gravada antes de transmitir a saída, com quando e operador, como todo elo.
