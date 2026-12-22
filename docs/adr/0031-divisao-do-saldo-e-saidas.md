@@ -16,7 +16,8 @@ O ADR 0012 manda dividir o saldo em várias folhas, mas não diz em quantas nem 
 
 - **Regra:** o saldo `B`, em unidades mínimas do ativo (satoshi, wei), é cortado em `k = min(8, B)` partes. Sorteiam-se `k − 1` pontos diferentes entre 1 e `B − 1`, todos com a mesma chance, e as partes são as distâncias entre eles. Toda parte é positiva e a soma é exata.
 - **Sorteio:** gerador criptográfico do sistema, com rejeição, sem resto de divisão. Nos testes, a semente de dados (ADR 0014) entra como parâmetro da biblioteca, nunca por opção do comando.
-- **Nonce:** cada folha tem o seu, derivado do nonce secreto do cliente naquela captura e do número da parte.
+- **Nonce:** cada folha tem o seu, derivado do nonce secreto do cliente naquela captura e do número da parte, por função de sentido único: quem vê o de uma folha não chega ao das outras.
+- **Ordem:** as folhas são embaralhadas de novo a cada captura, com o mesmo tipo de sorteio.
 - **O que não muda:** SHA-256, uma árvore por ativo, dois filhos por nó e o resto do ADR 0012.
 
 Quanto o vizinho imediato vê, em 400 mil saldos simulados por linha:
@@ -55,6 +56,7 @@ Comparações com um saldo por folha e 100 mil clientes, salvo indicação:
 - a divisão reduz o que o vizinho aprende, mas não esconde tudo. Somas parciais aparecem nos níveis de cima, e o tamanho da árvore indica o número de clientes;
 - com poucos clientes ela protege pouco. Com dois, cada um descobre o saldo do outro pelo total;
 - a tabela mede só o vizinho imediato, não clientes que juntam as suas provas;
+- com prova todo dia, a diferença entre um total e o do dia seguinte mostra as entradas e saídas, e um cliente muito grande pode ser reconhecido por elas;
 - esconder os valores de verdade exige prova de conhecimento zero, que continua como evolução (ADR 0012).
 
 ## 2. Saídas do mesmo ledger
@@ -88,7 +90,7 @@ Leiaute do capítulo 4 do manual 2.0. As transações do ADR 0017 viram registro
 | Compra, venda e permuta (`0110`, `0210`) | não existem no cenário. Cada uma precisa antes de um ADR com a sua forma (ADR 0017) |
 | `2000` e filhos, do padrão internacional CARF | fora. O `2000` é obrigatório em janeiro: a saída desse mês avisa que o arquivo está incompleto |
 
-- **Ligação com o ledger:** o campo opcional `OperacaoID` recebe o hash do elo da transação. É uso nosso: a Receita não o confere contra a cadeia.
+- **Ligação com o ledger:** o campo opcional `OperacaoID` recebe o hash do elo da transação. É uso nosso: a Receita não o confere contra a cadeia. Ele também liga o arquivo, que tem CPF, ao ledger: quem tiver os dois sabe de quem é cada transação. Vale o mesmo para o Razão auxiliar.
 - **Casas decimais:** a quantidade tem 10 casas no leiaute, e ativos como ETH e NEAR têm 18 e 24. O ledger continua exato (ADR 0010). A saída arredonda para a casa mais próxima e lista cada diferença; quantidade que viraria zero é recusada. A IN pede a quantidade "até a décima casa decimal" (art. 9º, V, para a pessoa) e não diz se arredonda ou corta: um contador precisa confirmar.
 
 ### Diário e Razão, para a ECD
@@ -103,7 +105,7 @@ Leiaute do capítulo 4 do manual 2.0. As transações do ADR 0017 viram registro
 - **Quando entrega:** se as operações sem prestadora passam de R$ 35 mil no mês (IN RFB 2.291/2025, art. 5º). O resumo mostra a soma do mês e o limite, e não decide por ela.
 - **Leiaute:** capítulo 6 do manual, com os registros `0110`, `0120`, `0210`, `0350`, `0450`, `0550`, `0650`, `0750` e `0980`. O `0980` pede o hash da transação na blockchain, para operações de contrato inteligente feitas de uma vez só.
 - **Alternativa:** existe formulário online no e-CAC para esse caso. Por isso o resumo também sai legível, na ordem dos campos, para quem prefere digitar.
-- **É a fatia 1.** O [ADR 0032](0032-base-autocustodia-local.md) a detalha: um registro só com endereços públicos e transações, nunca frase-semente nem chave (ADR 0002).
+- **É a fatia 1.** O [ADR 0032](0032-base-autocustodia-local.md) a detalha: um registro com endereços, chaves públicas, transações e o que a pessoa informa sobre cada uma, nunca frase-semente nem chave (ADR 0002).
 
 ## 3. Identidade só na exportação
 
@@ -113,7 +115,7 @@ O cliente continua sendo um identificador opaco no ledger (ADR 0011). O que as s
 - por ativo e dia: valor em reais e de onde veio;
 - por transação, quando preciso: tipo da transferência e se o destino é de uma prestadora.
 
-O complemento fica na máquina de quem opera, fora do banco e da cadeia. Assim, a cadeia não guarda para sempre um dado pessoal, e ele pode ser corrigido ou apagado. O custo é que o ledger não prova que o CPF ligado ao cliente é o certo.
+O complemento fica na máquina de quem opera, fora do banco e da cadeia. Assim, a cadeia não guarda para sempre um dado pessoal, e ele pode ser corrigido ou apagado. Apagá-lo não apaga as cópias que já saíram nos arquivos. Ele é gravado só para o dono, sem cifra própria: quem opera precisa de disco cifrado. O custo é que o ledger não prova que o CPF ligado ao cliente é o certo.
 
 O uso com gente real está fora desta decisão: antes dele, alguém da área jurídica precisa olhar prazo de guarda e LGPD.
 

@@ -2,7 +2,7 @@
 
 Approved:
 
-Rascunho de 22/12/2026. O código só começa quando o Enzo preencher a linha acima. Ela aprova a ordem das fatias, a fatia 1 e o que está marcado como **proposta**, e nada mais: cada fatia seguinte é detalhada aqui e recebe a própria linha `Approved:` antes de começar. A ordem vem do [ADR 0032](docs/adr/0032-base-autocustodia-local.md), **proposta**, que muda a do [ADR 0030](docs/adr/0030-etiquetas-e-mapa-antes-do-ledger.md).
+Rascunho de 22/12/2026. O código só começa quando o Enzo preencher a linha acima. Ela aprova a ordem das fatias, a fatia 1 e os ADRs 0031, 0032 e 0033, e nada mais: cada fatia seguinte é detalhada aqui e recebe a própria linha `Approved:` antes de começar. A ordem vem do [ADR 0032](docs/adr/0032-base-autocustodia-local.md), **proposta**, que muda a do [ADR 0030](docs/adr/0030-etiquetas-e-mapa-antes-do-ledger.md).
 
 **Quem mediu:** "revisão" é a medição feita fora da sessão que escreveu este arquivo, em 21 ou 22/12/2026, e não repetida aqui. "Sessão" é a medição de 22/12/2026, com Node 22.24.0 e dados inventados, salvo indicação.
 
@@ -11,8 +11,8 @@ Rascunho de 22/12/2026. O código só começa quando o Enzo preencher a linha ac
 **A base (proposta, ADRs 0032 e 0033):**
 
 1. **Registro e declaração, em Bitcoin:** lê as carteiras da pessoa, soma o mês, avisa e monta a DeCripto. Detalhada abaixo.
-2. **Chaves, sem internet:** as ferramentas do Ian Coleman, refeitas com bibliotecas auditadas e conferidas contra as originais, numa página separada ([ADR 0033](docs/adr/0033-ferramentas-do-ian-coleman.md)). Criar carteira, conferir o backup, ver endereços e dividir a frase em partes.
-3. **Primeira release:** registro, declaração e chaves num pacote que abre com dois cliques, para quem não usa terminal, com atestado de build (ADR 0015).
+2. **Chaves, sem internet:** as ferramentas do Ian Coleman, refeitas com bibliotecas atuais, em parte auditadas, e conferidas contra as originais, numa página separada ([ADR 0033](docs/adr/0033-ferramentas-do-ian-coleman.md)). Criar carteira, conferir o backup, ver endereços e criar carteira nova com backup em partes (SLIP39).
+3. **Primeira release:** registro, declaração e chaves num pacote que abre com dois cliques, para quem não usa terminal, com atestado de build (ADR 0015). Abre no navegador, não é app nativo. Antes: a revisão de segurança independente e a conferência sem terminal (ADR 0033).
 4. **Avisos por e-mail:** dois por mês, com servidor que guarda só o e-mail (ADR 0032).
 5. **Ethereum e Tron,** no registro e nas chaves, com permuta e contrato inteligente.
 
@@ -33,25 +33,25 @@ Rascunho de 22/12/2026. O código só começa quando o Enzo preencher a linha ac
 
 **Sem fatia:** risco quântico, caso do advogado, alertas, painel e meme coin.
 
-Preencher `Approved:` aceita a ordem, a fatia 1 e os ADRs 0031, 0032 e 0033. Só libera o código da fatia 1.
+Preencher `Approved:` aceita a ordem, a fatia 1 e os ADRs 0031, 0032 e 0033. Só libera o código da fatia 1. As propostas da fatia 6 e a dos ADRs 0025 e 0030 (etiqueta de sanção sem nome antes da pesquisa legal) esperam a linha `Approved:` da fatia 6.
 
 ## Fatia 1: registro e declaração, em Bitcoin
 
-**Objetivo:** a pessoa cadastra os endereços públicos dela, vê as operações do mês com o valor em reais, explica cada uma e sai com o arquivo da DeCripto pronto para revisar, sem que nome, CPF ou valor saia da máquina.
+**Objetivo:** a pessoa cadastra os endereços públicos dela, vê as operações do mês com o valor em reais, explica cada uma e sai com o arquivo da DeCripto pronto para revisar, sem que nome ou CPF saia da máquina. O serviço da blockchain vê o IP e os endereços consultados e, por eles, saldo e valores.
 
 **Primeiro passo, antes do resto.** Se algum item falhar, a fatia para e volta ao Enzo:
 - registrar em [`docs/prior-art.md`](docs/prior-art.md) os [termos do mempool.space](https://mempool.space/terms-of-service) e a licença da PTAX (ODbL), e medir quantos pedidos o mempool.space aceita antes de barrar;
-- conferir com um contador as três primeiras dúvidas do ADR 0032. Sem resposta, o código segue, mas todo arquivo sai marcado como rascunho.
+- conferir com um contador as dúvidas do ADR 0032. Sem resposta, o código segue, mas todo arquivo sai marcado como rascunho.
 
 **Dois PRs de código, sob o mesmo `Approved:`:**
-- **PR 1, registro:** critérios 1 a 8 e 14 a 16.
-- **PR 2, declaração:** critérios 9 a 13 e 17.
+- **PR 1, registro:** critérios 1 a 8, 14 a 16 e 18 a 20.
+- **PR 2, declaração:** critérios 9 a 13, 17, 21 e 22.
 
 ### Como a pessoa usa
 
 `reinhold abrir` (`open`) sobe uma página em `127.0.0.1` e mostra o link. Quatro telas:
 
-1. **Carteiras:** nome e endereços, ou a chave pública estendida (`xpub`, `ypub`, `zpub`).
+1. **Carteiras:** nome e endereços, ou a chave pública estendida (`xpub`, `ypub`, `zpub`). Com endereço solto, a tela avisa: troco em endereço não cadastrado vai parecer pagamento.
 2. **Mês:** as operações, a soma, o limite de R$ 35 mil e o prazo.
 3. **Explicar:** o que foi cada operação e com quem.
 4. **Declaração:** conferência, arquivo e resumo para digitar no formulário online.
@@ -60,26 +60,31 @@ Preencher `Approved:` aceita a ordem, a fatia 1 e os ADRs 0031, 0032 e 0033. Só
 
 | Dado | Origem | Conferido em 22/12/2026 |
 |---|---|---|
-| Transações | `mempool.space`, API no formato Esplora. A pessoa pode trocar pelo endereço do nó dela | Respondeu sem chave; o formato traz 25 transações por página |
+| Transações | `mempool.space`, API no formato Esplora. A pessoa pode trocar pelo endereço do nó dela; o preço continua vindo do mempool.space | Respondeu sem chave; o formato traz 25 transações por página |
 | Preço em dólar | `mempool.space`, preço histórico na hora do bloco | Respondeu para 1/7/2026: US$ 58.877. Em reais, não respondeu |
 | Dólar em reais | PTAX de fechamento, venda, do Banco Central (`olinda.bcb.gov.br`) | Respondeu para 1/7/2026: R$ 5,1950. Dados abertos, licença ODbL |
 
-- **Conversão:** preço em dólar vezes a PTAX de venda da data da operação, como manda o art. 11 da IN. Em dia sem PTAX, usa a do dia útil anterior e avisa: a IN não trata desse caso.
+- **Conversão:** preço em dólar vezes a PTAX de venda da data da operação, como manda o art. 11 da IN. Em dia sem PTAX, usa a do dia útil anterior e avisa: a IN não trata desse caso. O programa baixa a PTAX do mês inteiro, para não mostrar os dias das operações.
+- **Centavos:** cada operação é arredondada ao centavo mais próximo, meio para cima, e a soma usa os valores já arredondados, os mesmos do arquivo.
 - **Por que não a Binance:** ela tem o par em reais, mas os [termos dos dados](https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md) (versão 1.1, item 3) só permitem uso não comercial, e o Reinhold precisa poder ser vendido. Na hora testada, o preço dela ficou 0,7% acima do nosso.
-- **Preço:** a IN aceita cotação de site especializado para transferência (art. 10, § 4º), e o campo 9 sai com o código 2. Em compra e venda vale o que foi pago de verdade (§ 1º), e a pessoa digita. Todo preço pode ser trocado, e fica marcado quem o informou.
+- **Preço:** a IN aceita cotação de site especializado para transferência (art. 10, § 4º), e o campo `AvaliacaoAlternativaValor` sai com o código 2. Ele é o campo 9 em `0350`, `0450` e `0750` e o campo 8 em `0550` e `0650`. Se a pessoa trocar o preço nesses registros, ela escolhe 3 (avaliação mais recente) ou 4 (estimativa razoável). Em compra e venda vale o que foi pago de verdade (§ 1º), e a pessoa digita. Todo preço pode ser trocado, e fica marcado quem o informou.
 - **Data:** a do bloco, no horário de Brasília.
-- **Confirmações:** só entra transação com 6 ou mais. As outras aparecem como "aguardando".
-- **`xpub`:** os endereços são calculados na máquina, e a `xpub` nunca é enviada. A busca para depois de 20 endereços seguidos sem uso. Dependências: `@scure/bip32` e `@scure/btc-signer` (MIT).
+- **Confirmações:** só entra transação com 6 ou mais. As outras aparecem como "aguardando". A cada leitura, as transações do mês aberto e do anterior são conferidas de novo; a que sumiu ou mudou de bloco é avisada.
+- **`xpub`:** os endereços são calculados na máquina, e a `xpub` nunca é enviada. Isso não esconde a carteira: o serviço recebe todos os endereços calculados, inclusive os 20 seguintes sem uso, e pode ligá-los à mesma pessoa. A tela avisa antes da primeira consulta.
+- **Tipo da `xpub`:** ela serve a endereços `1…` e `bc1p…`, e algumas carteiras a usam em todos. O programa procura nos quatro tipos e mostra em quais achou uso. São lidos o ramo de recebimento e o de troco, e cada um para depois de 20 endereços seguidos sem uso. Dependências: `@scure/bip32` e `@scure/btc-signer` (MIT).
 
 ### Como uma transação vira operação
 
 | Na transação | Vira |
 |---|---|
 | Nenhuma entrada é da pessoa; alguma saída é | Uma entrada, com a soma recebida por carteira |
-| Todas as entradas são da pessoa | Uma saída para cada destino que não é dela |
-| Todas as entradas são da pessoa, e o destino é outra carteira dela | Transferência entre carteiras próprias |
-| Saída que volta para a mesma carteira | Troco: não é operação |
+| Todas as entradas são de uma só carteira da pessoa | Cada saída segue as três linhas abaixo |
+| → volta para a mesma carteira | Troco: não é operação |
+| → vai para outra carteira dela | Transferência entre carteiras próprias |
+| → vai para qualquer outro destino | Uma saída para cada destino. A pessoa pode marcar "é meu troco": o endereço entra na carteira, e a operação some |
+| Entradas de duas ou mais carteiras da pessoa | `precisa_revisar`: a tela mostra quanto cada carteira ganhou ou perdeu, e ela decide |
 | Só parte das entradas é da pessoa | `precisa_revisar`: ela digita o valor, e o programa não calcula |
+| Saída de valor zero, sem endereço (`OP_RETURN`) | Não é operação |
 
 ### O que a pessoa responde e o que sai
 
@@ -87,21 +92,22 @@ Preencher `Approved:` aceita a ordem, a fatia 1 e os ADRs 0031, 0032 e 0033. Só
 |---|---|
 | Comprei ou vendi, direto com alguém | `0110` ou `0120` |
 | Recebi (corretora, pagamento, mineração, outro, não sei) | `0350`, com o código do tipo |
-| Enviei a corretora, paguei algo, outro, não sei | `0450`, com o código do tipo |
+| Enviei a corretora estrangeira, paguei algo, outro, não sei | `0450`, com o código do tipo |
 | Paguei bem ou serviço acima de US$ 50 mil | `0550` |
 | Enviei para carteira de alguém, ou minha | `0650` |
 | Perdi | `0750` |
-| Veio de corretora brasileira, ou foi feita nela | Fora: a corretora informa |
+| Veio de corretora brasileira, foi para ela ou foi feita nela | Fora: a corretora informa (dúvida para o contador) |
 
 - Permuta (`0210`) e contrato inteligente (`0980`) ficam para a fatia 5.
-- "Não sei" é resposta válida, porque a norma tem o tipo "desconhecidas". Quem está do outro lado continua obrigatório no leiaute; se faltar, a operação fica na lista do que falta e o arquivo não sai.
+- "Não sei" é resposta válida, porque a norma tem o tipo "desconhecidas". Quem está do outro lado continua obrigatório no leiaute; se faltar, a operação fica na lista do que falta e o arquivo não sai. Para um desconhecido não travar o mês inteiro, a pessoa pode tirar a operação do arquivo de propósito: o resumo a lista como **não declarada**, com o aviso da multa.
 
 ### Soma e aviso
 
+- **Meses antes de julho de 2026** aparecem só no registro, sem limite, aviso nem arquivo. Até 30/6/2026 valia a IN 1.888, com outro limite e outro arquivo.
 - A soma usa as operações feitas sem prestadora brasileira. Ela aparece com e sem as transferências entre carteiras próprias.
 - **Acima de R$ 35.000,00** em qualquer uma das duas: "Pela soma que o Reinhold vê, o seu mês passou do limite. Confira e declare até DD/MM."
 - **Até o limite:** "O que o Reinhold vê não passou do limite. Corretora estrangeira e outras carteiras também contam."
-- Operação sem preço ou sem resposta deixa a soma `incompleta`, e a tela nunca diz que não passou.
+- **A soma fica `incompleta`**, e a tela nunca diz que não passou, quando: falta preço ou resposta; há transação aguardando ou em `precisa_revisar`; o mês ainda não fechou; ou alguma carteira não foi lida por inteiro depois do fim do mês. Se o que já tem preço passa do limite, o aviso sai mesmo assim.
 - **Prazo:** último dia de segunda a sexta do mês seguinte que não é feriado nacional. Em dúvida, usa o dia anterior.
 - **Calendário:** arquivo `.ics` com dois lembretes por mês, sem valor nem carteira no texto.
 
@@ -114,31 +120,43 @@ Preencher `Approved:` aceita a ordem, a fatia 1 e os ADRs 0031, 0032 e 0033. Só
 
 ### Segurança
 
-- **Chave colada por engano:** 12, 15, 18, 21 ou 24 palavras da lista BIP39, `xprv` e parentes, ou chave WIF são recusadas antes de gravar. O texto não aparece em erro nem em log.
+- **Chave colada por engano:** a página confere antes de enviar ao programa, e o programa confere de novo antes de gravar, em todo campo de texto. São recusados: 12 ou mais palavras em que a maioria esteja numa lista BIP39 (qualquer idioma) ou SLIP39, `xprv` e parentes, chave WIF, chave BIP38 e 64 dígitos hexadecimais. O texto não aparece em erro nem em log. É uma rede de proteção, não garantia.
 - **Página local:** só em `127.0.0.1`, com segredo sorteado no link. Confere `Host` e `Origin`, sem CORS, e a política de conteúdo só permite a própria página. Assim, outro site aberto no navegador não lê o registro.
-- **Rede:** só o programa fala com fora, só por HTTPS e só com os dois serviços da tabela. Redirecionamento é recusado.
-- **Pasta:** `~/.reinhold/registro/`, só do dono, com gravação atômica. **Não é cifrada:** a tela diz isso e recomenda o disco cifrado do sistema.
+  - O segredo e a porta são novos a cada execução. O segredo vem depois do `#`, sai da barra ao abrir e nunca vai em cookie; a comparação leva tempo constante e a página não envia `Referer`.
+  - Toda escrita exige `Origin` correto, e nenhum GET muda dado.
+  - Extensão do navegador e outro programa do mesmo usuário ficam fora dessa proteção.
+- **Rede:** só o programa fala com fora, só com os dois serviços da tabela, por HTTPS, ou com o nó que a pessoa configurou. HTTP sem cifra só vale para o nó, e só em endereço da própria máquina ou da rede local. Redirecionamento é recusado.
+- **Pasta:** `~/.reinhold/registro/`, só do dono, com gravação atômica. **Não é cifrada:** a tela diz isso, recomenda o disco cifrado do sistema, lembra que o backup do computador copia a pasta e ensina a apagar. No Windows, a permissão "só do dono" não vale. O `.txt` é gravado pelo programa, não baixado pelo navegador.
 - **O provedor pode mentir.** O registro guarda a resposta e a origem. Conferir com um segundo serviço fica para depois.
 
 ### Critérios de aceite
 
 1. Endereço válido dos quatro tipos do Bitcoin é aceito; inválido ou de outra rede é recusado com o motivo.
-2. `xpub`, `ypub` e `zpub` geram os mesmos endereços dos vetores públicos dos BIPs 44, 49, 84 e 86.
-3. Frase-semente, `xprv` e WIF são recusadas, e nenhum arquivo ou log contém o texto.
+2. As chaves públicas dos vetores dos BIPs 84 e 86 geram os endereços publicados. O BIP44 não tem vetor de endereço e o do BIP49 é da rede de teste: para esses, valores gerados pela ferramenta original, com a origem registrada. Uma `xpub` de carteira `bc1p…` acha as operações dela.
+3. Cada formato da lista de recusa, em cada campo de texto, é barrado na página sem pedido ao programa, e barrado no programa se chegar direto a ele. Nenhum arquivo ou log contém o texto.
 4. Carteira com mais de 25 transações vem inteira; página repetida não duplica operação.
 5. Troco não vira operação. Uma transação com três destinos vira três saídas.
-6. A soma das operações, das taxas e do troco bate com a diferença de saldo, em satoshi exato.
+6. Por carteira, sem as transações em `precisa_revisar`: o que entrou, menos o que saiu, menos as taxas, é igual à diferença de saldo, em satoshi exato. Troco não entra na conta. Exemplo: entra 100.000, paga 30.000, troco 69.000, taxa 1.000; a diferença é −31.000.
 7. Transação com entradas de outra pessoa fica em `precisa_revisar`.
 8. Sem internet, a tela abre com o que já foi lido e a data da última leitura.
 9. R$ 35.000,00 não passa do limite; R$ 35.000,01 passa.
-10. Falta de preço ou de resposta dá `incompleta`, nunca "não passou".
+10. Cada motivo de soma `incompleta` impede o texto "não passou". Inclui a última leitura feita antes do fim do mês, com a tela aberta depois sem internet.
 11. Cada registro gerado bate, campo a campo, com um exemplo escrito à mão a partir do manual.
 12. Transação às 23h59 e às 00h01 de Brasília cai no dia e no mês certos.
 13. O prazo de dezembro de 2026 é 29/1/2027.
 14. Pedido com outro `Host`, outro `Origin` ou sem o segredo recebe recusa.
-15. Fora os dois serviços, nenhum pedido sai da máquina, conferido por um servidor de teste.
+15. Fora os dois serviços e o nó configurado, nenhum pedido sai da máquina, conferido por um servidor de teste.
 16. A resposta do provedor com campo faltando, valor negativo ou JSON cortado é recusada e não muda o que estava guardado.
 17. O arquivo não sai com campo obrigatório vazio, e a tela lista o que falta.
+18. Uma transferência entre carteiras próprias aparece uma vez, com a taxa só na carteira que enviou.
+19. Troco em endereço não cadastrado deixa de ser operação quando a pessoa marca "é meu troco". Entradas de duas carteiras próprias ficam em `precisa_revisar`. `OP_RETURN` de valor zero não vira operação.
+20. Antes da primeira consulta, a tela diz o que o serviço vai ver e espera a confirmação. Sem ela, nenhum pedido sai.
+21. Junho de 2026 não tem limite, aviso nem arquivo; julho de 2026 tem.
+22. O `.ics` não traz valor nem carteira. No envio a carteira própria (`0650`), o campo 8 é o código da avaliação e o campo 9 é o tipo de documento da pessoa.
+
+### O que entra junto com o código
+
+`package.json` com `engines` (Node 22), lockfile, conferência de tipos, job de teste no CI, CodeQL de JavaScript, `docs/third-party.md` com cada pacote e as ameaças do registro no `THREAT_MODEL.md`. Textos em português e inglês (ADR 0018).
 
 ### Fora desta fatia
 
@@ -310,7 +328,7 @@ O resto é recusado, inclusive EVM, testnet de Bitcoin, Litecoin e Dogecoin. **L
 
 - **Mais velha, nas duas fontes:** a data da lista não pode ser anterior à da guardada que passa na conferência. Também não pode estar mais de um dia no futuro, porque isso travaria todas as seguintes.
 - **Um `baixar` por vez:** a trava é criada de forma exclusiva antes de ler o ponteiro. O segundo avisa, não muda nada e sai com 2. Trava de processo morto é detectada e removida, e o `baixar` confere que a trava ainda é a dele antes de trocar o ponteiro.
-- **Pastas:** cada download vai para uma pasta nova em `~/.reinhold/etiquetas/`, com o original, um CSV e um manifesto (versão do formato, link, data, `baixado_em`, tamanho, `Last-Modified` e SHA-256 dos dois). Outra versão do formato conta como fonte ausente: sem isso, a fatia 2 diria `sem_etiqueta` para EVM com uma lista antiga.
+- **Pastas:** cada download vai para uma pasta nova em `~/.reinhold/etiquetas/`, com o original, um CSV e um manifesto (versão do formato, link, data, `baixado_em`, tamanho, `Last-Modified` e SHA-256 dos dois). Outra versão do formato conta como fonte ausente: sem isso, a fatia 7 diria `sem_etiqueta` para EVM com uma lista antiga.
 - **Ponteiro:** um só arquivo, `atual.json`, diz qual pasta vale para cada fonte e o SHA-256 do manifesto dela. Ele é trocado por último, de uma vez, e só aceita nome de pasta no formato que o programa cria.
 - **Busca:** lê o ponteiro uma vez e confere o SHA-256 do manifesto e do CSV, nos mesmos bytes que interpreta, antes de mostrar qualquer resultado. Se não bater, a fonte conta como ausente.
 - **Limpeza:** o `baixar` só apaga pasta que saiu do ponteiro há mais de 24 horas; o ponteiro guarda essa hora. A que nunca entrou conta desde a criação.
@@ -401,9 +419,9 @@ O `node:sqlite` ainda é [experimental no Node 22](https://github.com/nodejs/nod
 - o SHA-256 prova que o arquivo não mudou depois do download, não que a origem dizia a verdade, e quem controla a máquina altera tudo junto;
 - o CSV de saída contém os endereços pesquisados e sai com a permissão padrão do terminal. Ele também leva trechos: quem o publica pode estar redistribuindo a lista da OKX.
 
-### O que mais entra na fatia 6 e a fatia 1 ainda não trouxe
+### O que mais entra na fatia 6
 
-`package.json` com `engines` (Node 22), lockfile, conferência de tipos, job de teste no CI, CodeQL de JavaScript, `docs/third-party.md` com as ferramentas de desenvolvimento e as ameaças das listas no `THREAT_MODEL.md`.
+As ameaças das listas no `THREAT_MODEL.md`. O `package.json`, os testes no CI e o CodeQL de JavaScript já vêm da fatia 1.
 
 ### Como verificar
 
