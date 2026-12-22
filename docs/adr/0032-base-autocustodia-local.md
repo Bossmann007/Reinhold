@@ -14,7 +14,7 @@ Três partes, para uma pessoa comum:
 
 **As chaves ficam separadas do resto.** São outra página, sem código de rede e sem acesso à pasta do registro. Nada passa de uma para a outra sozinho: a pessoa copia o endereço ou a chave pública. Um erro no registro, que usa internet, não alcança a frase-semente.
 
-**Ordem:** registro e declaração, chaves, primeira release, avisos por e-mail, outras redes. Começa pelo que não mexe em chave e que a pessoa usa todo mês. Só Bitcoin no começo: uma transferência nele é mais simples que um contrato inteligente.
+**Ordem:** registro e declaração, chaves, primeira release, avisos por e-mail, outras redes. A página de chaves só entra na release se passar nas condições do ADR 0033. Começa pelo que não mexe em chave e que a pessoa usa todo mês. Só Bitcoin no começo: uma transferência nele é mais simples que um contrato inteligente.
 
 ## Regras
 
@@ -58,9 +58,11 @@ A IN e o manual não respondem, ou eu não achei. O programa mostra a escolha fe
 | Nesse caso, declara a saída, a entrada ou as duas? | Só a saída (`0650`), com a própria pessoa como destinatário |
 | A taxa de rede entra no campo de taxas? A IN fala em "taxas de serviços" | Deixa o campo vazio e mostra o valor ao lado |
 | Saque ou depósito em corretora brasileira | A corretora informa. A pessoa marca, a operação fica fora da soma, e o valor aparece ao lado dela |
+| Saque ou depósito em corretora estrangeira: vai pelo capítulo 5 do manual, com os dados da corretora, ou pode ir pelo 6? | Pelo 5, que esta base ainda não monta. Conta na soma, e o resumo avisa |
+| CNPJ com letras num campo que o manual descreve como número | Aceita no registro e pergunta |
 | Recebimento de carteira própria não cadastrada | Fora do arquivo: declarar é na saída. A tela pede para cadastrar |
 | Compra de bem ou serviço é código 3 (tabela 2.5.4) ou 4 (exemplo do item 6.6)? Vale também para os meses de julho a novembro de 2026? O manual 2.0 é de dezembro | 3, pela tabela corrigida |
-| O arquivo da pessoa leva registro de abertura e de encerramento? A parte geral do manual os pede, e o capítulo 6 não os lista | Segue o capítulo 6 |
+| O arquivo da pessoa leva registro de abertura e de encerramento? A parte geral do manual fala neles, inclusive para arquivo dividido, e o capítulo 6 não os lista | Segue o capítulo 6 |
 | Recebimento de desconhecido: o leiaute exige nome e documento de quem enviou | A operação trava o arquivo até a pessoa preencher ou tirá-la de propósito, com aviso |
 | 31 de dezembro conta como dia útil? | Na dúvida, usa o dia anterior |
 

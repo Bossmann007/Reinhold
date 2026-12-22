@@ -91,7 +91,7 @@ O passo 3 é manual de propósito: a página de chaves não fala com o registro 
 - **Avisos antes de toda tela que recebe ou mostra segredo,** não só ao criar: baixar, desligar a internet, abrir, anotar no papel, nunca fotografar. Para valor alto, a recomendação é carteira física.
 - **Arquivo trocado é a maior ameaça.** Uma cópia falsa rouba mesmo sem internet no momento, porque pode gerar frases que o ladrão já conhece. Essa discussão existe no projeto original ([issue 560](https://github.com/iancoleman/bip39/issues/560)). A resposta é o atestado de build e o SHA-256 da release (ADR 0015).
   - A conferência é ensinada fora da página, no README e na release, porque uma página falsa ensinaria errado. A página só lembra de conferir, sem dizer que está íntegra.
-  - O passo sem terminal precisa ser provado no Windows, no macOS e no Linux antes de prometido. **Se não existir, a página de chaves inteira fica fora da release.**
+  - O passo sem terminal precisa ser provado no Windows, no macOS e no Linux antes de prometido. A prova é dar o mesmo SHA-256 que o terminal dá para o HTML final, com parecer de quem faz a revisão independente. **Se faltar em um dos três, a página de chaves inteira fica fora da release.** Em 22/12/2026, não achamos um passo pronto no Windows; no macOS há indício de um no app Atalhos, não testado.
   - O SHA-256 não protege se a conta do projeto for tomada, porque muda junto.
   - Quem não conferiu o arquivo não deve criar aqui carteira com valor **nem digitar frase que já guarda valor**. Para criar: use carteira física, ou dados físicos com a mesma frase recalculada em outra ferramenta.
 - **Alerta do sistema:** pacote sem assinatura pode fazer o sistema avisar, e ensinar a pessoa a ignorar avisos é ruim. Assinar ou não é decidido antes da fatia 3.
@@ -101,7 +101,7 @@ O passo 3 é manual de propósito: a página de chaves não fala com o registro 
 
 ## Ordem
 
-As chaves são a **segunda** fatia, antes da primeira release. Assim, a primeira versão que alguém baixa já tem as ferramentas. O registro e a declaração continuam em primeiro, porque não tocam em chave e já servem a quem tem carteira.
+As chaves são a **segunda** fatia, antes da primeira release. Se ela passar nas condições acima, a primeira versão que alguém baixa já tem as ferramentas. Se não, a release sai só com registro e declaração. O registro e a declaração continuam em primeiro, porque não tocam em chave e já servem a quem tem carteira.
 
 ## Rejeitados
 
