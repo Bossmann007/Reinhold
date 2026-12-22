@@ -1,6 +1,6 @@
 # Etiquetas abertas: cada uma com prova, pessoas só com prova pública, base sob ODbL
 
-Decidido pelo Enzo no grilling da #35. Vale para o produto depois da vitrine (ADR 0024), não para a v2.
+Decidido pelo Enzo no grilling da #35. Escrito para o produto depois da vitrine (ADR 0024); as regras de prova e de pessoas valem também para a v2 (ADR 0030).
 
 Etiqueta, rastreio e análise de meme coin estão no glossário. Uma etiqueta errada pode acusar um inocente para sempre, porque a blockchain não esquece. Por isso, a regra central é a mesma das regras da v2: **cada etiqueta tem uma origem que qualquer pessoa confere.**
 
@@ -47,3 +47,5 @@ Consequências:
 - O formato da etiqueta tem campos obrigatórios de prova (link, trecho, data) e de tipo (entidade, autodeclarada, decisão oficial).
 - Algumas empresas vão evitar a base por causa do "devolve aberto" no uso público. O uso interno é livre, e o ganho vem de serviço (ADR 0024).
 - Etiqueta de transação usa as mesmas regras de prova; o glossário passa a cobrir endereço e transação.
+
+Emendado pelo [ADR 0030](0030-etiquetas-e-mapa-antes-do-ledger.md) (21/12/2026): na v2, o Reinhold não publica base de etiquetas. Ele publica importadores, e cada pessoa baixa as listas da origem. Por isso, a exigência de licença compatível com a ODbL vale para o que o projeto publicar, não para o que a pessoa baixa; os termos de cada fonte são lidos e registrados do mesmo jeito. O que vem do Etherscan continua fora, mesmo dentro de uma base aberta. O estado da decisão oficial (vigente, revogada, absolvido) fica isento na primeira fatia: ela só usa a lista de sanções em vigor, e quem sai da lista perde a etiqueta no download seguinte. **Proposta, que só vale com o `Approved:` do Enzo no `SPEC.md`:** a pesquisa legal passa a ser exigida antes da primeira etiqueta com nome de pessoa; a de sanção sem nome pode sair antes.

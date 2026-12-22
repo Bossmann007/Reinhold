@@ -1,6 +1,6 @@
 # Local por padrão, com uma API opcional que não registra consultas
 
-Decidido pelo Enzo no grilling da #35. Vale para o produto depois da vitrine (ADR 0024). A v2 continua sem servidor (ADR 0003, ADR 0018).
+Decidido pelo Enzo no grilling da #35. Escrito para o produto depois da vitrine (ADR 0024); a consulta local vale também para a v2 (ADR 0030). A v2 continua sem servidor (ADR 0003, ADR 0018).
 
 **Entrega das etiquetas (ADR 0025):**
 - **Arquivos versionados e assinados** são a fonte única. Cada versão sai numa release com a dupla assinatura ML-DSA-65 e SLH-DSA do pacote da prova de reservas (ADR 0012). A chave do projeto tem rotação e revogação publicadas.
@@ -32,3 +32,5 @@ Rejeitados:
 Consequências:
 - O modelo de ameaça do produto, quando existir, inclui a API: vazamento de consultas pelo provedor de hospedagem, negação de serviço, arquivos de etiquetas trocados no caminho (por isso a assinatura) e a extensão: permissões nas páginas dos exploradores, atualização maliciosa pela loja e a regra de que a extensão não envia nada, só baixa os arquivos.
 - A pergunta "API hospedada para empresas" vira serviço pago, separado da API pública e gratuita.
+
+Emendado pelo [ADR 0030](0030-etiquetas-e-mapa-antes-do-ledger.md) (21/12/2026): na v2, as etiquetas vêm das listas que cada pessoa baixa da origem, com endereço, data e SHA-256 de cada arquivo, e a consulta é feita pela linha de comando. Os arquivos assinados pelo projeto como fonte única valem quando ele publicar etiquetas próprias. App, página, extensão e API continuam para depois.

@@ -1,6 +1,6 @@
 # Reinhold: instruções para agentes
 
-Reinhold é o antigo "Sledger v2": a base de código aberto de um kit de segurança cripto que cada pessoa roda na própria máquina. É um motor de partida dobrada que impõe as próprias regras, expõe adulteração e é testado por ataques no CI. A primeira demonstração é uma custodiante que publica prova de reservas assinada com criptografia pós-quântica. Leve, bilíngue (português e inglês) e com um README que um recrutador entende em 2 minutos.
+Reinhold é o antigo "Sledger v2": a base de código aberto de um kit de segurança cripto que cada pessoa roda na própria máquina. É um motor de partida dobrada que impõe as próprias regras, expõe adulteração e é testado por ataques no CI. A v2 começa por um buscador de etiquetas de endereços e um mapa de rastreio; depois vem uma custodiante que publica prova de reservas assinada com criptografia pós-quântica (ADR 0030). Leve, bilíngue (português e inglês) e com um README que um recrutador entende em 2 minutos.
 
 ## Onde está cada coisa
 - **Mapa do planejamento:** issue #1. Comece por ela.
@@ -32,7 +32,8 @@ Reinhold é o antigo "Sledger v2": a base de código aberto de um kit de seguran
 - **Fora da v2:**
   - autocustódia e ferramentas do Ian Coleman;
   - nó próprio de Bitcoin;
-  - rastreio, análise de meme coin e etiquetas;
+  - análise de meme coin;
+  - API hospedada, app nativo e extensão do navegador;
   - DuckDB e MySQL;
   - produto pago;
   - lançar qualquer token.
