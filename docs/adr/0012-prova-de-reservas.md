@@ -47,3 +47,5 @@ Sobre a série, a mesma emenda acrescenta:
 - O primeiro pacote declara que não tem anterior. Isso mostra o corte feito por um terceiro. Contra o dono não basta: com as chaves, ele pode assinar um segundo primeiro pacote (ADR 0027, item 3).
 - A melhoria 3 promete demais. Trocar uma prova antiga só aparece se a original, ou uma posterior que aponte para ela, estiver na união. Se o dono a apagar da publicação, só percebe quem a guardou ou guardou uma posterior.
 - O hash de um pacote cobre todos os campos do conteúdo, inclusive a ponta e o "hash do anterior"; os passos do ADR 0027 dependem disso. Só fica em aberto se as assinaturas entram. O argumento contra: assinar de novo o mesmo conteúdo daria outro hash e pareceria uma troca.
+
+Emenda proposta no [ADR 0031](0031-divisao-do-saldo-e-saidas.md) (22/12/2026), ainda não aprovada: como dividir o saldo em folhas, o carimbo do pacote e a frequência da prova depois da Res. BCB 629/2026.

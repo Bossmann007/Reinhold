@@ -58,3 +58,5 @@ Nenhuma das três trava as etiquetas e o mapa. Falta só o `Approved:` do Enzo n
 - Manter o ledger primeiro, porque o Enzo quer a ferramenta de consulta antes e aceitou o atraso da prova de reservas.
 - Fazer as duas frentes em paralelo, pelo motivo que o ADR 0024 já registrou: divide o tempo de uma pessoa só.
 - Publicar as listas já juntas no repositório, por causa da licença incerta, do tamanho e porque uma cópia velha continua mostrando sanção que já saiu da lista. Um sinal disso: em 22/12/2026, 93 endereços de sanção do GraphSense não estavam mais na [cópia da lista da OFAC mantida por 0xB10C](https://github.com/0xB10C/ofac-sanctioned-digital-currency-addresses/tree/lists), 37 deles também no pacote do Tornado Cash.
+
+Emenda proposta no [ADR 0032](0032-base-autocustodia-local.md) (22/12/2026), ainda não aprovada: a autocustódia local passa a ser a base, e as etiquetas e o mapa vêm depois dela.
