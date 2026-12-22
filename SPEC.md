@@ -218,8 +218,8 @@ O `node:sqlite` ainda é [experimental no Node 22](https://github.com/nodejs/nod
 | ZIP com o mesmo nome e outro tamanho ou `Last-Modified` | Baixa de novo |
 | 404 em todos, queda no meio, tempo esgotado ou HTML no lugar da lista | Mantém a antiga, se ela confere, e sai com 2 |
 | Busca durante um `baixar`; dois `baixar` juntos; processo morto antes da troca | A busca vê uma versão inteira, a velha ou a nova |
-| Lista com queda de 21%; de 13% | Mantém a antiga e sai com 2; aceita |
-| `~/.reinhold` ou a pasta de etiquetas é um atalho | Recusa e não escreve no destino |
+| Lista com queda de 21%; a mesma com `--aceitar-queda`; queda de 13% | Mantém a antiga e sai com 2; aceita; aceita |
+| `~/.reinhold` ou a pasta de etiquetas é um atalho; `umask` aberta | Recusa e não escreve no destino; as permissões continuam 0700 e 0600 |
 | Link ou redirecionamento para outro servidor, outro bucket ou HTTP | Recusa |
 | ZIP com dois arquivos, contagem falsa, cifra, ZIP64, CRC errado, corte, bytes sobrando ou cabeçalhos que se contradizem | Recusa |
 | ZIP, página ou XML que passa do limite, inclusive com tamanho declarado falso; linha longa demais | Para no limite e recusa |
