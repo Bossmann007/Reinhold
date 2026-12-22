@@ -62,6 +62,8 @@ A IN e o manual não respondem, ou eu não achei. O programa mostra a escolha fe
 | Mês incompleto perto do prazo: declarar o que está pronto e retificar depois evita a multa (art. 15, parágrafo único)? | O resumo INCOMPLETO mostra esse caminho, e a pessoa decide |
 | Arquivo e formulário online no mesmo mês: um soma ou substitui o outro? O manual diz que a transmissão é única para todos os arquivos do período (item 2.2.1) | Avisa da dúvida quando há operação fora do arquivo |
 | Pagar alguém que usa carteira própria é `0450` com código 3 ou `0650`? | `0450`, pela resposta da pessoa |
+| Corretora de fora que atua no Brasil também declara (art. 5º, § 1º). Isso dispensa a pessoa? | Não supõe dispensa: continua estrangeira e conta na soma |
+| Data e valor da perda de acesso, quando a pessoa não sabe o dia | Avisa e deixa para o formulário online |
 | CNPJ com letras num campo que o manual descreve como número | Aceita no registro, e a operação fica fora do arquivo |
 | Recebimento de carteira própria não cadastrada | Fora do arquivo: declarar é na saída. A tela pede para cadastrar |
 | Compra de bem ou serviço é código 3 (tabela 2.5.4) ou 4 (exemplo do item 6.6)? Vale também para os meses de julho a novembro de 2026? O manual 2.0 é de dezembro | 3, pela tabela corrigida |
