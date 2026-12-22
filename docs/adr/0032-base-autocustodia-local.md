@@ -44,7 +44,7 @@ Três partes, para uma pessoa comum:
 | Etiquetas e mapa | Local; web só com listas que podemos publicar | Depois da base |
 | Custodiante e prova de reservas | Na máquina da custodiante; o verificador é web | Depois |
 | Museu dos golpes | Web | Depois |
-| Risco quântico, caso do advogado, alertas, painel e meme coin | A decidir | Sem fatia |
+| Risco quântico, demonstração para advogados (com caso inventado), alertas, painel e meme coin | A decidir | Sem fatia |
 
 "Web" aqui é página estática. Etiqueta de corretora continua sem ser republicada (ADR 0030), por isso o buscador completo não vira site.
 
@@ -57,7 +57,10 @@ A IN e o manual não respondem, ou eu não achei. O programa mostra a escolha fe
 | Transferência entre carteiras da própria pessoa conta para os R$ 35 mil? O art. 6º, VI, lista o envio para carteira sem prestadora e não faz exceção para a própria | Mostra duas somas, com e sem elas, e avisa pela maior |
 | Nesse caso, declara a saída, a entrada ou as duas? | Só a saída (`0650`), com a própria pessoa como destinatário |
 | A taxa de rede entra no campo de taxas? A IN fala em "taxas de serviços" | Deixa o campo vazio e mostra o valor ao lado |
-| Saque ou depósito em corretora brasileira | A corretora informa. A pessoa marca, e a operação fica fora da soma |
+| Saque ou depósito em corretora brasileira | A corretora informa. A pessoa marca, a operação fica fora da soma, e o valor aparece ao lado dela |
+| Recebimento de carteira própria não cadastrada | Fora do arquivo: declarar é na saída. A tela pede para cadastrar |
+| Compra de bem ou serviço é código 3 (tabela 2.5.4) ou 4 (exemplo do item 6.6)? Vale também para os meses de julho a novembro de 2026? O manual 2.0 é de dezembro | 3, pela tabela corrigida |
+| O arquivo da pessoa leva registro de abertura e de encerramento? A parte geral do manual os pede, e o capítulo 6 não os lista | Segue o capítulo 6 |
 | Recebimento de desconhecido: o leiaute exige nome e documento de quem enviou | A operação trava o arquivo até a pessoa preencher ou tirá-la de propósito, com aviso |
 | 31 de dezembro conta como dia útil? | Na dúvida, usa o dia anterior |
 
@@ -66,12 +69,14 @@ A IN e o manual não respondem, ou eu não achei. O programa mostra a escolha fe
 | ADR | Situação |
 |---|---|
 | 0002 | Mantido. A frase-semente só existe na página de chaves |
-| 0003, 0026 | **Emendados** só pelo aviso por e-mail, quando a fatia 4 for aprovada |
+| 0003 | **Emendado** só pelo aviso por e-mail, quando a fatia 4 for aprovada |
+| 0004 | Mantido: o motor continua neutro. O registro da pessoa vem antes dele e não o usa |
+| 0026 | **Emendado:** "a v2 não toca em chave" deixa de valer com a fatia 2, e o aviso por e-mail entra com a fatia 4 |
 | 0010 | Mantido: valor exato, em satoshi. O Bitcoin tem 8 casas e a DeCripto aceita 10, então nada é arredondado |
 | 0001, 0015 | A primeira release passa a ser a da base, e a demonstração da custodiante vem depois. O atestado de build continua; o pacote da prova de reservas entra na release da fatia 14 |
 | 0018 | **Emendado:** entra uma página local para o registro, além da linha de comando; a primeira release abre com dois cliques, não só do repositório clonado; e o aviso por e-mail precisa de servidor |
 | 0023 | O ADR que ele exige para as ferramentas do Ian Coleman é o [0033](0033-ferramentas-do-ian-coleman.md) |
-| 0024, 0030 | **Emendados:** a autocustódia passa para a frente, e etiquetas e mapa vêm depois. O que eles decidem sobre etiquetas continua |
+| 0024, 0030 | **Emendados:** a autocustódia passa para a frente, e etiquetas e mapa vêm depois. O que eles decidem sobre etiquetas continua. As condições do 0024 para começar o produto (v2 entregue e arquitetura do app decidida) deixam de valer para a base, como já deixaram para etiquetas e mapa |
 | 0031 | Ajustado: a DeCripto da pessoa passa a ser a fatia 1. As decisões da custodiante não mudam |
 
 ## Riscos assumidos
@@ -95,7 +100,7 @@ Lidas em 22/12/2026: [IN RFB 2.291/2025, texto do DOU](https://static.poder360.c
 
 ## Se for aprovado
 
-- Os ADRs 0018, 0024 e 0030 ganham a linha "Emendado por". O 0003 e o 0026, só com a fatia 4.
+- Os ADRs 0001, 0015, 0018, 0024 e 0030 ganham a linha "Emendado por". O 0026, com a fatia 2 e a 4; o 0003, só com a fatia 4.
 - O `CLAUDE.md` tira a autocustódia de "Fora da v2", troca "nenhuma chave ou fundo real" por uma regra que valha só para o repositório e os testes, e muda a descrição do projeto; o `README.md` acompanha.
 - O ADR 0025 diz "primeira fatia" onde agora é a fatia 6: ganha a nota.
 - Entram no `CONTEXT.md`: Registro, Operação da declaração, Declaração e Aviso. "Operação" sozinha continua fora como sinônimo de Transação.

@@ -57,11 +57,12 @@ O SLIP39 não divide uma frase BIP39. Ele divide outro segredo, e juntar as part
 | A semente de 64 bytes | 59 | `bc1qcr8te4…` |
 
 Por isso, a página não oferece dividir uma frase que já existe. Ela cria uma carteira nova, em que as partes são o backup, e diz que só volta em carteira que aceita SLIP39. Condições para entrar na fatia 2:
-- sorteio criptográfico nas partes, com teste próprio, e revisão independente da divisão;
-- antes de mostrar o primeiro endereço, a pessoa junta as partes e a página confere que deu a mesma carteira;
+- sorteio só com `crypto.getRandomValues`, que falha se faltar. Teste não prova que um sorteio é bom: o revisor confere no código;
+- antes de mostrar o primeiro endereço, a pessoa digita **cada** parte ao menos uma vez, e a página confere que deu a mesma carteira. Em 2 de 3, juntar duas não confere a terceira;
+- aviso de que perder partes demais (em 2 de 3, duas) perde a carteira, e de que partes guardadas juntas não protegem;
 - aviso de que senha errada no SLIP39 não dá erro: abre outra carteira.
 
-Se alguma falhar, a divisão sai da primeira release, e o Enzo é avisado.
+Quem revisa a divisão decide se as condições passaram. Sem o parecer por escrito, ela fica fora da primeira release, e o Enzo é avisado.
 
 ### Fora por enquanto
 
@@ -84,22 +85,23 @@ O passo 3 é manual de propósito: a página de chaves não fala com o registro 
 ## Segurança da página de chaves
 
 - **Um arquivo HTML só,** que abre com dois cliques e sem internet, como o original. O navegador bloqueia módulos em `file://` (ADR 0018), por isso esta página tem uma etapa que junta tudo num arquivo.
-- **Política de conteúdo:** bloqueia script, imagem e envio para fora, e um teste confere. Ela **não** bloqueia navegar para outro endereço, WebRTC nem consulta de DNS. O código não usa nenhum dos três, e o teste cobre `location`, `window.open`, link e WebRTC. Contra código adulterado, a proteção é o computador desconectado.
+- **Política de conteúdo:** bloqueia script, imagem e envio para fora, inclusive formulário (`form-action 'none'`, que o `default-src` não cobre), e um teste confere. Ela **não** bloqueia navegar para outro endereço, WebRTC nem consulta de DNS. O código não usa nenhum dos três, e o teste cobre `location`, `window.open`, link e WebRTC. Desconectar o computador impede o envio enquanto durar, mas não protege contra frase que o ladrão já conhece. Por isso, a tela pede para fechar o navegador inteiro antes de religar a internet e não reabrir a página conectado.
 - **A página não grava nada de propósito:** sem `localStorage`, cookie ou log. Fechar não garante apagar: memória, arquivo de troca, restauração de sessão, corretor ortográfico e área de transferência podem guardar cópia. Os campos desligam o corretor e o preenchimento automático, e não há botão de copiar a frase.
-- **Sorteio só do navegador** (`crypto.getRandomValues`) ou de dados físicos. Sem ele, a página recusa criar. Com dado de 6 faces, o mínimo é 50 lançamentos para 12 palavras e 100 para 24; com menos, recusa.
-- **Avisos em toda tela que recebe ou mostra segredo,** não só ao criar: baixar, desligar a internet, abrir, anotar no papel, nunca fotografar. Para valor alto, a recomendação é carteira física.
+- **Sorteio só do navegador** (`crypto.getRandomValues`) ou de dados físicos. Sem ele, a página recusa criar. Com dado de 6 faces, o mínimo é 50 lançamentos para 12 palavras e 100 para 24; com menos, recusa. A regra que transforma os lançamentos em frase é definida e publicada antes da fatia 2, para outra ferramenta chegar à mesma frase.
+- **Avisos antes de toda tela que recebe ou mostra segredo,** não só ao criar: baixar, desligar a internet, abrir, anotar no papel, nunca fotografar. Para valor alto, a recomendação é carteira física.
 - **Arquivo trocado é a maior ameaça.** Uma cópia falsa rouba mesmo sem internet no momento, porque pode gerar frases que o ladrão já conhece. Essa discussão existe no projeto original ([issue 560](https://github.com/iancoleman/bip39/issues/560)). A resposta é o atestado de build e o SHA-256 da release (ADR 0015).
-  - A conferência é ensinada fora da página, no README e na release, com um passo sem terminal para cada sistema. Uma página falsa ensinaria errado.
+  - A conferência é ensinada fora da página, no README e na release, porque uma página falsa ensinaria errado. A página só lembra de conferir, sem dizer que está íntegra.
+  - O passo sem terminal precisa ser provado no Windows, no macOS e no Linux antes de prometido. **Se não existir, a página de chaves inteira fica fora da release.**
   - O SHA-256 não protege se a conta do projeto for tomada, porque muda junto.
-  - Quem não conferiu não deve criar aqui carteira com valor: use carteira física, ou dados físicos com a mesma frase recalculada em outra ferramenta.
+  - Quem não conferiu o arquivo não deve criar aqui carteira com valor **nem digitar frase que já guarda valor**. Para criar: use carteira física, ou dados físicos com a mesma frase recalculada em outra ferramenta.
 - **Alerta do sistema:** pacote sem assinatura pode fazer o sistema avisar, e ensinar a pessoa a ignorar avisos é ruim. Assinar ou não é decidido antes da fatia 3.
-- **Revisão de segurança independente** antes da primeira release com esta página.
+- **Revisão de segurança independente** antes da primeira release com esta página, por quem não escreveu o código. Cobre sorteio, derivação, divisão, montagem do arquivo e política de conteúdo. O parecer vale para o SHA-256 do HTML final, e qualquer mudança pede outro. O ADR 0015 não conta revisão por agente como revisão humana: a recomendação é uma pessoa de fora, e o Enzo decide na aprovação da fatia 2.
 
 **Limites declarados:** um vírus na máquina vê o que a pessoa digita; o JavaScript não garante apagar a frase da memória; e extensão do navegador pode ler a página.
 
 ## Ordem
 
-As chaves passam da quarta para a **segunda** fatia, antes da primeira release. Assim, a primeira versão que alguém baixa já tem as ferramentas. O registro e a declaração continuam em primeiro, porque não tocam em chave e já servem a quem tem carteira.
+As chaves são a **segunda** fatia, antes da primeira release. Assim, a primeira versão que alguém baixa já tem as ferramentas. O registro e a declaração continuam em primeiro, porque não tocam em chave e já servem a quem tem carteira.
 
 ## Rejeitados
 
