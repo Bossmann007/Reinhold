@@ -25,7 +25,7 @@ O foco está nas duas primeiras. A transparência continua a linha do trabalho d
   - verificador do cliente publicado (ADR 0018);
   - README no modelo da #11, aprovado no teste dos 2 minutos;
 - a arquitetura do app decidida (#36);
-- a busca da marca no INPI (ADR 0008) e a leitura da regra da universidade sobre trabalho de aluno, as duas feitas à mão.
+- a busca da marca no INPI (ADR 0008), feita em 21/12/2026 (resultado e limite no ADR 0030).
 
 **Nunca entra, nem depois:**
 1. Lançar token (ADR 0001).
@@ -52,4 +52,4 @@ Consequências:
 - A arquitetura (nativo e navegador, sem Tauri nem Electron) espera a #36.
 - O Enzo pediu para ver o "Rune". A que ele se refere é uma pergunta para ele: se for o protocolo Runes de tokens no Bitcoin, entra na análise de meme coin, e criar um token Runes cai no item 1 da lista acima. A #36 também olha o tema.
 
-Emendado pelo [ADR 0030](0030-etiquetas-e-mapa-antes-do-ledger.md) (21/12/2026): o buscador de etiquetas e o mapa de rastreio passam para a v2, antes do ledger. Para os dois, deixam de valer as condições "a v2 entregue" e "a arquitetura do app decidida". Se a busca da marca e a leitura da regra da universidade travam também o código aberto é pergunta em aberto no ADR 0030; até a resposta, travam. O rejeitado "começar o produto em paralelo com a v2" continua: as frentes são feitas uma de cada vez, em outra ordem.
+Emendado pelo [ADR 0030](0030-etiquetas-e-mapa-antes-do-ledger.md) (21/12/2026): o buscador de etiquetas e o mapa de rastreio passam para a v2, antes do ledger. Para os dois, deixam de valer as condições "a v2 entregue" e "a arquitetura do app decidida". A busca da marca foi feita, e a leitura da regra da universidade deixou de ser condição, para estas entregas e para o resto, por decisão do Enzo. Nenhuma das três condições trava as etiquetas. O rejeitado "começar o produto em paralelo com a v2" continua: as frentes são feitas uma de cada vez, em outra ordem.

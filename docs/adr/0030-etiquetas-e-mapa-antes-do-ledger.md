@@ -12,6 +12,10 @@ O [`SPEC.md`](../../SPEC.md) divide isso em fatias. Nenhum código começa sem a
 **O Reinhold publica importadores, não as listas.** Cada pessoa baixa cada lista direto da origem, e a consulta roda só na máquina dela.
 - O repositório não redistribui dado de licença incerta nem arquivo grande.
 - Isso reduz o problema de direito sobre os dados, mas não o resolve: os termos de quem publica também podem limitar quem baixa e usa. Cada fonte só entra com a licença ou os termos lidos e registrados.
+- **O Reinhold nunca publica a lista de uma corretora nem um pedaço dela**, nem em teste, exemplo, issue ou PR. Os testes usam listas inventadas.
+- **OKX.** A cláusula 8 dos [termos de uso](https://www.okx.com/help/terms-of-service) (versão em português, lida pelo Enzo em 21/12/2026) proíbe a quem usa a plataforma copiar, distribuir, publicar ou criar obra derivada dos "produtos e Serviços". A mesma empresa oferece o arquivo para baixar e conferir, na [página da prova de reservas](https://www.okx.com/en-sg/proof-of-reserves/download).
+  - A leitura do projeto, que não é parecer jurídico: baixar e consultar na própria máquina é o uso que ela convida; redistribuir a lista ou uma base derivada, não.
+  - O risco que sobra: "copiar" e "obra derivada", lidos ao pé da letra, poderiam alcançar até o índice local.
 - A base própria sob ODbL (ADR 0025) e os arquivos assinados pelo projeto (ADR 0026) continuam decididos, para quando o Reinhold publicar etiquetas dele. Nestas entregas ele não publica nenhuma.
 
 **Pessoas.** As regras do ADR 0025 valem também para o que é importado:
@@ -24,23 +28,20 @@ O [`SPEC.md`](../../SPEC.md) divide isso em fatias. Nenhum código começa sem a
 | Onde | O que dizia | O que passa a valer |
 |---|---|---|
 | ADR 0001 | A demonstração começa pela custodiante; primeiro a base, depois as funcionalidades | A primeira demonstração é o buscador de etiquetas |
-| ADR 0024 | "Nada daqui entra na v2"; nenhum código antes de três condições | Etiquetas e rastreio entram na v2. "v2 entregue" e "arquitetura do app" deixam de travar essas duas entregas e continuam valendo para o resto do produto. A terceira condição está em aberto, abaixo |
+| ADR 0024 | "Nada daqui entra na v2"; nenhum código antes de três condições | Etiquetas e rastreio entram na v2. "v2 entregue" e "arquitetura do app" deixam de travar essas duas entregas e continuam valendo para o resto do produto. A terceira condição está resolvida, abaixo |
 | ADR 0025 | Vale para o produto, não para a v2 | As regras de prova e de pessoas valem já. A licença ODbL espera a primeira base publicada |
 | ADR 0026 | Vale para o produto; arquivos assinados são a fonte única | A consulta local vale já. Na v2, a fonte é a lista baixada da origem |
 | `CLAUDE.md` | Rastreio e etiquetas na lista "Fora da v2" | Saem da lista; a análise de meme coin fica |
 
 **Continua fora:** análise de meme coin, API hospedada, app nativo, extensão do navegador, produto pago, token e tudo de "Nunca entra, nem depois" (ADR 0024).
 
-## Em aberto, para o Enzo responder
+## As condições do ADR 0024
 
-**A busca da marca no INPI e a leitura da regra da universidade travam o código aberto ou só o produto pago?** O ADR 0024 as exige antes de "nenhum código do produto", e etiquetas eram produto. Já o ADR 0008 e o `CLAUDE.md` exigem a busca só antes do produto pago.
+Nenhuma das três trava as etiquetas e o mapa. Falta só o `Approved:` do Enzo no `SPEC.md`.
 
-- **Opção A: travam o código aberto.** Nenhuma fatia começa antes das duas. É mais seguro contra trocar de nome depois ou descobrir uma regra sobre titularidade. O custo é que tudo espera duas tarefas que só podem ser feitas à mão.
-- **Opção B: travam só o produto pago.** O código aberto começa com o `Approved:`. O risco é ter de trocar o nome com código já publicado, ou descobrir tarde uma regra da universidade.
-
-**Recomendação do agente: B.** O nome e os ADRs já são públicos, então segurar o código não desfaz essa exposição. O buscador também não usa nenhuma regra do curso. Como a titularidade pesa mais no ledger, que usa o curso como fonte de regras (ADR 0022), vale ler a regra da universidade antes da primeira fatia dele. Isso não é aconselhamento jurídico.
-
-Até a resposta, vale o texto do ADR 0024, que é a opção A.
+- **v2 entregue e arquitetura do app:** não se aplicam a estas duas entregas.
+- **Regra da universidade:** por decisão do Enzo em 21/12/2026, a leitura deixa de ser condição, para este código e para o resto.
+- **Marca no INPI:** busca feita em 21/12/2026 na consulta pública (`busca.inpi.gov.br`, sem login, pesquisa radical, todas as classes). "Reinhold" tem 2 processos: um arquivado definitivamente, na classe 41, e um indeferido, na classe 25. Nenhum está nas classes de software (9 e 42) nem na de finanças (36). O limite: isso não é parecer de marca, e a busca se repete antes de qualquer produto pago (ADR 0008).
 
 ## Consequências
 
