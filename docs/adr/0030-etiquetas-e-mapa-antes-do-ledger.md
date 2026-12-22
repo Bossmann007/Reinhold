@@ -14,7 +14,7 @@ O [`SPEC.md`](../../SPEC.md) divide isso em fatias. Nenhum código começa sem a
 - Isso reduz o problema de direito sobre os dados, mas não o resolve: os termos de quem publica também podem limitar quem baixa e usa. Cada fonte só entra com a licença ou os termos lidos e registrados.
 - **O Reinhold nunca publica a lista de uma corretora nem um pedaço dela**, nem em teste, exemplo, issue ou PR. Os testes usam listas inventadas.
 - **OKX.** A cláusula 8 dos [termos de uso](https://www.okx.com/help/terms-of-service) (versão em português, lida em 21/12/2026 por quem pediu este ADR) proíbe a quem usa a plataforma copiar, distribuir, publicar ou criar obra derivada dos "produtos e Serviços". A mesma empresa oferece o arquivo para baixar e conferir, na [página da prova de reservas](https://www.okx.com/en-sg/proof-of-reserves/download).
-  - Os termos mudam por país e por data. A data da versão em português não foi anotada. A cláusula 9.4 da versão global, em inglês, proíbe uso comercial da plataforma e dos Serviços sem autorização; ela foi vista só em resultado de busca, e a data dessa versão (16/12/2026, segundo um revisor) não foi verificada. Ler a versão que vale para o Brasil antes de qualquer uso pago.
+  - Os termos mudam por país e por data. A data da versão em português não foi anotada. A cláusula 9.4 da versão em inglês, atualizada em 16/12/2026 e lida na página por um revisor, proíbe uso comercial da plataforma e dos Serviços sem autorização. Ler a versão que vale para o Brasil antes de qualquer uso pago.
   - A leitura do projeto, que não é parecer jurídico: baixar e consultar na própria máquina é o uso que ela convida; redistribuir a lista ou uma base derivada, não.
   - O risco que sobra: "copiar" e "obra derivada", lidos ao pé da letra, poderiam alcançar até o índice local.
 - A base própria sob ODbL (ADR 0025) e os arquivos assinados pelo projeto (ADR 0026) continuam decididos, para quando o Reinhold publicar etiquetas dele. Nestas entregas ele não publica nenhuma.
@@ -22,7 +22,7 @@ O [`SPEC.md`](../../SPEC.md) divide isso em fatias. Nenhum código começa sem a
 **Pessoas.** As regras do ADR 0025 valem também para o que é importado:
 - O importador pula o que marca pessoa sem decisão oficial. O caso concreto é o pacote `Alt-Right.yaml` do GraphSense: 517 endereços marcados por posição política, que é dado sensível na LGPD quando ligado a uma pessoa natural ([art. 5º, II](https://github.com/Kyll-afk/leis-digitais-br/blob/d488f8e/references/leis/01-protecao-de-dados/lei-13709-2018-08-14.md)).
 - Uma lista de reservas pode trazer endereços de depósito de clientes. A etiqueta diz quem publicou a lista e nunca que o endereço "é de" alguém.
-- A pesquisa legal sobre pessoas, exigida pelo ADR 0025, continua obrigatória antes da primeira etiqueta com nome de pessoa. Por isso, a etiqueta de sanção não importa nem mostra o nome, embora a lista oficial o traga.
+- **Proposta, que só vale com o `Approved:` do Enzo no `SPEC.md`:** a pesquisa legal do ADR 0025 passa a ser exigida antes da primeira etiqueta com nome de pessoa; a de sanção sem nome pode sair antes. Até lá, vale o ADR 0025, que a exige antes de qualquer etiqueta de pessoa. O ponto é concreto: 364 dos 889 endereços de Bitcoin e Tron da OFAC são de registros de pessoas (medido em 22/12/2026 por um revisor). Por isso, a etiqueta de sanção não importa nem mostra o nome, embora a lista oficial o traga.
 
 ## O que este ADR emenda
 
