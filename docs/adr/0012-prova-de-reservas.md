@@ -41,4 +41,9 @@ Rejeitados:
 
 Consequências: a demonstração não é custódia real e não usa o nome reservado às prestadoras de serviços de ativos virtuais. O carimbo de tempo e a prova de conhecimento zero ficam como evolução. A troca de algoritmo é possível porque cada assinatura e cada hash dizem qual algoritmo usaram.
 
-Emendado pelos ADRs [0027](0027-formato-da-cadeia.md) e [0028](0028-deposito-desfeito-pela-blockchain.md) (21/12/2026): depósito ainda sem confirmações não deixa a prova do lado conservador: ele aumenta a sobra on-chain e pode esconder uma falta. A ponta e os saldos do pacote são lidos no mesmo instante, numa transação só de leitura em `REPEATABLE READ`. Quem confere a cadeia usa as pontas de todos os pacotes da série.
+Emendado pelos ADRs [0027](0027-formato-da-cadeia.md) e [0028](0028-deposito-desfeito-pela-blockchain.md) (21/12/2026): depósito ainda sem confirmações não deixa a prova do lado conservador: ele aumenta a sobra on-chain e pode esconder uma falta. A ponta e os saldos do pacote são lidos no mesmo instante, numa transação só de leitura em `REPEATABLE READ`. Quem confere a cadeia usa as pontas da união de todos os pacotes publicados com os que recebeu ou guardou (ADR 0027, item 3).
+
+Sobre a série, a mesma emenda acrescenta:
+- O primeiro pacote declara que não tem anterior. Isso mostra o corte feito por um terceiro. Contra o dono não basta: com as chaves, ele pode assinar um segundo primeiro pacote (ADR 0027, item 3).
+- A melhoria 3 promete demais. Trocar uma prova antiga só aparece se a original, ou uma posterior que aponte para ela, estiver na união. Se o dono a apagar da publicação, só percebe quem a guardou ou guardou uma posterior.
+- O hash de um pacote cobre todos os campos do conteúdo, inclusive a ponta e o "hash do anterior"; os passos do ADR 0027 dependem disso. Só fica em aberto se as assinaturas entram. O argumento contra: assinar de novo o mesmo conteúdo daria outro hash e pareceria uma troca.
