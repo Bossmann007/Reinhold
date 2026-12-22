@@ -23,7 +23,7 @@ Decisão do Enzo, em 21/12/2026, sobre dois pontos que o ADR 0027 deixou em aber
 | `montagem_entrada_comum` | montagem nova sem entrada comum a todas as anteriores |
 | `confirmacao_com_montagem` | confirmação de saque sem montagem |
 
-- **Por que recusar confirmação sem montagem:** uma saída que confirmou foi montada. Se não há registro, o programa pulou um passo, e aceitar deixaria o registro opcional. Se o saque não tem montagem nenhuma, ele não fica preso: a montagem é registrada com atraso, e a confirmação passa. O quando dela mostra o atraso, com o limite do relógio (ADR 0020).
+- **Por que recusar confirmação sem montagem:** uma saída que confirmou foi montada. Se não há registro, o programa pulou um passo, e aceitar deixaria o registro opcional. Se o saque não tem montagem nenhuma, ele não fica preso: a montagem é registrada com atraso (abaixo), e a confirmação passa. O quando dela mostra o atraso, com o limite do relógio (ADR 0020).
 - **Outros códigos:**
   - alterar ou apagar uma montagem é `R0004` e `RH003`;
   - montagem sem entrada, ou com entrada acrescentada depois, é `R0010` e `RH006`;
@@ -38,16 +38,30 @@ Decisão do Enzo, em 21/12/2026, sobre dois pontos que o ADR 0027 deixou em aber
 | antes do COMMIT | nada gravado, nada transmitido | começar de novo |
 | durante o COMMIT, sem resposta | gravada ou não | ler a cadeia antes de repetir; repetir a mesma montagem não faz mal, porque as entradas são as mesmas |
 | depois do COMMIT, antes de transmitir | montagem que talvez nunca tenha saído | montar de novo com uma entrada comum e transmitir; ou gastar uma entrada comum em outra transação e, depois que ela confirmar, liberar |
-| depois de transmitir | saída que pode confirmar | procurar na blockchain quem gastou as entradas e então confirmar ou esperar |
+| depois de transmitir | saída que pode confirmar | procurar na blockchain quem gastou as entradas e então confirmar, com as conferências abaixo, ou esperar |
 
 A queda erra sempre para o lado seguro: o saque fica retido, nunca é liberado cedo demais.
 
-**O que o ledger continua sem ver.** Ele não olha a blockchain. Estas três conferências ficam só no código do cenário, e quem audita pode refazê-las com a cadeia e a blockchain:
-- **Se a entrada foi mesmo gasta**, por uma transação já confirmada. O ledger só guarda a afirmação. Quantas confirmações exigir não está em nenhum ADR. Se uma reorganização desfizer essa transação depois da liberação, a saída antiga volta a poder confirmar, e o cliente fica com o pagamento e o saldo. É limite declarado; se e como corrigir não é decidido aqui.
-- **Se o saque já foi pago.** É o golpe alegado no caso Mt. Gox: a saída confirma com outro txid, e alguém a apresenta como "outra transação". O banco e o verificador aceitam essa liberação. Por isso o código do cenário não libera, com ou sem montagem, se alguma transação que gasta entradas da carteira paga o destino deste saque numa saída que não é a confirmação de outro. Procurar só na transação que gastou a entrada informada não basta: o pagamento pode ter saído por uma montagem não registrada.
-- **Se a saída confirmada é uma das montadas.** O ledger não compara `saida_txid` com as entradas registradas.
+**O que o ledger continua sem ver.** Ele não olha a blockchain. As conferências abaixo ficam só no código do cenário, com o código `R0013` e sem par no banco. O banco e o verificador aceitam o que elas recusam. Quem audita pode refazê-las com a cadeia e a blockchain. Todas olham só transação confirmada; quantas confirmações exigir não está em nenhum ADR.
 
-**Limite declarado: o dono pode montar e transmitir sem registrar**, ou registrar uma montagem e transmitir outra.
+| Antes de | O que confere | Nome |
+|---|---|---|
+| confirmar | a saída informada existe numa transação confirmada | `saida_confirmada` |
+| confirmar | as entradas dessa transação são exatamente as de uma montagem do saque | `saida_montada` |
+| confirmar | a saída paga o destino **deste** saque | `saida_paga_destino` |
+| confirmar | o valor da saída é o `enviado` menos a parte da taxa que cabe ao saque | `saida_valor` |
+| liberar e montar | o saque não tem pagamento solto | `saque_ja_pago` |
+| liberar | a entrada informada foi gasta | `entrada_gasta` |
+| montar | cada entrada existe na blockchain, é da carteira e está livre | `entrada_livre` |
+
+- **Pagamento solto** é uma saída que paga o destino do saque, numa transação que gasta entradas da carteira, e que não é a confirmação de outro saque. A confirmação do outro só conta se passar de novo nas quatro conferências: o banco aceita uma confirmação falsa, então estar gravada não basta. É isso que recusa o golpe alegado no caso Mt. Gox, em que a saída confirma com outro txid e é apresentada como "outra transação". Procurar só na transação que gastou a entrada informada não basta, porque o pagamento pode ter saído sem registro.
+- **Por que conferir a confirmação.** Sem isso, um cliente recebe duas vezes e outro nenhuma: os saques B e C são montados com a mesma entrada, a transação paga B, a saída dela é usada para confirmar C, e B é liberado. A prova de reservas não mostra nada, porque a dívida que some de C é a que volta para B.
+- **Uma saída por saque.** Uma transação pode pagar vários saques, mas cada um tem a sua saída, mesmo quando o destino é o mesmo. Se dois forem pagos numa saída só, a conferência do valor recusa a confirmação, e o pagamento solto recusa a liberação dos dois. Sobra um caso: se o total couber na retenção de um deles, esse pode ser confirmado com o total como `enviado`, porque o ledger não guarda o valor pedido. A custodiante não perde, mas um cliente paga pelos dois.
+- **Livre** quer dizer que nenhuma transação confirmada gastou a entrada. Uma transação ainda não confirmada não conta, e por isso dá para montar de novo com taxa maior.
+- **Registro atrasado.** Se há pagamento solto, a única montagem aceita é a dele, com exatamente as entradas da transação que pagou. Ela serve para confirmar, não para transmitir. A regra da entrada comum continua valendo.
+- **Reorganização.** Se ela desfizer, depois da liberação, a transação que gastou a entrada, a saída antiga volta a poder confirmar, e o cliente fica com o pagamento e o saldo. É limite declarado; se e como corrigir não é decidido aqui.
+
+**Limite declarado: o dono pode montar e transmitir sem registrar**, ou registrar uma montagem e transmitir outra. Enquanto essa transação não confirma, nem o código do cenário a vê, e montar de novo ou liberar pode pagar em dobro.
 
 | Quem | Percebe? |
 |---|---|
@@ -58,8 +72,10 @@ A queda erra sempre para o lado seguro: o saque fica retido, nunca é liberado c
 | Quem tem a cadeia e olha a blockchain | sim, se a saída pagou o destino registrado de um saque aberto ou liberado |
 
 **Limite declarado: um saque pode ficar preso.** A montagem não se apaga, então um registro errado não tem conserto na v2. O valor continua retido e aparece como dívida, o que erra para o lado seguro. Acontece quando:
-- uma entrada comum registrada não existe, ou deixou de existir por reorganização, e nenhuma outra comum pode ser gasta. Para evitar o primeiro caso, o código do cenário confere, antes de gravar, que cada entrada existe na blockchain, está livre e é da carteira;
-- a saída que pagou o cliente não foi registrada e não tem entrada comum com as montagens gravadas. Ela já não pode ser registrada, e o saque não pode ser liberado, porque seria pago em dobro.
+- uma entrada comum registrada não existe, ou deixou de existir por reorganização, e nenhuma outra comum pode ser gasta. A conferência `entrada_livre` evita o primeiro caso;
+- a saída que pagou o cliente não foi registrada e não tem entrada comum com as montagens gravadas. Ela já não pode ser registrada, e o saque não pode ser liberado, porque seria pago em dobro;
+- outro saque com o mesmo destino está nessa situação. O pagamento dele é solto também para este, que não é liberado mesmo com a entrada comum já gasta. Se o outro puder ser registrado com atraso e confirmado, este se solta;
+- dois saques foram pagos numa saída só.
 
 **Outro limite:** gastar uma entrada só para invalidar uma saída custa taxa de rede, e nenhuma forma da v2 registra uma taxa paga pela custodiante (ADR 0011). A carteira no ledger fica maior que a on-chain nesse valor.
 
@@ -67,11 +83,11 @@ A queda erra sempre para o lado seguro: o saque fica retido, nunca é liberado c
 
 **O campo** é `destino`, o último do registro `retencao`, obrigatório. Na cadeia simulada, a forma canônica é `rhsim-` seguido de 40 dígitos hexadecimais minúsculos. O prefixo e o tamanho impedem que um txid, ou um endereço de rede real, seja aceito por engano. Como esses 40 dígitos saem da chave fica para o SPEC. Uma rede nova define a sua forma antes de entrar.
 
-- Fora da forma: `R0009`, e `23514` em `destino_canonico`. Mudar depois: `R0004` e `RH003`; o papel do motor nem tem esse direito.
+- Fora da forma: `R0009`, e `23514` em `destino_canonico`; o txid de uma entrada de montagem fora da forma é o mesmo, em `entrada_canonica`. Mudar depois: `R0004` e `RH003`; o papel do motor nem tem esse direito.
 - O destino faz parte do pedido: a mesma chave com outro destino é recusada (regra D do ADR 0013).
 
 **O que ele não prova.** O campo diz para onde a custodiante registrou que pagaria. Não diz que:
-- **a saída pagou esse endereço.** Quem confere é quem tem a cadeia e olha na blockchain a saída da confirmação. O cliente pode conferir sem o ledger se o próprio endereço recebeu;
+- **a saída pagou esse endereço.** O código do cenário confere antes de confirmar, mas o banco e o verificador não sabem se ele conferiu. Quem tem a cadeia pode olhar na blockchain a saída da confirmação. O cliente pode conferir sem o ledger se o próprio endereço recebeu;
 - **esse é o endereço que o cliente pediu.** O dono pode registrar outro desde o começo. Só o cliente sabe, e só percebe se alguém lhe mostrar o registro. Uma prova disso pediria o pedido assinado pelo cliente, que está fora da v2.
 
 **Quem enxerga:**
@@ -81,23 +97,37 @@ A queda erra sempre para o lado seguro: o saque fica retido, nunca é liberado c
 | Dono e operador | sim |
 | Auditor, que recebe os dados exportados e roda o verificador da cadeia | sim: sem o destino, o hash do elo não pode ser recalculado |
 | Página do cliente | não: ela não recebe a cadeia (ADR 0018) |
-| Pacote publicado da prova de reservas | **não.** Ele leva raízes, totais, altura, ponta e hash do anterior (ADR 0012). A ponta depende do destino, mas é só um hash. Os endereços publicados são os da carteira, não os dos clientes |
+| Quem só tem o pacote publicado da prova de reservas | o destino **não aparece** nele: há raízes, totais, altura, ponta, hash do anterior e os endereços da carteira (ADR 0012). **Mas a ponta não é sigilo:** o elo não leva nada sorteado, e quem conhece ou adivinha o resto dele confirma um palpite de destino |
+| Quem olha a blockchain com os endereços publicados da carteira | sim, o de cada saque pago, com o valor; sem o identificador do cliente nem o número do saque |
+| Backup do banco e exportação | sim, inteiro: quem tem a cópia vê o mesmo que o dono |
+| Log e mensagem de erro | não deveriam. O protótipo repete o valor recusado na mensagem, e o PostgreSQL pode pôr a linha inteira no detalhe do erro. Fica para o SPEC que a recusa não repita o valor |
 
 **Privacidade.** Um endereço ligado a uma pessoa identificável é dado pessoal. O ADR 0025 já parte disso. É uma leitura da definição do art. 5º, I, da LGPD: o `docs/research/legal.md` cita a definição, mas não fala de endereço. O identificador opaco do cliente não resolve sozinho: se a custodiante guarda à parte quem ele é, o dado é pseudonimizado (art. 13, § 4º), e a lei não o lista entre os que deixam de ser pessoais.
 
-**Limite declarado: a cadeia não deixa apagar o destino.** O titular pode pedir eliminação (art. 18), com exceção para obrigação legal ou regulatória (art. 16, I). O `legal.md` não achou texto que resolva o conflito com um registro imutável e marca o ponto como não verificado; este ADR também não o resolve. Na v2 os clientes e os endereços são fictícios. **Ninguém deve pôr dado real antes de isso ser decidido.**
+**Limite declarado: a cadeia não deixa apagar o destino.** Também não deixa corrigir. O `legal.md` registra que o art. 18, III e VI, da LGPD pede correção e eliminação, e que a eliminação não alcança dado guardado por obrigação legal ou regulatória (art. 16, I). Ele não detalha em que casos a eliminação cabe, então este ADR não a trata como direito geral. O `legal.md` não achou texto que resolva o conflito com um registro imutável e marca o ponto como não verificado; este ADR também não o resolve. Na v2 os clientes e os endereços são fictícios. **Ninguém deve pôr dado real antes de isso ser decidido.**
+
+**Se um dado real entrar por engano na demonstração:** parar de gravar, não publicar ponta nova, descartar o banco, as exportações e os backups, e começar outra cadeia. O que já foi publicado não volta: uma ponta que cobre o dado ainda serve para confirmar um palpite. A série nova também não se junta à antiga: com as mesmas chaves, há dois pacotes sem anterior, e com chaves novas, os antigos falham na assinatura (ADR 0027, item 3). Como publicar a série nova fica para o SPEC.
 
 **Em claro ou com compromisso.** A alternativa é pôr no elo só `SHA-256(sal ‖ endereço)`, com um sal sorteado por saque, e guardar o sal e o endereço fora do hash, onde podem ser apagados:
 
 | | Em claro (decidido) | Compromisso com sal |
 |---|---|---|
-| Dono troca o destino | o verificador acusa | acusa, enquanto o sal existir |
-| Dono apaga a evidência | não consegue sem quebrar a cadeia | consegue: apaga o sal e diz que foi um pedido de eliminação |
+| Dono troca o destino | o verificador acusa, até a última ponta publicada | o mesmo, enquanto o sal existir |
+| Dono apaga a evidência | não consegue sem quebrar a cadeia, até a última ponta publicada; depois dela, pode recalcular | consegue: apaga o sal e diz que foi um pedido de eliminação |
 | Pedido de eliminação | não dá para atender | apaga o sal e o endereço, e a cadeia continua batendo |
 | Saque já confirmado | o endereço está no elo | `saida_txid` e `saida_pos` continuam no elo e levam ao mesmo endereço na blockchain |
 | Custo | um campo | dado que pode sumir, contra a regra do ADR 0027 de que toda coluna entra no hash ou é recalculada, e um terceiro resultado no verificador: "destino apagado" |
 
 Para dados reais, em claro é pior na eliminação. Mas o compromisso sozinho só protege saque aberto ou liberado, porque o confirmado, como o depósito, já aponta para a blockchain. **Recomendação:** manter em claro na v2, com dados fictícios, e rever destino, saídas e identificador do cliente juntos antes do primeiro dado real. O custo de adiar é uma versão nova do formato. A escolha é do Enzo; este ADR segue a decisão dele, em claro.
+
+## A definir no SPEC, antes do primeiro código
+
+- Como dividir a taxa de uma transação que paga vários saques. As partes precisam somar a taxa exata, e `saida_valor` depende disso.
+- Quantas confirmações uma transação precisa ter nas conferências do cenário.
+- Como os 40 dígitos do destino saem da chave.
+- O código do cenário só aceitar destino gerado pela cadeia simulada, e o cliente ter uma forma fixa, para um dado real não caber nos dois campos.
+- Mensagem de recusa e log sem o valor recusado.
+- Como publicar uma série nova depois de descartar uma cadeia.
 
 ## Vetor de teste
 
@@ -111,7 +141,7 @@ Continua o do ADR 0027 (item 6), do mesmo operador e com o mesmo ativo. A coluna
 
 ## Evidência
 
-Teste descartável em 22/12/2026, fora do repositório, sobre uma cópia do protótipo do branch `research/formato-da-cadeia`. PostgreSQL 16 e PGlite 0.6.3, Node 22.24, Python 3.13. 53 casos no PostgreSQL e 44 no PGlite, que não tem papéis nem segunda conexão; todos com o resultado esperado. O script não foi publicado.
+Teste descartável em 22/12/2026, fora do repositório, sobre uma cópia do protótipo do branch `research/formato-da-cadeia`. PostgreSQL 16 e PGlite 0.6.3, Node 22.24, Python 3.13. 56 casos no PostgreSQL e 42 no PGlite, que não tem papéis nem segunda conexão, mais 33 das conferências do cenário, com uma blockchain simulada; todos com o resultado esperado. Os scripts não foram publicados.
 
 | Caso | Banco (motor sem conferir nada) | Verificador (dono sem triggers, elo falso com hash certo) |
 |---|---|---|
@@ -126,8 +156,29 @@ Teste descartável em 22/12/2026, fora do repositório, sobre uma cópia do prot
 | destino em maiúsculas, sem prefixo, ou um txid no lugar | `23514` `destino_canonico` (motor: `R0009`) | não testado |
 | elo de anotação vazio, montagem sem entrada, entrada acrescentada depois | `RH006` | não testado |
 | montar e liberar ao mesmo tempo, 2 conexões, 40 rodadas | sempre uma aceita e a outra `RH008` | confere no fim |
-| **limite:** a entrada foi gasta pela própria saída, com outro txid | aceito | confere; só o código do cenário recusou, com uma blockchain simulada |
-| o destino já foi pago por uma saída sem registro, e depois uma entrada comum é gasta | não vê | não vê; o código do cenário recusou. **Par:** aceito quando quem pagou o endereço foi um terceiro |
+| alterar, apagar ou truncar uma montagem | papel do motor `42501`; dono `RH003` | troca de entrada: acusa no hash; apagar: não testado |
+| mesma entrada duas vezes na montagem | `23505` `montagem_entrada_unica` | não testado |
+| montagem de saque que não existe | `23503` `montagem_do_saque` | não testado |
+| txid de entrada fora da forma | `23514` `entrada_canonica` | não testado |
+| a mesma chave do pedido com outro destino | não testado | não testado |
+| **limite:** a entrada foi gasta pela própria saída, com outro txid | aceito | confere |
+| **limite:** confirmar C com a saída que pagou B e liberar B | aceito | confere, e o devido bate com o on-chain |
+
+O código do cenário, sobre a blockchain simulada. O controle é a regra da primeira versão deste ADR, que não conferia a confirmação:
+
+| Caso | Regra atual | Controle ou par |
+|---|---|---|
+| confirmar C com a saída que pagou B | recusa, `saida_paga_destino` | par: confirmar B com ela, aceito |
+| liberar B depois de C ter sido confirmado assim | recusa, `saque_ja_pago` | controle: aceito, pagamento em dobro. Par: B confirmado e C liberado, aceito |
+| B e C com o mesmo destino, pagos numa saída só: confirmar B | recusa, `saida_valor` | par: uma saída para cada um, aceito |
+| idem, liberar C com B confirmado | recusa, `saque_ja_pago` | controle: aceito |
+| confirmar com saída que não existe, com valor que não bate ou com entradas de nenhuma montagem | recusa, `saida_confirmada`, `saida_valor` e `saida_montada` | par: o mesmo do primeiro caso |
+| registrar com atraso o pagamento feito sem registro, e confirmar | aceito | controle: recusado, saque preso |
+| montar de novo um saque já pago sem registro | recusa, `saque_ja_pago` | controle: aceito |
+| montar com entrada gasta em outra coisa, ou que não é da carteira | recusa, `entrada_livre` | par: entrada usada só em transação não confirmada, aceito |
+| liberar C quando B, de mesmo destino, foi pago sem registro | recusa, `saque_ja_pago` | par: B registrado com atraso e confirmado, aceito |
+
+Com duas pontas separadas por um elo e os outros campos conhecidos, um destino entre 200 candidatos foi confirmado em 43 ms.
 
 Os três elos do vetor foram gerados em JavaScript, e o codificador em Python do protótipo, com a mesma extensão, deu os mesmos bytes e hashes. Um agente de revisão, que só leu o texto dos ADRs 0027 e 0029, escreveu outro codificador e chegou aos mesmos oito hashes. Os dois primeiros recusam entradas fora de ordem, repetidas, sem par ou ausentes. Os cinco hashes do ADR 0027 não mudaram.
 
@@ -138,7 +189,7 @@ Os três elos do vetor foram gerados em JavaScript, e o codificador em Python do
 - **Olhar só a última montagem**, porque uma anterior, já transmitida, ainda pode confirmar.
 - **Exigir só que cada par de montagens tenha uma entrada em comum.** `{a,b}`, `{a,c}` e `{b,c}` também não confirmam juntas, mas nenhuma entrada sozinha prova que as três morreram, e a liberação precisaria de uma lista de provas. Com a entrada comum, os campos de `liberacao` não mudam. O custo: se as entradas comuns continuam livres e as outras já foram gastas, é preciso gastar uma comum para liberar.
 - **Aceitar montagem sem entrada comum quando as anteriores já morreram.** O caminho é liberar o saque e abrir outro.
-- **Proibir a mesma entrada em dois saques**, porque uma saída só pode pagar vários saques, e uma entrada pode voltar a ser usada depois de uma liberação.
+- **Proibir a mesma entrada em dois saques**, porque uma transação só pode pagar vários saques, cada um na sua saída, e uma entrada pode voltar a ser usada depois de uma liberação.
 
 ## Consequências
 

@@ -144,7 +144,7 @@ Se um dos passos falhar, o verificador recusa a série inteira. Se todos passare
 
 **Colunas do saque.** O registro de saque guarda o `destino` desde a retenção e ganha as colunas `saida_txid`, `saida_pos`, `entrada_txid`, `entrada_pos` e `gasta_por`, preenchidas no encerramento. A mesma saída não confirma dois saques: `UNIQUE (ativo, saida_txid, saida_pos)`, com o código `R0005`.
 
-**Montagem.** O ledger registra quando a saída de um saque é montada e com quais entradas, e o banco e o verificador conferem a liberação e a confirmação contra isso. As regras, as recusas (`R0012` e `RH008`) e o que o ledger continua sem ver estão no [ADR 0029](0029-montagem-do-saque-e-destino.md).
+**Montagem.** O ledger registra quando a saída de um saque é montada e com quais entradas, e o banco e o verificador conferem a liberação e a confirmação contra isso. As regras, as recusas (`R0012` e `RH008`, e `R0013`, só do código do cenário) e o que o ledger continua sem ver estão no [ADR 0029](0029-montagem-do-saque-e-destino.md).
 
 ## 4. Valor zero é recusado
 
@@ -155,7 +155,7 @@ Códigos novos no catálogo de recusas (ADR 0018):
 | Código | Motor | Banco | Exemplo |
 |---|---|---|---|
 | `R0008` | lançamento de valor zero | `23514` em `lanc_valor_nao_zero` | `0` ou `-0.00` |
-| `R0009` | campo fora da forma canônica | `23514` em `valor_canonico`, `texto_canonico`, `ativo_canonico` ou `saida_canonica` | `1e3`, `NaN`, chave com espaço |
+| `R0009` | campo fora da forma canônica | `23514` em `valor_canonico`, `texto_canonico`, `ativo_canonico`, `saida_canonica`, `destino_canonico` ou `entrada_canonica`; `23505` em `montagem_entrada_unica` | `1e3`, `NaN`, chave com espaço |
 | `R0010` | gravação fora da ponta, ou elo sem conteúdo | `RH006` nos triggers do elo, do saldo e do cadastro; `23505` em `elo_anterior_unico` | segundo elo sobre o mesmo hash anterior |
 | `R0011` | cadastro ou elo não muda | `RH007` nos triggers de elo, primeiro elo, ativo e conta | UPDATE no cliente de uma conta; DELETE ou TRUNCATE nos elos |
 

@@ -15,11 +15,14 @@ Os testes do Reinhold provam que as regras recusam, não só que o caso feliz fu
      - liberar com entrada de outro saque, com entrada sem montagem nenhuma, e com duas montagens quando só uma foi gasta;
      - montar de novo sem entrada comum, montar um saque encerrado e confirmar sem montagem;
      - gravar montagem sem entrada, com entrada repetida ou com entrada acrescentada depois;
-     - trocar o destino ou uma entrada depois de gravados: o banco recusa e, com o trigger desligado, o verificador acusa;
+     - trocar o destino ou uma entrada depois de gravados, ou apagar uma montagem: o banco recusa e, com o trigger desligado, o verificador acusa;
      - gravar um destino fora da forma, e repetir a chave do pedido com outro destino;
      - liberar com a entrada gasta pela própria saída, com outro txid (caso Mt. Gox): só o código do cenário recusa, e o teste diz isso;
-     - liberar um saque que já foi pago por uma saída não registrada: idem;
-     - montar com uma entrada que não existe ou não é da carteira: idem;
+     - confirmar o saque C com a saída que pagou o saque B, montado com a mesma entrada, e depois liberar B: só o código do cenário recusa os dois passos. O par confirma B com essa saída e libera C;
+     - pagar numa saída só dois saques de mesmo destino: só o código do cenário recusa confirmar um e liberar o outro. O par paga cada um na sua saída;
+     - confirmar com saída que não existe, com valor que não bate ou com entradas de nenhuma montagem do saque: idem;
+     - liberar ou montar de novo um saque que já foi pago por uma saída não registrada: idem. O par registra essa saída com atraso e confirma;
+     - montar com uma entrada que não existe, não é da carteira ou já foi gasta em outra coisa: idem. O par usa uma entrada que só está numa transação ainda não confirmada;
      - montar e liberar ao mesmo tempo, com duas conexões, só no PostgreSQL;
    - os saques concorrentes do ADR 0011 rodam com duas conexões, então só no PostgreSQL.
 2. **Museu dos colapsos:** os casos reais de perda de fundos (FTX, Flexcoin com a Poloniex, QuadrigaCX, Mt. Gox e o estouro de valor do Bitcoin em 2010, que é falha de protocolo e não de custodiante) ficam numa pasta cada. A pasta tem um README curto em português e em inglês, com o que aconteceu, a fonte e as regras, além do teste que reproduz o golpe com dados sintéticos e falha se o Reinhold aceitar. Os números de cada caso só entram depois de conferidos na fonte.
