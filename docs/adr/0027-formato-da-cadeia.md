@@ -47,7 +47,7 @@ O hash do elo é `SHA-256(prefixo ‖ cabeçalho ‖ corpo)`, com os 32 bytes in
 | `ativo` | `ativo`, sempre | `confirmacoes` |
 | `conta` | `conta`, sempre | `papel` (`disponivel`, `em_saque` ou `carteira`), `cliente` |
 | `deposito` | `transacao` | `cliente`, `ativo`, `saida_txid`, `saida_pos`, `valor` |
-| `retencao` | `transacao` | `saque`, `cliente`, `ativo`, `retido`, `destino` |
+| `retencao` | `transacao` | `saque`, `cliente`, `ativo`, `retido`, `valor_pedido`, `destino` |
 | `confirmacao` | `transacao` | `saque`, `enviado`, `saida_txid`, `saida_pos` |
 | `liberacao` | `transacao` | `saque`, `entrada_txid`, `entrada_pos`, `gasta_por` |
 | `montagem` | `anotacao` | `saque`, depois `entrada_txid`, `entrada_pos` de cada entrada, uma ou mais |
@@ -58,7 +58,7 @@ Todo campo é obrigatório, com duas exceções, em que o campo some da lista e 
 
 **Forma canônica.** O que está fora dela não vira bytes, não entra no banco e é recusado pelo verificador, que nunca conserta. A única conversão é a do motor na entrada de um valor, antes de tudo isso. As expressões valem para o texto inteiro, sem quebra de linha no fim:
 
-- **Valor** (do lançamento, do depósito, `retido`, `enviado` e teto): decimal sem expoente, sem `+`, sem zero à esquerda, com ponto decimal e sem zero à direita na parte decimal. Zero é só `0`. Expressão: `^(0|-?[1-9][0-9]*|-?(0|[1-9][0-9]*)\.[0-9]*[1-9])$`.
+- **Valor** (do lançamento, do depósito, `retido`, `valor_pedido`, `enviado` e teto): decimal sem expoente, sem `+`, sem zero à esquerda, com ponto decimal e sem zero à direita na parte decimal. Zero é só `0`. Expressão: `^(0|-?[1-9][0-9]*|-?(0|[1-9][0-9]*)\.[0-9]*[1-9])$`.
   - O do lançamento tem sinal e nunca é zero (item 4). Os outros são maiores que zero.
   - O motor recebe valor só como texto, tira os zeros que sobram (`1.50` vira `1.5`, `1.0` vira `1`; isso não é arredondar) e só então confere as casas. Número do JavaScript é recusado.
   - O banco confere com `scale(v) = min_scale(v)`. Isso fecha o ponto que o ADR 0010 deixou aberto.
@@ -69,7 +69,7 @@ Todo campo é obrigatório, com duas exceções, em que o campo some da lista e 
   - **Cada rede tem uma só moeda própria:** para cada `rhsim:N`, no máximo um ativo `slip44`. Por enquanto isso é só regra de texto, sem código de recusa. No protótipo, o motor, o banco e o verificador aceitam `rhsim:1/slip44:0` e `rhsim:1/slip44:60` juntos.
   - **Consequência, declarada:** com os dois cadastrados, a mesma saída on-chain é creditada uma vez em cada um, porque a restrição única inclui o ativo. A recusa entra no catálogo (ADR 0018), com teste de ataque, junto com o primeiro código do cadastro de ativos.
   - **A regra não cobre moeda e token.** A mesma saída em `rhsim:1/slip44:0` e em `rhsim:1/token:7` também é creditada nos dois, porque a unicidade do ADR 0011 vale só dentro do mesmo ativo. O ledger não sabe qual ativo a saída carrega.
-- **Saída e entrada on-chain** (`saida_txid`, `entrada_txid`, `gasta_por`): na cadeia simulada (`rhsim`, ADR 0022), 64 dígitos hexadecimais minúsculos. Sem isso, a mesma saída em maiúsculas passaria pela restrição única e seria creditada de novo. Uma rede nova define antes de entrar a sua forma, também para o destino e para o CAIP-19: um endereço de contrato com maiúsculas e outro sem seriam dois ativos.
+- **Saída e entrada on-chain** (`saida_txid`, `entrada_txid`, `gasta_por`): na cadeia simulada (`rhsim`, ADR 0022), 64 dígitos hexadecimais minúsculos. Sem isso, a mesma saída em maiúsculas passaria pela restrição única e seria creditada de novo. Uma rede nova define antes de entrar a sua forma, também para o destino e para o CAIP-19: um endereço de contrato com maiúsculas e outro sem seriam dois ativos. Uma rede com endereços reais também não entra antes de estar decidido o que fazer com o destino, que a cadeia não deixa apagar (ADR 0029).
 - **Destino do saque** (`destino`): na cadeia simulada, `^rhsim-[0-9a-f]{40}$` (ADR 0029).
 
 Quem decodifica recusa marca de presença diferente de 0 e 1, registro ou campo fora das tabelas e bytes que sobram.
@@ -93,7 +93,7 @@ Cadastro de ativo e de conta viram elos próprios, na mesma cadeia. A montagem d
 | Ativo: casas e teto | O dono sobe o teto depois de gravar um valor que devia ter sido recusado |
 | Ativo: confirmações exigidas | O dono nega que creditava cedo demais |
 | Depósito: saída, valor, cliente | O dono aponta o crédito para outra saída on-chain, ou libera a saída para creditá-la de novo |
-| Retenção: saque, cliente, retido | O dono liga o encerramento a outro saque ou muda o valor retido |
+| Retenção: saque, cliente, retido, valor pedido, destino | O dono liga o encerramento a outro saque ou muda o valor retido |
 | Retenção: destino | O dono paga outro endereço e depois troca o registro, para dizer que o cliente pediu aquele |
 | Montagem: saque e entradas | O dono apaga ou troca a montagem de um saque ainda vivo e justifica a liberação |
 | Confirmação: enviado e saída | O dono aponta para outra saída como se fosse o pagamento do cliente |
@@ -142,9 +142,9 @@ Se um dos passos falhar, o verificador recusa a série inteira. Se todos passare
 - **Total do pacote e ledger.** Nenhum ADR manda comparar o total devido do pacote com a soma dos saldos dos clientes no ledger, na ponta daquele pacote. O ADR 0022 (regra 18) só compara o total com o on-chain e com a soma das folhas. Hoje, um pacote com a ponta certa e um total menor que o do ledger passa no verificador da cadeia.
 - **Altura do bloco.** Nenhum passo exige que ela cresça de um pacote para o outro. O ADR 0012 põe a altura no pacote, mas não diz isso.
 
-**Colunas do saque.** O registro de saque guarda o `destino` desde a retenção e ganha as colunas `saida_txid`, `saida_pos`, `entrada_txid`, `entrada_pos` e `gasta_por`, preenchidas no encerramento. A mesma saída não confirma dois saques: `UNIQUE (ativo, saida_txid, saida_pos)`, com o código `R0005`.
+**Colunas do saque.** O registro de saque guarda o `valor_pedido` e o `destino` desde a retenção e ganha as colunas `saida_txid`, `saida_pos`, `entrada_txid`, `entrada_pos` e `gasta_por`, preenchidas no encerramento. A mesma saída não confirma dois saques: `UNIQUE (ativo, saida_txid, saida_pos)`, com o código `R0005`.
 
-**Montagem.** O ledger registra quando a saída de um saque é montada e com quais entradas, e o banco e o verificador conferem a liberação e a confirmação contra isso. As regras, as recusas (`R0012` e `RH008`, e `R0013`, só do código do cenário) e o que o ledger continua sem ver estão no [ADR 0029](0029-montagem-do-saque-e-destino.md).
+**Montagem.** O ledger registra quando a saída de um saque é montada e com quais entradas, e o banco e o verificador conferem a liberação e a confirmação contra isso. As regras, as recusas (`R0012` e `RH008`; `R0013`, só do código do cenário; e `R0014`, dos valores do saque) e o que o ledger continua sem ver estão no [ADR 0029](0029-montagem-do-saque-e-destino.md).
 
 ## 4. Valor zero é recusado
 
@@ -268,4 +268,4 @@ Origens públicas:
 - Este ADR emenda os ADRs 0009, 0010, 0012, 0013, 0014, 0016, 0017, 0018, 0020 e 0021.
 - Entram no glossário "Elo", "Primeiro elo", "Registro do cenário" e "Forma canônica".
 
-Emendado pelo [ADR 0029](0029-montagem-do-saque-e-destino.md) (21/12/2026): entram o tipo `anotacao`, o registro `montagem` e o campo `destino`, e a exigência de versão nova passa a valer da primeira cadeia gravada por código do produto e guardada. O texto acima já traz a emenda; o protótipo citado na evidência é anterior a ela.
+Emendado pelo [ADR 0029](0029-montagem-do-saque-e-destino.md) (21/12/2026): entram o tipo `anotacao`, o registro `montagem` e os campos `valor_pedido` e `destino`, e a exigência de versão nova passa a valer da primeira cadeia gravada por código do produto e guardada. O texto acima já traz a emenda; o protótipo citado na evidência é anterior a ela.

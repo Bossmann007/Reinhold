@@ -17,4 +17,4 @@ Rejeitados:
 
 Consequências: mais quatro restrições declarativas no banco e quatro testes de ataque. Os números dos casos vêm de imprensa ou de fontes que este ambiente não abriu; precisam ser conferidos antes de aparecer no README.
 
-Emendado pelo [ADR 0029](0029-montagem-do-saque-e-destino.md) (21/12/2026), que substitui a emenda do ADR 0027 à regra B: o ledger registra cada montagem com as entradas dela. O banco e o verificador conferem que a entrada informada na liberação está em todas as montagens do saque. Só o código do cenário confere, olhando a blockchain, se ela foi mesmo gasta, se o saque já não foi pago e se a saída que o confirma paga o destino dele.
+Emendado pelo [ADR 0029](0029-montagem-do-saque-e-destino.md) (21/12/2026), que substitui a emenda do ADR 0027 à regra B: o ledger registra cada montagem com as entradas dela. O banco e o verificador conferem que a entrada informada na liberação está em todas as montagens do saque. Só o código do cenário confere, olhando a blockchain, se ela foi mesmo gasta, se o saque já não foi pago e se a saída que o confirma paga o destino, o ativo e o valor pedido dele.

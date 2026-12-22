@@ -20,6 +20,12 @@ Os testes do Reinhold provam que as regras recusam, não só que o caso feliz fu
      - liberar com a entrada gasta pela própria saída, com outro txid (caso Mt. Gox): só o código do cenário recusa, e o teste diz isso;
      - confirmar o saque C com a saída que pagou o saque B, montado com a mesma entrada, e depois liberar B: só o código do cenário recusa os dois passos. O par confirma B com essa saída e libera C;
      - pagar numa saída só dois saques de mesmo destino: só o código do cenário recusa confirmar um e liberar o outro. O par é uma transação com duas saídas, uma para cada saque;
+     - pagar na mesma transação pedidos de 5 e 8, de mesmo destino, e confirmar o de 8 com a saída de 5: idem. O par confirma cada um com a sua;
+     - confirmar o saque de um ativo com a saída que pagou outro ativo ao mesmo destino: idem. O par é uma transação que paga os dois ativos;
+     - gravar valor pedido zero ou maior que o retido, e confirmar com enviado menor que o valor pedido: o banco recusa e, sem a restrição, o verificador acusa. O par é um pedido de 5, retido 6 e enviado 6;
+     - reter para um endereço que é ou já foi da carteira: só o código do cenário recusa. O par é outro endereço;
+     - liberar com a entrada ainda não gasta, ou com um `gasta_por` que não a gastou: idem. O par é a mesma liberação depois que outra transação a gastou;
+     - repetir o mesmo pedido depois que o destino ganhou um pagamento solto: devolve o resultado original. O par, recusado, é um pedido novo para o mesmo destino;
      - reter para um destino que já recebeu um pagamento que não confirma saque nenhum: idem. Os pares são outro endereço, e o mesmo depois de confirmar o saque antigo;
      - confirmar com saída que não existe, com valor que não bate ou com entradas de nenhuma montagem do saque: idem;
      - liberar ou montar de novo um saque que já foi pago por uma saída não registrada: idem. O par registra essa saída com atraso e confirma;

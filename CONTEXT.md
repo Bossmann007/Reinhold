@@ -176,6 +176,18 @@ _Avoid_: envio, transmissão, broadcast
 O endereço on-chain para onde a custodiante registrou que pagaria um saque. Não prova que a saída pagou esse endereço.
 _Avoid_: endereço do cliente, carteira do cliente
 
+**Valor pedido**:
+Quanto o cliente deve receber no endereço de destino, sem taxa. É gravado na retenção, e a saída que confirma o saque precisa valer exatamente isso.
+_Avoid_: valor do saque, valor enviado, valor retido
+
+**Pagamento solto**:
+Saída da carteira que paga o destino de um saque, no ativo dele, e não é a confirmação conferida de outro saque.
+_Avoid_: pagamento perdido, pagamento órfão
+
+**Registro atrasado**:
+Montagem gravada depois que a transação já confirmou, só para confirmar um saque pago sem registro.
+_Avoid_: montagem retroativa, correção
+
 **Confirmação do saque**:
 Transação que encerra um saque enviado: tira a retenção do saldo em saque, desconta da carteira o valor enviado com a taxa real e devolve a sobra ao saldo disponível.
 _Avoid_: liquidação, baixa

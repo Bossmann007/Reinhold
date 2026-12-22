@@ -77,4 +77,4 @@ Emendado pelo [ADR 0027](0027-formato-da-cadeia.md) (21/12/2026): encerrar um sa
 
 Emendado pelo [ADR 0028](0028-deposito-desfeito-pela-blockchain.md) (21/12/2026): depósito desfeito por reorganização da blockchain também não tem correção na v2; o estorno do ADR 0009 vale para o motor, não para as quatro formas deste ADR.
 
-Emendado pelo [ADR 0029](0029-montagem-do-saque-e-destino.md) (21/12/2026): a montagem não é uma quinta forma, porque não move valor nem mexe em conta. O registro de saque guarda o destino, que não muda, e as montagens seguem a mesma regra: sem UPDATE, DELETE nem TRUNCATE. Confirmação exige montagem, e liberação de saque montado exige uma entrada gasta comum a todas as montagens.
+Emendado pelo [ADR 0029](0029-montagem-do-saque-e-destino.md) (21/12/2026): a montagem não é uma quinta forma, porque não move valor nem mexe em conta. O registro de saque guarda o destino e o valor pedido **p**, que não mudam, com 0 < p ≤ r e e ≥ p, e as montagens seguem a mesma regra: sem UPDATE, DELETE nem TRUNCATE. Confirmação exige montagem, e liberação de saque montado exige uma entrada gasta comum a todas as montagens.
