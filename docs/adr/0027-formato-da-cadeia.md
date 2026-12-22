@@ -114,11 +114,13 @@ Cadastro de ativo e de conta viram elos próprios, na mesma cadeia. Depósito, r
 
 1. **Assinaturas.** Confere as duas de cada pacote recebido, com as duas chaves públicas da custodiante, uma por algoritmo, que vêm do lugar de publicação. Pacote repetido, com o mesmo hash, conta uma vez.
 2. **Nada falta.** Todo pacote apontado como anterior está entre os recebidos.
-3. **Nada sobra.** Não há dois pacotes com o mesmo anterior, nem dois que declarem não ter anterior. Se houver, o verificador mostra os dois: assinados pela mesma custodiante, eles provam a troca.
+3. **Nada sobra.** Não há dois pacotes com o mesmo anterior, nem dois que declarem não ter anterior. Se houver, o verificador mostra os dois: assinados com as mesmas chaves, eles podem provar uma troca. Não provam sempre: um operador honesto com dois ledgers e as mesmas chaves também é recusado aqui. O identificador da cadeia dentro do pacote separaria os dois casos, e fica para o SPEC.
 4. **Um caminho só.** Com isso, resta uma sequência única, que passa por todos os pacotes: do que nenhum outro aponta como anterior até o que declara não ter anterior.
 5. **Pontas.** Lida ao contrário, do pacote mais velho para o mais novo, essa sequência dá a ordem em que as pontas precisam aparecer na cadeia.
 
-Se um dos passos falhar, o verificador recusa a série inteira. Se todos passarem, ele mostra até qual pacote conferiu e o hash do primeiro pacote, para a pessoa comparar com o publicado. Os passos 2 a 4 dependem de o campo "hash do anterior" entrar no hash do próprio pacote (ADR 0012); fora dele, daria para trocar o anterior sem mudar o hash.
+Se um dos passos falhar, o verificador recusa a série inteira. Se todos passarem, ele mostra o hash do último pacote conferido e quantos pacotes a série tem. Os passos dependem de o hash do pacote cobrir todos os campos do conteúdo (ADR 0012). Sem o "hash do anterior", daria para trocar o anterior sem mudar o hash; sem a ponta, dois pacotes com pontas diferentes contariam como repetidos no passo 1.
+
+**Os pacotes sozinhos nunca provam que a história é a original,** porque o dono tem as chaves. O que fecha a história é o hash do último pacote, que depende de todos os anteriores. A pessoa compara esse hash com o do pacote mais novo publicado, e a contagem com o número de pacotes publicados. Enquanto a publicação estiver íntegra, isso mostra o pacote mais novo escondido, a troca no meio e a série refeita. A contagem é necessária: se o dono publicar o pacote trocado sem apagar o antigo, o último hash bate, e só a contagem difere.
 
 Os pacotes vêm do lugar de publicação ou de quem os guardou, nunca só do banco do dono.
 
@@ -129,11 +131,14 @@ Os pacotes vêm do lugar de publicação ou de quem os guardou, nunca só do ban
 - **Falta o pacote mais novo.** O verificador não sabe qual pacote é o mais novo: só sabe qual nenhum outro recebido aponta como anterior. `[P1, P]` passa mesmo que P2 exista.
 - **O dono troca P por outro.** Ele assina um P2 que aponta direto para P1. `[P1, P2]` passa; `[P1, P, P2]` é recusada no passo 3.
 - **O dono assina um segundo primeiro pacote.** É o ataque mais forte: ele reescreve a cadeia desde o começo e assina uma série nova, com um pacote só ou com vários. Sozinha, ela passa inteira. Com qualquer pacote antigo junto, é recusada no passo 2 ou no 3.
-- **Quem percebe:** quem guardou um pacote que ficou fora da história nova, ou quem compara o hash do primeiro pacote com o publicado. O lugar de publicação não basta sozinho, porque o dono também pode apagar a release de lá (`docs/research/proof-of-reserves-publication.md`, item das releases imutáveis).
+- **Quem percebe:** quem guardou um pacote que ficou fora da história nova, ou quem compara o hash do último pacote e a contagem com uma publicação íntegra. O dono também pode apagar a release de lá (`docs/research/proof-of-reserves-publication.md`, item das releases imutáveis). Depois disso, a comparação bate com a história nova, e só percebe quem guardou o pacote que ficou fora.
 - **Só um pacote recebido.** Se ele declara não ter anterior, a série tem um pacote e passa, com os limites acima. Se aponta para um anterior, é recusada no passo 2.
 - **Troca de chave.** Com chaves novas, os pacotes antigos falham no passo 1 e a série inteira é recusada. A v2 não define como trocar de chave.
 
-**A definir no SPEC:** nenhum ADR manda comparar o total devido do pacote com a soma dos saldos dos clientes no ledger, na ponta daquele pacote. O ADR 0022 (regra 18) só compara o total com o on-chain e com a soma das folhas.
+**A definir no SPEC, antes do primeiro código:**
+
+- **Total do pacote e ledger.** Nenhum ADR manda comparar o total devido do pacote com a soma dos saldos dos clientes no ledger, na ponta daquele pacote. O ADR 0022 (regra 18) só compara o total com o on-chain e com a soma das folhas. Hoje, um pacote com a ponta certa e um total menor que o do ledger passa no verificador da cadeia.
+- **Altura do bloco.** Nenhum passo exige que ela cresça de um pacote para o outro. O ADR 0012 põe a altura no pacote, mas não diz isso.
 
 A liberação sem entrada gasta vale só para o saque cuja saída nunca foi montada; nesse caso os três campos somem juntos. O registro de saque ganha as colunas `saida_txid`, `saida_pos`, `entrada_txid`, `entrada_pos` e `gasta_por`, preenchidas no encerramento. A mesma saída não confirma dois saques: `UNIQUE (ativo, saida_txid, saida_pos)`, com o código `R0005`.
 
@@ -211,7 +216,7 @@ Protótipo descartável no branch [`research/formato-da-cadeia`](https://github.
 | idem, troca de cliente da conta | motor `42501`; dono `RH007`; dono com o trigger desligado, acusado no elo da conta; **controle** com só lançamentos no hash, passa |
 | idem, registro alterado pelo dono | depósito (saída, valor, cliente), saque (retido, saída, entrada gasta), ativo (casas, teto, confirmações), quando, operador, chave e identificador: todos acusados; **controle**, todos passam |
 | idem, cadeia recalculada inteira | acusada pela ponta assinada; **controle** aceitando a ponta de dentro do banco, passa |
-| idem, reescreve e assina de novo | o dono troca a saída de um depósito antigo, recalcula tudo, deposita mais e assina P2: com a série P1, P, P2, acusado; **controle** com só a P2, passa; a cadeia honesta que cresceu confere com a série inteira |
+| idem, reescreve e assina de novo | o dono troca a saída de um depósito antigo, recalcula tudo, deposita mais e assina P2: com a lista de pontas P1, P, P2, acusado; **controle** com só a ponta P2, passa; a cadeia honesta que cresceu confere com a série inteira |
 | idem, limite do protótipo | ele recebe a lista de pontas pronta e recusa a lista vazia. Não abre pacote, não confere assinatura e não segue o hash do anterior; essa parte do item 3 ainda não tem teste no branch |
 | idem, chave e CAIP-19 | depósito e retenção sem chave: `R0003` e `RH002`; `slip44:00`: `R0009` e `23514`. **Falta no protótipo:** o erro sem chave sai igual ao de forma errada, sem nome, e não há o par, que é o mesmo pedido com chave sendo aceito. O teste do produto precisa dos dois |
 | `node impasse.mjs`, leitura da prova | gravação no meio da leitura: em `REPEATABLE READ`, o devido lido bate com a ponta lida; **controle** em `READ COMMITTED`, não bate |
