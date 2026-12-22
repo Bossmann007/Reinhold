@@ -110,7 +110,7 @@ Cadastro de ativo e de conta viram elos próprios, na mesma cadeia. Depósito, r
 
 **O verificador recebe todas as pontas da série de provas (ADR 0012), não só a última.** Cada uma precisa aparecer como hash de um elo, na ordem da série; duas provas seguidas podem ter a mesma ponta. Com uma ponta só, este ataque passa: o dono muda um registro antigo, recalcula todos os elos e assina uma ponta nova. A série de pacotes não quebra, porque os pacotes antigos continuam intactos; quem quebra é a ponta antiga, que some da cadeia reescrita. A última ponta pode ser mais antiga que o fim da cadeia, e a proteção vai até o elo dela.
 
-**Como o verificador sabe que a série está completa.** Ele não aceita uma lista de pontas pronta: se P for omitido, `[P1, P2]` passaria. As pontas saem dos próprios pacotes de prova (ADR 0012):
+**De onde vêm as pontas.** O verificador não aceita uma lista de pontas pronta. Ele recebe a **união** de todos os pacotes publicados com os que a pessoa recebeu ou guardou, nunca só os do banco do dono, e segue cinco passos:
 
 1. **Assinaturas.** Confere as duas de cada pacote recebido, com as duas chaves públicas da custodiante, uma por algoritmo, que vêm do lugar de publicação. Pacote repetido, com o mesmo hash, conta uma vez.
 2. **Nada falta.** Todo pacote apontado como anterior está entre os recebidos.
@@ -118,22 +118,17 @@ Cadastro de ativo e de conta viram elos próprios, na mesma cadeia. Depósito, r
 4. **Um caminho só.** Com isso, resta uma sequência única, que passa por todos os pacotes: do que nenhum outro aponta como anterior até o que declara não ter anterior.
 5. **Pontas.** Lida ao contrário, do pacote mais velho para o mais novo, essa sequência dá a ordem em que as pontas precisam aparecer na cadeia.
 
-Se um dos passos falhar, o verificador recusa a série inteira. Se todos passarem, ele mostra o hash do último pacote conferido e quantos pacotes a série tem. Os passos dependem de o hash do pacote cobrir todos os campos do conteúdo (ADR 0012). Sem o "hash do anterior", daria para trocar o anterior sem mudar o hash; sem a ponta, dois pacotes com pontas diferentes contariam como repetidos no passo 1.
+Se um dos passos falhar, o verificador recusa a série inteira. Se todos passarem, ele diz qual foi o último pacote e quantos conferiu, só para informar até onde foi. Os passos dependem de o hash do pacote cobrir todos os campos do conteúdo (ADR 0012): sem o "hash do anterior", daria para trocar o anterior sem mudar o hash; sem a ponta, dois pacotes com pontas diferentes contariam como repetidos.
 
-**Os pacotes sozinhos nunca provam que a história é a original,** porque o dono tem as chaves. O que fecha a história é o hash do último pacote, que depende de todos os anteriores. A pessoa compara esse hash com o do pacote mais novo publicado, e a contagem com o número de pacotes publicados. Enquanto a publicação estiver íntegra, isso mostra o pacote mais novo escondido, a troca no meio e a série refeita. A contagem é necessária: se o dono publicar o pacote trocado sem apagar o antigo, o último hash bate, e só a contagem difere.
+**Por que a união.** O dono tem as chaves, então os pacotes sozinhos nunca provam que a história é a original. Na união, cada pacote original ou entra em conflito com os novos (passo 2 ou 3), ou entra no caminho e a ponta dele é cobrada na cadeia (passo 5).
 
-Os pacotes vêm do lugar de publicação ou de quem os guardou, nunca só do banco do dono.
+**Limites declarados:**
 
-**Série vazia, antes da primeira prova:** o verificador confere a cadeia por dentro e, se nada falhar, responde "coerente por dentro, sem ponta assinada". É um resultado à parte, nunca o mesmo de uma cadeia conferida contra a série, porque o dono pode ter recalculado tudo. Ele também não sabe se ainda não existe prova ou se não lhe entregaram nenhuma, e a mensagem manda conferir no lugar de publicação.
-
-**Limites declarados.** O dono tem as chaves, então pode assinar outra história. O verificador só recusa se receber também um pacote da história antiga:
-
-- **Falta o pacote mais novo.** O verificador não sabe qual pacote é o mais novo: só sabe qual nenhum outro recebido aponta como anterior. `[P1, P]` passa mesmo que P2 exista.
-- **O dono troca P por outro.** Ele assina um P2 que aponta direto para P1. `[P1, P2]` passa; `[P1, P, P2]` é recusada no passo 3.
-- **O dono assina um segundo primeiro pacote.** É o ataque mais forte: ele reescreve a cadeia desde o começo e assina uma série nova, com um pacote só ou com vários. Sozinha, ela passa inteira. Com qualquer pacote antigo junto, é recusada no passo 2 ou no 3.
-- **Quem percebe:** quem guardou um pacote que ficou fora da história nova, ou quem compara o hash do último pacote e a contagem com uma publicação íntegra. O dono também pode apagar a release de lá (`docs/research/proof-of-reserves-publication.md`, item das releases imutáveis). Depois disso, a comparação bate com a história nova, e só percebe quem guardou o pacote que ficou fora.
-- **Só um pacote recebido.** Se ele declara não ter anterior, a série tem um pacote e passa, com os limites acima. Se aponta para um anterior, é recusada no passo 2.
+- **Conjunto menor que o publicado.** É preciso baixar todos os pacotes, não só o mais novo. Quem confere menos não tem essa garantia, e o verificador não sabe o que faltou.
+- **Pacote fora da união.** Se o dono apagou um pacote da publicação, ou nunca o publicou, e ninguém o trouxe, a história nova passa, até uma série refeita desde o primeiro pacote. Uma release imutável não impede que ele a apague (`docs/research/proof-of-reserves-publication.md`). Só percebe quem guardou o pacote que ficou fora, ou quem tem um registro dele fora do controle do dono. O carimbo de tempo, que o ADR 0012 deixa para depois, ajuda só em parte: ele data um pacote que alguém ainda tem, mas não avisa que outro sumiu.
 - **Troca de chave.** Com chaves novas, os pacotes antigos falham no passo 1 e a série inteira é recusada. A v2 não define como trocar de chave.
+
+**Nenhum pacote, antes da primeira prova:** o verificador confere a cadeia por dentro e, se nada falhar, responde "coerente por dentro, sem ponta assinada". É um resultado à parte, nunca o de uma cadeia conferida contra a série. Ele não sabe se ainda não existe prova ou se não lhe entregaram nenhuma, e manda olhar o lugar de publicação.
 
 **A definir no SPEC, antes do primeiro código:**
 
@@ -250,6 +245,7 @@ Origens públicas:
   - Só lançamentos, pelo ataque da #38.
   - Repetir os dados da conta em cada transação, porque uma conta sem movimento ficaria fora do hash.
   - Uma cadeia para o cadastro e outra para as transações, porque seriam duas pontas para assinar, sem ordem entre elas.
+- **Série de provas:** conferir só os pacotes recebidos e comparar o último hash e a contagem com a publicação, porque passa sem apagar nada: publicados P1, P e N2; recebidos P1, N e N2, com N apontando para P1 e N2 para N. O último hash bate, e são três pacotes dos dois lados.
 - **Valor zero:** aceitar e ignorar, porque o elo existiria sem fato contábil.
 
 ## Consequências
@@ -257,7 +253,7 @@ Origens públicas:
 - **Cadastro não muda no formato 1**, nem o teto de um ativo de oferta variável. Mudar exige ADR e versão nova.
 - **Endereços da carteira ficam fora da cadeia** (ADR 0022, regra 23). O cliente os confere no pacote assinado da prova, com a prova de controle (ADR 0012), não no ledger.
 - **O banco não recalcula o hash** (ADR 0009). Se um bug do motor gravar um hash errado, só o verificador mostra, e o elo não tem conserto. Por isso todo teste que grava termina com o verificador.
-- **O que veio depois da última ponta publicada não tem proteção.** O dono pode recalcular esse trecho. O que veio antes só está protegido para quem confere com a série inteira de pontas, com os limites do item 3.
+- **O que veio depois da última ponta publicada não tem proteção.** O dono pode recalcular esse trecho. O que veio antes só está protegido para quem confere com a união dos pacotes, com os limites do item 3.
 - **O endereço de destino de um saque não está em nenhum ADR.** Se o esquema o guardar, ele precisa entrar no registro `retencao` antes do primeiro código, ou pede versão nova. O mesmo vale para o símbolo do ativo, que hoje só aparece na tela.
 - **Transação sem efeito líquido** (`+5` e `-5` na mesma conta de carteira) continua aceita: tem valor diferente de zero e soma zero.
 - Um relógio adiantado por engano fixa o quando de todos os elos seguintes até o relógio real alcançá-lo (regra do maior, ADR 0020).

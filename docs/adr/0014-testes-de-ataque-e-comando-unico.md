@@ -4,9 +4,10 @@ Os testes do Reinhold provam que as regras recusam, não só que o caso feliz fu
 
 1. **Quais regras têm teste de ataque:** todas. Cada regra de um ADR que recusa algo (motor, banco ou cenário) tem pelo menos um teste que tenta quebrá-la, e cada recusa que o banco também confere é atacada duas vezes: uma pelo motor e outra direto no banco, sem passar pelo motor (ADR 0009). O teste só passa se vier a recusa com o código de erro esperado; um erro qualquer, ou nenhum, faz o teste falhar. Fora isso:
    - o verificador recalcula a cadeia no CI e precisa acusar cada adulteração simulada (lançamento trocado, transação apagada, cadeia recalculada inteira com uma ponta nova que não bate com a ponta assinada);
-   - o caso "reescreve e assina de novo" (ADR 0027) é obrigatório: com P1, P e P2 publicados, o dono muda um registro que fica entre a ponta de P1 e a de P, recalcula a cadeia e assina P2', que aponta direto para P1.
+   - o caso "reescreve e assina de novo" (ADR 0027) é obrigatório: com P1 e P publicados, o dono muda um registro que fica entre a ponta de P1 e a de P, recalcula a cadeia e assina P2', que aponta direto para P1.
      - Ataque: `[P1, P, P2']` é recusado, porque P e P2' têm o mesmo anterior (passo 3).
-     - Controle: `[P1, P2']`, com a mesma cadeia, passa. É o limite declarado no ADR 0027.
+     - Controle: `[P1, P2']`, com a mesma cadeia, passa. Isso só acontece quando P não está publicado nem foi guardado por quem confere; é o limite declarado no ADR 0027.
+     - Enchimento: com P1, P e N2 publicados, a pessoa recebe P1, N e N2, com N apontando para P1 e N2 para N. A união `[P1, P, N, N2]` é recusada, porque P e N têm o mesmo anterior (passo 3).
      - Segunda forma: se P2' apontar para P, `[P1, P, P2']` é recusado porque a ponta de P sumiu da cadeia (passo 5). Sem ela, o teste não cobriria a conferência das pontas;
    - as fraudes da prova de reservas do ADR 0012 e os quatro casos do ADR 0013 são testes de ataque;
    - os saques concorrentes do ADR 0011 rodam com duas conexões, então só no PostgreSQL.
@@ -40,4 +41,4 @@ Rejeitados:
 
 Consequências: Node 22 ou mais novo vira requisito para rodar os testes (campo `engines`). Os testes que precisam de várias conexões não rodam no comando local sem PostgreSQL; é a única exceção ao "um só conjunto de testes" do ADR 0005. As actions de terceiros do CI (checkout, setup-node) precisam de origem e licença registradas quando o CI for montado. O cenário da "custodiante desonesta", um desafio em que a semente esconde um desfalque e o visitante tenta achá-lo com o verificador, fica como ideia para depois da v2.
 
-Emendado pelo [ADR 0027](0027-formato-da-cadeia.md) (21/12/2026): entra o caso "reescreve e assina de novo", nas duas formas e com o controle, e a cadeia é conferida com todas as pontas da série de provas, não com uma só.
+Emendado pelo [ADR 0027](0027-formato-da-cadeia.md) (21/12/2026): entra o caso "reescreve e assina de novo", nas duas formas, com o enchimento e o controle, e a cadeia é conferida com as pontas da união dos pacotes, não com uma só.
