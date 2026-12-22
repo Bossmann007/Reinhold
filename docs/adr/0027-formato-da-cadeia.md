@@ -77,7 +77,7 @@ Quem decodifica recusa marca de presença diferente de 0 e 1, registro ou campo 
 **Evolução:**
 - O elo guarda a versão (`1`) e o algoritmo (`sha-256`), e é deles que sai o prefixo. O verificador só aceita pares que conhece, e a versão nunca diminui ao longo da cadeia.
 - **Uma forma nova de transação cabe no formato 1.** Ela é um nome de registro novo, com a sua lista de campos; a gramática e os hashes antigos não mudam. Exige ADR, forma fixa e teste (ADR 0017), e um verificador atualizado: o antigo recusa nome que não conhece.
-- Mudar o cabeçalho, o corpo de um tipo, a lista de campos de um registro existente, criar um tipo de elo ou trocar o algoritmo exige versão nova. **Isso vale a partir da primeira cadeia gravada por código do produto.** Antes dela, o ADR 0029 acrescentou o tipo `anotacao` e o campo `destino` ainda na versão 1: só existiam o protótipo e o vetor do item 6, que não muda.
+- Mudar o cabeçalho, o corpo de um tipo, a lista de campos de um registro existente, criar um tipo de elo ou trocar o algoritmo exige versão nova. **Isso vale a partir da primeira cadeia gravada por código do produto e guardada.** Cadeia de teste ou de CI, criada e descartada na própria execução, não conta; a da demonstração publicada conta. Antes dela, o ADR 0029 acrescentou o tipo `anotacao` e o campo `destino` ainda na versão 1: só existiam o protótipo e o vetor do item 6, que não muda.
 - Depois disso, um fato novo que não move valor cabe no formato 1 como registro novo de `anotacao`, do mesmo jeito que uma forma nova de transação.
 
 ## 3. O que entra no hash
@@ -264,8 +264,8 @@ Origens públicas:
 - **Transação sem efeito líquido** (`+5` e `-5` na mesma conta de carteira) continua aceita: tem valor diferente de zero e soma zero.
 - Um relógio adiantado por engano fixa o quando de todos os elos seguintes até o relógio real alcançá-lo (regra do maior, ADR 0020).
 - O verificador da cadeia precisa dos dados de todas as contas, então é de quem opera e de quem audita. O verificador do cliente (ADR 0018) não recebe a cadeia: dela, só vê a ponta que vem em cada pacote da prova. `crypto.subtle` só existe em página servida por HTTPS ou em `localhost`.
-- **O símbolo do ativo** só aparece na tela e não está em nenhum registro. Guardá-lo na cadeia exige decidir antes do primeiro código, ou versão nova.
+- **O símbolo do ativo** só aparece na tela e não está em nenhum registro. Guardá-lo na cadeia exige decidir antes da primeira cadeia gravada por código do produto e guardada (item 2), ou versão nova.
 - Este ADR emenda os ADRs 0009, 0010, 0012, 0013, 0014, 0016, 0017, 0018, 0020 e 0021.
 - Entram no glossário "Elo", "Primeiro elo", "Registro do cenário" e "Forma canônica".
 
-Emendado pelo [ADR 0029](0029-montagem-do-saque-e-destino.md) (21/12/2026): entram o tipo `anotacao`, o registro `montagem` e o campo `destino`, e a exigência de versão nova passa a valer da primeira cadeia gravada por código do produto. O texto acima já traz a emenda; o protótipo citado na evidência é anterior a ela.
+Emendado pelo [ADR 0029](0029-montagem-do-saque-e-destino.md) (21/12/2026): entram o tipo `anotacao`, o registro `montagem` e o campo `destino`, e a exigência de versão nova passa a valer da primeira cadeia gravada por código do produto e guardada. O texto acima já traz a emenda; o protótipo citado na evidência é anterior a ela.

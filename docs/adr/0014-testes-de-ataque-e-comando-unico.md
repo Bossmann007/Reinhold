@@ -8,7 +8,7 @@ Os testes do Reinhold provam que as regras recusam, não só que o caso feliz fu
      - Ataque: `[P1, P, P2']` é recusado, porque P e P2' têm o mesmo anterior (passo 3).
      - Controle: `[P1, P2']`, com a mesma cadeia, passa. Isso acontece sempre que P fica fora da união: não foi publicado, foi apagado, ou foi publicado e quem confere não o baixou nem o guardou. É o limite declarado no ADR 0027.
      - Enchimento: com P1, P e N2 publicados, a pessoa recebe P1, N e N2, com N apontando para P1 e N2 para N. A união `[P1, P, N, N2]` é recusada, porque P e N têm o mesmo anterior (passo 3).
-     - Segunda forma, só no verificador da cadeia: se P2' apontar para P, `[P1, P, P2']` é recusado porque a ponta de P sumiu da cadeia (passo 5). A página do cliente aceita essa série, porque não recebe a cadeia e só faz os passos 1 a 4. Sem ela, o teste não cobriria a conferência das pontas;
+     - Segunda forma, só no verificador da cadeia: se P2' apontar para P, `[P1, P, P2']` é recusado porque a ponta de P sumiu da cadeia (passo 5). A página do cliente aceita essa série, porque não recebe a cadeia e só faz os passos 1 a 4. Sem esta forma, o teste não cobriria a conferência das pontas;
    - as fraudes da prova de reservas do ADR 0012 e os quatro casos do ADR 0013 são testes de ataque;
    - a montagem e o destino do saque (ADR 0029), cada recusa com o seu par aceito:
      - liberar sem entrada gasta um saque com montagem viva;
@@ -19,7 +19,8 @@ Os testes do Reinhold provam que as regras recusam, não só que o caso feliz fu
      - gravar um destino fora da forma, e repetir a chave do pedido com outro destino;
      - liberar com a entrada gasta pela própria saída, com outro txid (caso Mt. Gox): só o código do cenário recusa, e o teste diz isso;
      - confirmar o saque C com a saída que pagou o saque B, montado com a mesma entrada, e depois liberar B: só o código do cenário recusa os dois passos. O par confirma B com essa saída e libera C;
-     - pagar numa saída só dois saques de mesmo destino: só o código do cenário recusa confirmar um e liberar o outro. O par paga cada um na sua saída;
+     - pagar numa saída só dois saques de mesmo destino: só o código do cenário recusa confirmar um e liberar o outro. O par é uma transação com duas saídas, uma para cada saque;
+     - reter para um destino que já recebeu um pagamento que não confirma saque nenhum: idem. Os pares são outro endereço, e o mesmo depois de confirmar o saque antigo;
      - confirmar com saída que não existe, com valor que não bate ou com entradas de nenhuma montagem do saque: idem;
      - liberar ou montar de novo um saque que já foi pago por uma saída não registrada: idem. O par registra essa saída com atraso e confirma;
      - montar com uma entrada que não existe, não é da carteira ou já foi gasta em outra coisa: idem. O par usa uma entrada que só está numa transação ainda não confirmada;

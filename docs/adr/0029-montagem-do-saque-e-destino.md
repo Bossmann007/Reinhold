@@ -46,6 +46,7 @@ A queda erra sempre para o lado seguro: o saque fica retido, nunca é liberado c
 
 | Antes de | O que confere | Nome |
 |---|---|---|
+| reter | o destino pedido não tem pagamento solto | `destino_com_pagamento_solto` |
 | confirmar | a saída informada existe numa transação confirmada | `saida_confirmada` |
 | confirmar | as entradas dessa transação são exatamente as de uma montagem do saque | `saida_montada` |
 | confirmar | a saída paga o destino **deste** saque | `saida_paga_destino` |
@@ -56,9 +57,10 @@ A queda erra sempre para o lado seguro: o saque fica retido, nunca é liberado c
 
 - **Pagamento solto** é uma saída que paga o destino do saque, numa transação que gasta entradas da carteira, e que não é a confirmação de outro saque. A confirmação do outro só conta se passar de novo nas quatro conferências: o banco aceita uma confirmação falsa, então estar gravada não basta. É isso que recusa o golpe alegado no caso Mt. Gox, em que a saída confirma com outro txid e é apresentada como "outra transação". Procurar só na transação que gastou a entrada informada não basta, porque o pagamento pode ter saído sem registro.
 - **Por que conferir a confirmação.** Sem isso, um cliente recebe duas vezes e outro nenhuma: os saques B e C são montados com a mesma entrada, a transação paga B, a saída dela é usada para confirmar C, e B é liberado. A prova de reservas não mostra nada, porque a dívida que some de C é a que volta para B.
-- **Uma saída por saque.** Uma transação pode pagar vários saques, mas cada um tem a sua saída, mesmo quando o destino é o mesmo. Se dois forem pagos numa saída só, a conferência do valor recusa a confirmação, e o pagamento solto recusa a liberação dos dois. Sobra um caso: se o total couber na retenção de um deles, esse pode ser confirmado com o total como `enviado`, porque o ledger não guarda o valor pedido. A custodiante não perde, mas um cliente paga pelos dois.
+- **Uma saída por saque.** Uma transação pode pagar vários saques, mas cada um tem a sua própria saída (txid e posição), mesmo quando o destino é o mesmo. O código do cenário não monta nem transmite de outro jeito. Se dois forem pagos numa saída só, a conferência do valor recusa a confirmação, e o pagamento solto recusa a liberação dos dois. Sobra um caso: se o total couber na retenção de um deles, esse pode ser confirmado com o total como `enviado`, porque o ledger não guarda o valor pedido. A custodiante não perde, mas um cliente paga pelos dois.
+- **Por que conferir antes de reter.** Um pagamento solto para o destino impede liberar e montar qualquer saque para ele, inclusive um novo e honesto, que nasceria preso. Recusado antes da retenção, o valor continua disponível. O operador registra com atraso e confirma o saque a que o pagamento pertence, se der, ou o cliente informa outro endereço.
 - **Livre** quer dizer que nenhuma transação confirmada gastou a entrada. Uma transação ainda não confirmada não conta, e por isso dá para montar de novo com taxa maior.
-- **Registro atrasado.** Se há pagamento solto, a única montagem aceita é a dele, com exatamente as entradas da transação que pagou. Ela serve para confirmar, não para transmitir. A regra da entrada comum continua valendo.
+- **Registro atrasado.** Se há pagamento solto, a única montagem aceita é a dele, com exatamente as entradas da transação que pagou. Ela serve para confirmar, não para transmitir. O código não sabe a qual saque de mesmo destino e valor o pagamento pertence: quem escolhe é o operador, e uma escolha errada cobra um saque que não foi pago. A regra da entrada comum continua valendo.
 - **Reorganização.** Se ela desfizer, depois da liberação, a transação que gastou a entrada, a saída antiga volta a poder confirmar, e o cliente fica com o pagamento e o saldo. É limite declarado; se e como corrigir não é decidido aqui.
 
 **Limite declarado: o dono pode montar e transmitir sem registrar**, ou registrar uma montagem e transmitir outra. Enquanto essa transação não confirma, nem o código do cenário a vê, e montar de novo ou liberar pode pagar em dobro.
@@ -69,13 +71,14 @@ A queda erra sempre para o lado seguro: o saque fica retido, nunca é liberado c
 | Página do cliente | não: ela não recebe a cadeia |
 | Prova de reservas | só como falta on-chain, se ela for maior que a sobra (ADR 0017), e sem dizer qual saque |
 | Cliente que recebeu | sim, porque viu o dinheiro chegar; mas só vê que o saque foi liberado se alguém lhe mostrar a cadeia |
-| Quem tem a cadeia e olha a blockchain | sim, se a saída pagou o destino registrado de um saque aberto ou liberado |
+| Quem tem a cadeia e olha a blockchain | sim, se a saída pagou o destino registrado de um saque aberto ou liberado, ou se um saque foi confirmado por uma transação que não é nenhuma das montadas |
 
 **Limite declarado: um saque pode ficar preso.** A montagem não se apaga, então um registro errado não tem conserto na v2. O valor continua retido e aparece como dívida, o que erra para o lado seguro. Acontece quando:
 - uma entrada comum registrada não existe, ou deixou de existir por reorganização, e nenhuma outra comum pode ser gasta. A conferência `entrada_livre` evita o primeiro caso;
 - a saída que pagou o cliente não foi registrada e não tem entrada comum com as montagens gravadas. Ela já não pode ser registrada, e o saque não pode ser liberado, porque seria pago em dobro;
 - outro saque com o mesmo destino está nessa situação. O pagamento dele é solto também para este, que não é liberado mesmo com a entrada comum já gasta. Se o outro puder ser registrado com atraso e confirmado, este se solta;
-- dois saques foram pagos numa saída só.
+- dois saques foram pagos numa saída só;
+- um pagamento antigo para o mesmo destino só apareceu depois da retenção: confirmou tarde, ou é uma confirmação que uma reorganização trouxe de volta com outro txid. Se o saque a que ele pertence está aberto e aceita registro atrasado, confirmá-lo solta este. Se não, a v2 não tem saída: o valor fica retido e aparece como dívida, a não ser que a saída deste saque já tenha sido transmitida e confirme.
 
 **Outro limite:** gastar uma entrada só para invalidar uma saída custa taxa de rede, e nenhuma forma da v2 registra uma taxa paga pela custodiante (ADR 0011). A carteira no ledger fica maior que a on-chain nesse valor.
 
@@ -141,7 +144,7 @@ Continua o do ADR 0027 (item 6), do mesmo operador e com o mesmo ativo. A coluna
 
 ## Evidência
 
-Teste descartável em 22/12/2026, fora do repositório, sobre uma cópia do protótipo do branch `research/formato-da-cadeia`. PostgreSQL 16 e PGlite 0.6.3, Node 22.24, Python 3.13. 56 casos no PostgreSQL e 42 no PGlite, que não tem papéis nem segunda conexão, mais 33 das conferências do cenário, com uma blockchain simulada; todos com o resultado esperado. Os scripts não foram publicados.
+Teste descartável em 22/12/2026, fora do repositório, sobre uma cópia do protótipo do branch `research/formato-da-cadeia`. PostgreSQL 16 e PGlite 0.6.3, Node 22.24, Python 3.13. 56 casos no PostgreSQL e 42 no PGlite, que não tem papéis nem segunda conexão, mais 64 das conferências do cenário, com uma blockchain simulada; todos com o resultado esperado. Os scripts não foram publicados.
 
 | Caso | Banco (motor sem conferir nada) | Verificador (dono sem triggers, elo falso com hash certo) |
 |---|---|---|
@@ -173,6 +176,10 @@ O código do cenário, sobre a blockchain simulada. O controle é a regra da pri
 | B e C com o mesmo destino, pagos numa saída só: confirmar B | recusa, `saida_valor` | par: uma saída para cada um, aceito |
 | idem, liberar C com B confirmado | recusa, `saque_ja_pago` | controle: aceito |
 | confirmar com saída que não existe, com valor que não bate ou com entradas de nenhuma montagem | recusa, `saida_confirmada`, `saida_valor` e `saida_montada` | par: o mesmo do primeiro caso |
+| dois saques de 5, mesmo destino, `T` paga 10 numa saída só (taxa 1, retido 6 cada): confirmar o 1; liberar o 2 | recusa, `saida_valor`; recusa, `saque_ja_pago` | controle, só o banco: confirma o 1, recusa confirmar o 2 (`23505`) e libera o 2; devido 44 contra 39 on-chain. Par: duas saídas de 5, os dois confirmados |
+| idem, com o total cabendo na retenção do 1 (11) | aceita confirmar o 1 com enviado 11 e liberar o 2 | devido 39 contra 39: a custodiante não perde. Par: retido 6, o banco recusa (`23514`) |
+| reter para um destino com pagamento solto antigo | recusa, `destino_com_pagamento_solto` | controle: retido sem conferir, não monta nem libera. Pares, aceitos: outro endereço; o mesmo, depois de confirmar o saque antigo |
+| o pagamento antigo só aparece depois da retenção | **limite:** não monta de novo nem libera | confirma, se a saída do saque já tinha sido transmitida |
 | registrar com atraso o pagamento feito sem registro, e confirmar | aceito | controle: recusado, saque preso |
 | montar de novo um saque já pago sem registro | recusa, `saque_ja_pago` | controle: aceito |
 | montar com entrada gasta em outra coisa, ou que não é da carteira | recusa, `entrada_livre` | par: entrada usada só em transação não confirmada, aceito |
@@ -189,6 +196,7 @@ Os três elos do vetor foram gerados em JavaScript, e o codificador em Python do
 - **Olhar só a última montagem**, porque uma anterior, já transmitida, ainda pode confirmar.
 - **Exigir só que cada par de montagens tenha uma entrada em comum.** `{a,b}`, `{a,c}` e `{b,c}` também não confirmam juntas, mas nenhuma entrada sozinha prova que as três morreram, e a liberação precisaria de uma lista de provas. Com a entrada comum, os campos de `liberacao` não mudam. O custo: se as entradas comuns continuam livres e as outras já foram gastas, é preciso gastar uma comum para liberar.
 - **Aceitar montagem sem entrada comum quando as anteriores já morreram.** O caminho é liberar o saque e abrir outro.
+- **Ignorar pagamento solto anterior à retenção**, comparando a data do bloco com o quando do elo, porque um relógio errado faria um pagamento deste saque parecer antigo, e ele seria pago em dobro.
 - **Proibir a mesma entrada em dois saques**, porque uma transação só pode pagar vários saques, cada um na sua saída, e uma entrada pode voltar a ser usada depois de uma liberação.
 
 ## Consequências
