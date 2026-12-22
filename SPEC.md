@@ -70,6 +70,7 @@ Rascunho de 22/12/2026. O código só começa quando o Enzo preencher a linha ac
 - **Lista velha:** a busca avisa e responde, sem recusar. Os prazos são proposta.
   - **OFAC: 7 dias** desde o último download conferido. Ela muda sem calendário: no histórico da cópia de 0xB10C (2022 a 2026), os endereços mudaram a cada 17 dias, na mediana.
   - **OKX: 62 dias** desde a data da lista. Ela sai todo mês; em 62 dias, uma edição inteira se perdeu. Com 45, o aviso já estaria ligado hoje, com a lista mais nova que responde.
+  - **Data no futuro:** se `baixado_em` ou a data da lista guardada estiver mais de um dia à frente do relógio da máquina, a busca avisa "data ou relógio errado", porque a idade não pode ser calculada.
 
 **Colunas do CSV**, uma linha por etiqueta ou uma por endereço sem etiqueta. Separador vírgula, aspas da RFC 4180, UTF-8, com cabeçalho:
 
