@@ -59,7 +59,10 @@ A IN e o manual não respondem, ou eu não achei. O programa mostra a escolha fe
 | A taxa de rede entra no campo de taxas? A IN fala em "taxas de serviços" | Deixa o campo vazio e mostra o valor ao lado |
 | Saque ou depósito em corretora brasileira | A corretora informa. A pessoa marca, a operação fica fora da soma, e o valor aparece ao lado dela |
 | Saque ou depósito em corretora estrangeira: vai pelo capítulo 5 do manual, com os dados da corretora, ou pode ir pelo 6? | Pelo 5, que esta base ainda não monta. Conta na soma, e o resumo avisa |
-| CNPJ com letras num campo que o manual descreve como número | Aceita no registro e pergunta |
+| Mês incompleto perto do prazo: declarar o que está pronto e retificar depois evita a multa (art. 15, parágrafo único)? | O resumo INCOMPLETO mostra esse caminho, e a pessoa decide |
+| Arquivo e formulário online no mesmo mês: um soma ou substitui o outro? O manual diz que a transmissão é única para todos os arquivos do período (item 2.2.1) | Avisa da dúvida quando há operação fora do arquivo |
+| Pagar alguém que usa carteira própria é `0450` com código 3 ou `0650`? | `0450`, pela resposta da pessoa |
+| CNPJ com letras num campo que o manual descreve como número | Aceita no registro, e a operação fica fora do arquivo |
 | Recebimento de carteira própria não cadastrada | Fora do arquivo: declarar é na saída. A tela pede para cadastrar |
 | Compra de bem ou serviço é código 3 (tabela 2.5.4) ou 4 (exemplo do item 6.6)? Vale também para os meses de julho a novembro de 2026? O manual 2.0 é de dezembro | 3, pela tabela corrigida |
 | O arquivo da pessoa leva registro de abertura e de encerramento? A parte geral do manual fala neles, inclusive para arquivo dividido, e o capítulo 6 não os lista | Segue o capítulo 6 |

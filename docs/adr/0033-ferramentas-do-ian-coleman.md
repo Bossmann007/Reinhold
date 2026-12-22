@@ -95,7 +95,7 @@ O passo 3 é manual de propósito: a página de chaves não fala com o registro 
   - O SHA-256 não protege se a conta do projeto for tomada, porque muda junto.
   - Quem não conferiu o arquivo não deve criar aqui carteira com valor **nem digitar frase que já guarda valor**. Para criar: use carteira física, ou dados físicos com a mesma frase recalculada em outra ferramenta.
 - **Alerta do sistema:** pacote sem assinatura pode fazer o sistema avisar, e ensinar a pessoa a ignorar avisos é ruim. Assinar ou não é decidido antes da fatia 3.
-- **Revisão de segurança independente** antes da primeira release com esta página, por quem não escreveu o código. Cobre sorteio, derivação, divisão, montagem do arquivo e política de conteúdo. O parecer vale para o SHA-256 do HTML final, e qualquer mudança pede outro. O ADR 0015 não conta revisão por agente como revisão humana: a recomendação é uma pessoa de fora, e o Enzo decide na aprovação da fatia 2.
+- **Revisão de segurança independente** antes da primeira release com esta página, por quem não escreveu o código. Cobre sorteio, derivação, divisão, montagem do arquivo, política de conteúdo e a conferência sem terminal. O parecer vale para o SHA-256 do HTML final, e qualquer mudança pede outro. O ADR 0015 não conta revisão por agente como revisão humana: a recomendação é uma pessoa de fora, e o Enzo decide na aprovação da fatia 2.
 
 **Limites declarados:** um vírus na máquina vê o que a pessoa digita; o JavaScript não garante apagar a frase da memória; e extensão do navegador pode ler a página.
 

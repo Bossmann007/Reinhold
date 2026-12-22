@@ -44,8 +44,8 @@ Preencher `Approved:` aceita a ordem, a fatia 1 e os ADRs 0031, 0032 e 0033. Só
 - conferir com um contador as dúvidas do ADR 0032. Sem resposta, o código segue, mas tudo sai marcado como rascunho: no nome do arquivo, no resumo e na tela, nunca dentro do `.txt`, para não quebrar o leiaute.
 
 **Dois PRs de código, sob o mesmo `Approved:`:**
-- **PR 1, registro:** critérios 1 a 8, 14 a 16 e 18 a 20.
-- **PR 2, declaração:** critérios 9 a 13, 17 e 21 a 28. Os critérios 3 e 15 valem de novo para os campos e os pedidos novos.
+- **PR 1, registro:** critérios 1 a 8, 14 a 16, 18 a 20 e 28.
+- **PR 2, declaração:** critérios 9 a 13, 17, 21 a 27, 29 e 30. Os critérios 3 e 15 valem de novo para os campos e os pedidos novos.
 
 ### Como a pessoa usa
 
@@ -60,12 +60,12 @@ Preencher `Approved:` aceita a ordem, a fatia 1 e os ADRs 0031, 0032 e 0033. Só
 
 | Dado | Origem | Conferido em 22/12/2026 |
 |---|---|---|
-| Transações | `mempool.space`, API no formato Esplora. A pessoa pode trocar pelo endereço do nó dela; o preço continua vindo do mempool.space | Respondeu sem chave; o formato traz 25 transações por página |
+| Transações | `mempool.space`, API no formato Esplora. A pessoa pode trocar pelo servidor dela (Esplora ou mempool próprio; o Bitcoin Core sozinho não responde nesse formato); o preço continua vindo do mempool.space | Respondeu sem chave; o formato traz 25 transações por página |
 | Preço em dólar | `mempool.space`, histórico de preços; vale o da hora do bloco | Respondeu para 1/7/2026: US$ 58.877. O histórico inteiro vem numa resposta só (1,1 MB, um preço por hora em julho, outubro e dezembro de 2026). Em reais, não respondeu |
 | Dólar em reais | PTAX de fechamento, venda, do Banco Central (`olinda.bcb.gov.br`) | Respondeu para 1/7/2026: R$ 5,1950. Dados abertos, licença ODbL |
 
 - **Conversão:** preço em dólar vezes a PTAX de venda da data da operação, como manda o art. 11 da IN. Em dia sem PTAX, usa a do dia útil anterior e avisa: a IN não trata desse caso. Dia cuja PTAX ainda não saiu conta como falta de preço.
-- **Os pedidos de preço não dizem o dia nem a hora da operação:** o programa baixa o histórico inteiro de preços, sem dizer a hora procurada, e a PTAX do mês inteiro com os 10 dias anteriores. O Banco Central vê só o mês. Se o histórico não tiver a hora do bloco, é falta de preço.
+- **Os pedidos de preço não dizem o dia nem a hora da operação:** o programa baixa o histórico inteiro de preços, sem dizer a hora procurada, e a PTAX do mês inteiro com os 10 dias anteriores. O Banco Central vê o IP e o mês. Se o histórico não tiver a hora do bloco, é falta de preço.
 - **Centavos:** cada operação é arredondada ao centavo mais próximo, meio para cima, e a soma usa os valores já arredondados, os mesmos do arquivo. A conta é decimal, não em ponto flutuante. Operação que daria R$ 0,00 fica fora do arquivo, que não aceita zero, e aparece no resumo.
 - **Por que não a Binance:** ela tem o par em reais, mas os [termos dos dados](https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md) (versão 1.1, item 3) só permitem uso não comercial, e o Reinhold precisa poder ser vendido. Na hora testada, o preço dela ficou 0,7% acima do nosso.
 - **Preço:** a IN aceita cotação de site especializado para transferência (art. 10, § 4º), e o campo `AvaliacaoAlternativaValor` sai com o código 2. Ele é o campo 9 em `0350`, `0450` e `0750` e o campo 8 em `0550` e `0650`. Se a pessoa trocar o preço nesses registros, ela escolhe 2 (cotação de outro site), 3 (avaliação mais recente) ou 4 (estimativa razoável). Em compra e venda vale o que foi pago de verdade (§ 1º), e a pessoa digita. Todo preço pode ser trocado, e fica marcado quem o informou.
@@ -77,7 +77,10 @@ Preencher `Approved:` aceita a ordem, a fatia 1 e os ADRs 0031, 0032 e 0033. Só
 
 ### Como uma transação vira operação
 
-Cada endereço pertence a uma carteira só. O repetido é avisado e não entra de novo, mesmo que venha de outra `xpub`.
+Cada endereço pertence a uma carteira só:
+- se uma `xpub` nova contém um endereço já cadastrado solto, ele passa para a carteira da `xpub`, e as operações são refeitas;
+- uma segunda chave pública que gera os mesmos endereços é recusada, com o motivo;
+- a pessoa pode mover ou remover endereço e carteira.
 
 | Na transação | Vira |
 |---|---|
@@ -86,8 +89,9 @@ Cada endereço pertence a uma carteira só. O repetido é avisado e não entra d
 | → volta para a mesma carteira | Troco: não é operação |
 | → vai para outra carteira dela | Transferência entre carteiras próprias |
 | → vai para qualquer outro destino | Uma saída para cada destino. A pessoa pode marcar "é meu troco": o endereço entra na carteira, e a operação sai da soma. Ela pode desfazer |
-| Entradas de duas ou mais carteiras da pessoa | `precisa_revisar`: a tela mostra quanto cada carteira ganhou ou perdeu e cada destino de fora, e ela decide |
+| Entradas de duas ou mais carteiras da pessoa | `precisa_revisar`: a tela mostra quanto cada carteira ganhou ou perdeu e cada destino de fora, e ela diz o que foi |
 | Só parte das entradas é da pessoa | `precisa_revisar`: ela digita o valor, e o programa não calcula |
+| → em `precisa_revisar`, ela não sabe dizer | Pode tirar do arquivo: conta na soma pelo que as carteiras dela ganharam ou perderam juntas e sai no resumo como **não declarada** |
 | Saída de valor zero, como `OP_RETURN` | Não é operação |
 
 ### O que a pessoa responde e o que sai
@@ -95,37 +99,41 @@ Cada endereço pertence a uma carteira só. O repetido é avisado e não entra d
 | Resposta | Registro da DeCripto |
 |---|---|
 | Comprei ou vendi, direto com alguém | `0110` ou `0120` |
-| Recebi: pagamento, mineração, empréstimo, garantia devolvida, outro, não sei | `0350`, com o código da tabela 2.5.3 |
+| Recebi: pagamento, mineração, airdrop, staking, empréstimo, garantia devolvida, outro, não sei | `0350`, com o código da tabela 2.5.3 |
 | Recebi de carteira minha que não está cadastrada | Fora do arquivo. Conta só na soma com as transferências próprias, e a tela pede para cadastrar a carteira |
 | Enviei: pagamento de empréstimo, compra de bem ou serviço, garantia, outro, não sei | `0450`, com o código da tabela 2.5.4 |
 | Paguei bem ou serviço acima de US$ 50 mil | `0550`, escolhido pelo programa a partir do valor |
 | Enviei para carteira de alguém, ou minha | `0650` |
-| Perdi | `0750`. Perder só a frase não deixa rastro na blockchain: a tela diz que o programa não registra esse caso |
+| Perdi | `0750`, com a descrição da perda, que é obrigatória |
+| Perdi a frase ou o acesso à carteira | Não há transação, então o programa não vê. A tela diz que a norma conta como perda (IN, anexo I, item 30): some você ao mês e, se passar do limite, declare no formulário online até DD/MM |
 | Veio de corretora estrangeira ou foi para ela | Fora deste arquivo: a norma pede outro leiaute, com os dados da corretora (capítulo 5). Conta na soma, e o resumo a lista como **não declarada aqui** |
 | Troquei por outra cripto, ou usei contrato inteligente | Fora do arquivo até a fatia 5. Conta na soma, e o resumo a lista como **não declarada aqui** |
-| Veio de corretora brasileira, foi para ela ou foi feita nela | Fora: a corretora informa (dúvida para o contador) |
+| Veio de corretora brasileira, foi para ela ou foi feita nela | Fora: a corretora informa (dúvida para o contador). A tela explica que a de fora também conta como brasileira se atua aqui, por exemplo com site `.br` ou PIX (art. 5º, § 1º). Na dúvida, "corretora estrangeira", que conta na soma |
 
 - **Compra de bem ou serviço é o código 3.** A tabela 2.5.4 do manual 2.0 foi corrigida para 3, mas o exemplo do item 6.6 ainda usa 4, que hoje é garantia. Vale a tabela.
-- **"Não declarada aqui"** vem com o aviso da multa e o caminho do formulário online da Receita. A operação precisa ser declarada; o Reinhold só não monta esse registro ainda.
+- **"Não declarada aqui"** vem com o aviso da multa e o caminho do formulário online da Receita. O texto é: "se o seu mês passar do limite, esta também entra na declaração, até DD/MM; o Reinhold ainda não monta esse registro".
 - "Não sei" é resposta válida, porque a norma tem o tipo "desconhecidas". Quem está do outro lado continua obrigatório no leiaute; se faltar, a operação fica na lista do que falta e o arquivo não sai. Para um desconhecido não travar o mês inteiro, a pessoa pode tirar a operação do arquivo de propósito: o resumo a lista como **não declarada**, com o aviso da multa. Ela continua na soma.
 
 ### Soma e aviso
 
 - **Meses antes de julho de 2026** aparecem só no registro, sem limite nem arquivo. A tela diz que até 30/6/2026 valia a IN 1.888, com outro limite, e que o Reinhold não cuida dela.
 - A soma usa as operações feitas sem prestadora brasileira. Ela aparece com e sem as transferências entre carteiras próprias.
-- **Acima de R$ 35.000,00** em qualquer uma das duas: "Pela soma que o Reinhold vê, o seu mês passou do limite. Confira e declare até DD/MM." Com resposta faltando, o texto é "pode ter passado: explique as operações". Com o prazo vencido, diz que venceu e que há multa por atraso.
+- **Acima de R$ 35.000,00** em qualquer uma das duas: "Pela soma que o Reinhold vê, o seu mês passou do limite. Confira e declare até DD/MM." Se só passa contando operação sem resposta, o texto é "pode ter passado: explique as operações até DD/MM". Com o prazo vencido, diz que venceu e que há multa por atraso.
 - **Até o limite:** "O que o Reinhold vê não passou do limite. Corretora estrangeira e outras carteiras também contam."
-- **A soma fica `incompleta`**, e a tela nunca diz que não passou, quando: falta preço ou resposta; há transação aguardando ou em `precisa_revisar`; o mês ainda não fechou; alguma carteira não foi lida por inteiro depois do fim do mês; ou uma `xpub` sem nenhum uso ainda não foi confirmada como nova. Se o que já tem preço passa do limite, o aviso sai mesmo assim. **Com o mês `incompleta`, o arquivo não sai,** e a tela lista o que falta.
+- **A soma fica `incompleta`**, e a tela nunca diz que não passou, quando: falta preço ou resposta; há transação do mês aguardando ou em `precisa_revisar`; o mês ainda não fechou; alguma carteira não foi lida por inteiro depois do fim do mês; ou uma `xpub` sem nenhum uso ainda não foi confirmada como nova. Se o que já tem preço passa do limite, o aviso sai mesmo assim.
+- **Com o mês `incompleta`, o `.txt` não sai, mas o resumo sai,** marcado INCOMPLETO: as operações prontas na ordem do formulário, o que falta, o prazo e o caminho do formulário online. Assim, ninguém perde o prazo porque o serviço caiu: a pessoa pode declarar à mão e retificar depois (art. 15; dúvida para o contador).
+- **Aguardando, de que mês:** transação com bloco e menos de 6 confirmações é do mês do bloco. Sem bloco, só aparece no mês corrente e não trava mês fechado.
 - **O que ficou fora aparece ao lado da soma,** inclusive no texto "não passou": quanto foi para corretora brasileira ou veio dela (dúvida para o contador), quanto a pessoa marcou como troco, quanto deu zero real e quanto veio de carteira dela não cadastrada, cuja saída não está no arquivo.
 - **Prazo:** último dia de segunda a sexta do mês seguinte que não é feriado nacional. Em dúvida, usa o dia anterior.
 - **Calendário:** arquivo `.ics` com dois lembretes por mês, sem valor nem carteira no texto.
 
 ### O arquivo
 
-- CPF e CNPJ têm o dígito verificador conferido. O programa avisa, e o arquivo não sai com documento inválido. CNPJ com letras existe desde julho de 2026, mas o manual descreve o campo como número: é aceito no registro e fica como dúvida para o contador.
+- CPF e CNPJ têm o dígito verificador conferido. O programa avisa, e o arquivo não sai com documento inválido. CNPJ com letras existe desde julho de 2026, mas o manual descreve o campo como número: é aceito no registro, e a operação sai como "não declarada aqui" até o contador responder.
 - Leiaute do capítulo 6 do manual 2.0: UTF-8, campos com `|`, linha com CR e LF, vírgula decimal, data `ddmmaaaa`. O código recusa `|`, apóstrofo e caractere de controle nos textos.
 - Sai com `.txt`, um resumo legível na mesma ordem e um SHA-256. Permissão só do dono.
 - O nome do arquivo e a tela dizem a versão do manual. O Reinhold não envia e não pede senha do gov.br.
+- **Arquivo parcial:** a tela do arquivo e a marca "enviei" mostram quantas operações do mês não estão nele e quanto somam. Se nenhuma entra, não sai `.txt` vazio, só o resumo.
 - Depois de enviar, a pessoa marca "enviei em DD/MM". Se uma operação desse mês mudar, a tela sugere retificar (art. 15).
 
 ### Segurança
@@ -134,7 +142,7 @@ Cada endereço pertence a uma carteira só. O repetido é avisado e não entra d
 - **Página local:** só em `127.0.0.1`, com segredo sorteado no link. Confere `Host` e `Origin`, sem CORS, e a política de conteúdo só permite a própria página. Assim, outro site aberto no navegador não lê o registro.
   - O segredo e a porta são novos a cada execução. O segredo vem depois do `#`, sai da barra ao abrir e nunca vai em cookie; a comparação leva tempo constante e a página não envia `Referer`.
   - O navegador não envia o que vem depois do `#`. Por isso, a página inicial e os arquivos fixos dela abrem sem o segredo e não têm dado nenhum. Todo pedido de dado o exige, em cabeçalho, nunca na URL. Recarregar a página perde o segredo: a tela pede para abrir de novo o link do terminal.
-  - Toda escrita exige `Origin` correto, e escrita sem `Origin` é recusada. As escritas usam `fetch`, não formulário comum, que sem `Referer` mandaria `Origin: null`. Nenhum GET muda dado.
+  - Toda escrita exige `Origin` correto, e escrita sem `Origin` é recusada. As escritas usam `fetch` no modo `cors`, não formulário comum, que sem `Referer` mandaria `Origin: null`. Nenhum GET muda dado.
   - O link é mostrado no terminal. Se um dia o programa abrir o navegador sozinho, usa um código de uso único, porque outro usuário do computador pode ver a linha de comando.
   - Extensão do navegador e outro programa do mesmo usuário ficam fora dessa proteção.
 - **Rede:** só o programa fala com fora, só com os dois serviços da tabela, por HTTPS, ou com o nó que a pessoa configurou. HTTP sem cifra só vale para o nó, e só na própria máquina ou na rede local. Redirecionamento é recusado.
@@ -155,25 +163,27 @@ Cada endereço pertence a uma carteira só. O repetido é avisado e não entra d
 7. Transação com entradas de outra pessoa fica em `precisa_revisar`.
 8. Sem internet, a tela abre com o que já foi lido e a data da última leitura.
 9. R$ 35.000,00 não passa do limite; R$ 35.000,01 passa.
-10. Cada motivo de soma `incompleta` impede o texto "não passou". Inclui a última leitura feita antes do fim do mês, com a tela aberta depois sem internet. Com R$ 40.000,00 já somados e outra operação sem preço, o aviso de que passou sai.
+10. Cada motivo de soma `incompleta` impede o texto "não passou". Inclui preço sem a hora do bloco no histórico e a última leitura feita antes do fim do mês, com a tela aberta depois sem internet. Com R$ 40.000,00 já somados e outra operação sem preço, o aviso de que passou sai.
 11. Cada registro gerado bate, campo a campo, com um exemplo escrito à mão a partir das tabelas do manual. Compra de bem ou serviço sai com o código 3.
 12. Transação às 23h59 e às 00h01 de Brasília cai no dia e no mês certos.
 13. O prazo de novembro de 2026 é 30/12/2026, e o de dezembro é 29/1/2027.
 14. Pedido com outro `Host` ou outro `Origin` recebe recusa. Sem o segredo, só saem os arquivos fixos da página, sem dado nenhum; todo pedido de dado ou de escrita é recusado. Escrita com o segredo certo e sem `Origin` também.
-15. Fora os dois serviços e o nó configurado, nenhum pedido sai da máquina, conferido por um servidor de teste. Com nó, nenhum endereço ou transação vai ao mempool.space, mesmo com o nó fora do ar. HTTP é recusado para IP público, para nome que aponta para ele e para nome que muda de IP entre a conferência e a conexão. O pedido de preço não leva hora.
+15. Fora os dois serviços e o nó configurado, nenhum pedido sai da máquina, conferido por um servidor de teste. Com nó, nenhum endereço ou transação vai ao mempool.space, mesmo com o nó fora do ar. HTTP é recusado para IP público, `0.0.0.0`, `169.254.0.0/16`, `100.64.0.0/10` e `fe80::/10`, para nome que aponta para ele e para nome que muda de IP entre a conferência e a conexão. O pedido de preço não leva hora.
 16. A resposta do provedor com campo faltando, valor negativo ou JSON cortado é recusada e não muda o que estava guardado.
 17. O arquivo não sai com campo obrigatório vazio, e a tela lista o que falta.
 18. Uma transferência entre carteiras próprias aparece uma vez, com a taxa só na carteira que enviou.
-19. Troco em endereço não cadastrado deixa de ser operação quando a pessoa marca "é meu troco", e volta quando ela desfaz. O valor marcado aparece ao lado da soma. Entradas de duas carteiras próprias ficam em `precisa_revisar`. `OP_RETURN` de valor zero não vira operação.
+19. Troco em endereço não cadastrado deixa de ser operação quando a pessoa marca "é meu troco", e volta quando ela desfaz. Entradas de duas carteiras próprias ficam em `precisa_revisar`. `OP_RETURN` de valor zero não vira operação.
 20. Antes da primeira consulta de cada carteira em cada serviço, a tela diz que ele vai ver IP, endereços, saldo e valores, e espera a confirmação. Sem ela, nenhum pedido sai. Tirar o nó próprio pede outra.
 21. Junho de 2026 não tem limite nem arquivo, só a nota da regra antiga; julho de 2026 tem.
 22. O `.ics` não traz valor nem carteira. No envio a carteira própria (`0650`), o campo 8 é o código da avaliação e o campo 9 é o tipo de documento da pessoa.
-23. Um envio de R$ 300 mil a corretora brasileira não entra na soma, e a tela mostra esse valor ao lado de "não passou".
+23. Um envio de R$ 300 mil a corretora brasileira não entra na soma, e a tela mostra esse valor ao lado de "não passou". O valor marcado como troco também aparece.
 24. Duas operações de R$ 20 mil, uma tirada do arquivo: a soma é R$ 40 mil, o aviso sai, e o resumo lista a tirada como não declarada.
 25. Um recebimento de carteira própria não cadastrada não vira `0350` e só conta na soma com as transferências próprias. Se a carteira é cadastrada depois, a operação aparece uma vez só, como `0650`.
-26. Um saque de R$ 60 mil de corretora estrangeira e uma troca de R$ 46 mil por outra cripto não geram registro no arquivo, contam na soma e saem no resumo como "não declarada aqui".
-27. Com o mês `incompleta`, por qualquer motivo da lista, o arquivo não sai.
-28. O mesmo endereço, solto e dentro de uma `xpub`, não conta duas vezes.
+26. Um saque de R$ 60 mil de corretora estrangeira e uma troca de R$ 46 mil por outra cripto não geram registro no arquivo, contam na soma e saem no resumo como "não declarada aqui". Se o mês só tem essas, não sai `.txt`.
+27. Com o mês `incompleta`, por qualquer motivo da lista, o `.txt` não sai e o resumo sai marcado INCOMPLETO, com as operações prontas, o que falta, o prazo e o formulário online. Uma transação sem bloco não deixa `incompleta` um mês já fechado.
+28. O mesmo endereço, solto e dentro de uma `xpub`, não conta duas vezes. Cadastrado solto antes e pela `xpub` depois, o troco continua troco e não vira transferência.
+29. Com uma operação no arquivo e outra fora, a marca "enviei" mostra que falta uma e quanto ela vale.
+30. Transação em `precisa_revisar` que a pessoa tira do arquivo deixa de travar o mês, conta na soma e sai como não declarada.
 
 ### O que entra junto com o código
 
@@ -185,7 +195,7 @@ Imposto e ganho de capital, custo de compra, corretora estrangeira (capítulo 5 
 
 ### Como verificar
 
-- `npm ci && npm test`, com carteiras, preços e pessoas inventados e servidor local. CPF de teste com dígito inválido.
+- `npm ci && npm test`, com carteiras, preços e pessoas inventados e servidor local. CPF e CNPJ de teste têm dígito inválido: os testes passam à biblioteca um conferidor próprio, por parâmetro, nunca por opção do comando ou variável de ambiente. O conferidor de verdade é testado à parte.
 - À mão, uma vez, fora do repositório, com uma carteira de verdade. Para o PR vão só contagens, nunca endereço, valor ou nome.
 - O arquivo aberto no programa da Receita, se ele permitir validar sem enviar. Não sabemos se permite.
 - `scripts/verify origin/main` com código 0.
