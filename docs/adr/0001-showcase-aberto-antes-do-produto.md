@@ -7,3 +7,5 @@ A v2 do Sledger é um showcase de segurança de código aberto para uma vaga de 
 Emendado pelo ADR 0024 (21/12/2026): o produto depois da vitrine é todo aberto, inclusive as etiquetas, e o ganho vem de serviço, não de open core.
 
 Emendado pelo [ADR 0030](0030-etiquetas-e-mapa-antes-do-ledger.md) (21/12/2026): a v2 começa pelo buscador de etiquetas e pelo mapa de rastreio; o ledger e a demonstração da custodiante vêm depois. A frase de destino acima fica como foi confirmada em 17/12/2026, mas "demonstrado primeiro no cenário de uma custodiante" não vale mais.
+
+Emendado pelo [ADR 0032](0032-base-autocustodia-local.md) (23/12/2026): a v2 começa pela autocustódia local, com registro, declaração e chaves, e a primeira release é a dessa base. A demonstração da custodiante vem depois.

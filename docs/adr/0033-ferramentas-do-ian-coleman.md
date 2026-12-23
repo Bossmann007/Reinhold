@@ -1,6 +1,6 @@
 # As ferramentas do Ian Coleman entram na base, refeitas com bibliotecas atuais
 
-**Status: proposta de 22/12/2026, não aprovada.** O Enzo decidiu nessa data que as ferramentas entram e valem para a base inteira. O modo de trazê-las, abaixo, é recomendação e vale quando ele preencher `Approved:` no [`SPEC.md`](../../SPEC.md). É o ADR que o [ADR 0023](0023-codigo-de-terceiros.md) pedia.
+**Status: proposto em 22/12/2026 e aprovado pelo Enzo em 23/12/2026.** Ele decidiu que as ferramentas entram e valem para a base inteira. O código das chaves é a fatia 2 e só começa com a linha `Approved:` dela no [`SPEC.md`](../../SPEC.md). É o ADR que o [ADR 0023](0023-codigo-de-terceiros.md) pedia.
 
 ## Decisão
 
@@ -119,7 +119,7 @@ As chaves são a **segunda** fatia, antes da primeira release. Se ela passar nas
 
 Lidas em 22/12/2026: repositórios [bip39](https://github.com/iancoleman/bip39), [slip39](https://github.com/iancoleman/slip39), [shamir39](https://github.com/iancoleman/shamir39), [shamir](https://github.com/iancoleman/shamir), [multisig](https://github.com/iancoleman/multisig), [keycompression](https://github.com/iancoleman/keycompression), [eip2333-tool](https://github.com/iancoleman/eip2333-tool) e [entropy_bias_calculator](https://github.com/iancoleman/entropy_bias_calculator); [licença da nebulas 0.5.6](https://registry.npmjs.org/nebulas/0.5.6); [scure-bip39](https://github.com/paulmillr/scure-bip39); [slip39-js](https://github.com/ilap/slip39-js); [SLIP-0039](https://github.com/satoshilabs/slips/blob/master/slip-0039.md); [BIP32](https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki) e [BIP39](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki); [limites da política de conteúdo](https://github.com/w3c/webappsec/issues/656).
 
-## Se for aprovado
+## O que a aprovação mudou nos outros documentos
 
 - O ADR 0023 ganha a linha "Emendado por" no trecho das ferramentas; o ADR 0018, pela etapa que junta a página num arquivo.
 - O `CLAUDE.md` tira a autocustódia e as ferramentas de "Fora da v2".

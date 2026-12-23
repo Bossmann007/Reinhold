@@ -41,3 +41,5 @@ Rejeitados:
 - Ferramenta de diagrama de ameaças (Threat Dragon), porque uma tabela em Markdown basta.
 
 Consequências: cada PR de versão do Dependabot exige atualizar `docs/third-party.md`. A nota do Scorecard não mede revisão humana independente, e o README não esconde isso. Enquanto o dono não ligar as configurações acima, o link de reporte do `SECURITY.md` não funciona.
+
+Emendado pelo [ADR 0032](0032-base-autocustodia-local.md) (23/12/2026): a primeira release passa a ser a da autocustódia local. O atestado de build continua nela; o pacote da prova de reservas entra na release da fatia 14.

@@ -1,6 +1,6 @@
 # Divisão do saldo na árvore e saídas do mesmo ledger
 
-**Status: proposta de 22/12/2026, não aprovada.** O pedido é do Enzo: melhorar a árvore de Merkle da custodiante e preparar as entregas à Receita, da pessoa em autocustódia até a custodiante. As decisões abaixo são uma recomendação. Elas só valem quando ele preencher a linha `Approved:` do [`SPEC.md`](../../SPEC.md), e até lá os outros ADRs continuam como estão.
+**Status: proposto em 22/12/2026 e aprovado pelo Enzo em 23/12/2026.** O pedido é do Enzo: melhorar a árvore de Merkle da custodiante e preparar as entregas à Receita, da pessoa em autocustódia até a custodiante. As fatias 14, 16 e 17, que usam estas decisões, só começam com a própria linha `Approved:` no [`SPEC.md`](../../SPEC.md).
 
 São cinco decisões:
 
@@ -167,7 +167,7 @@ Lidas em 22/12/2026: [manual da DeCripto, versão 2.0](https://www.gov.br/receit
 
 **Não verificado:** nenhum arquivo foi testado nos programas da Receita, e nenhum contador ou advogado revisou este texto.
 
-## Se for aprovado
+## O que a aprovação mudou nos outros documentos
 
 - Os ADRs 0012, 0018, 0024 e 0030 ganham a linha "Emendado por".
 - Entram no `CONTEXT.md`: Divisão do saldo, Saída, Complemento e Carimbo.

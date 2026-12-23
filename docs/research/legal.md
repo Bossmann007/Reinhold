@@ -104,6 +104,13 @@ Resolução BCB 520, de 10/11/2025, publicação original no DOU (fonte `in.gov.
 - Um voto do BC de 2026 propõe mudar o art. 88, III, da Resolução 520 [busca]. Não sei se a mudança foi aprovada [não verifiquei].
 - A Resolução BCB 521/2025 (câmbio) não está no espelho [não verifiquei].
 
+[Resolução BCB 629](https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?numero=629&tipo=Resolu%C3%A7%C3%A3o+BCB), de 15/12/2026, lida em 22/12/2026 para o [ADR 0031](../adr/0031-divisao-do-saldo-e-saidas.md). Vale a partir de 1º/1/2027:
+
+- A prova de reservas vai ao Banco Central todo mês até julho de 2027 e todo dia a partir de 1º de agosto (arts. 11 e 12).
+- A posição do cliente vai separada quando o estoque ou o fluxo do dia chega a US$ 10 mil (art. 5º).
+- Os dados e cálculos ficam guardados por 5 anos (art. 19).
+- A forma, o canal e as tabelas de códigos ainda serão definidos (art. 20).
+
 O que esses textos dizem sobre uma demonstração com dados sintéticos: nenhum dos artigos lidos trata de software, demonstração ou simulação. A definição do art. 5º fala de pessoa jurídica que executa o serviço em nome de terceiros.
 
 ## 4. Marca (Lei 9.279/1996 e INPI)

@@ -1,14 +1,14 @@
 # Reinhold v2: o que construir, em que ordem e como conferir
 
-Approved:
+Approved: Enzo 2026-12-23
 
-Rascunho de 22/12/2026. O código só começa quando o Enzo preencher a linha acima. Ela aprova a ordem das fatias, a fatia 1 e os ADRs 0031, 0032 e 0033, e nada mais: cada fatia seguinte é detalhada aqui e recebe a própria linha `Approved:` antes de começar. A ordem vem do [ADR 0032](docs/adr/0032-base-autocustodia-local.md), **proposta**, que muda a do [ADR 0030](docs/adr/0030-etiquetas-e-mapa-antes-do-ledger.md).
+Texto de 22/12/2026. A linha acima aprova a ordem das fatias, a fatia 1 e os ADRs 0031, 0032 e 0033, e nada mais: cada fatia seguinte é detalhada aqui e recebe a própria linha `Approved:` antes de começar. A ordem vem do [ADR 0032](docs/adr/0032-base-autocustodia-local.md), que muda a do [ADR 0030](docs/adr/0030-etiquetas-e-mapa-antes-do-ledger.md).
 
 **Quem mediu:** "revisão" é a medição feita fora da sessão que escreveu este arquivo, em 21 ou 22/12/2026, e não repetida aqui. "Sessão" é a medição de 22/12/2026, com Node 22.24.0 e dados inventados, salvo indicação.
 
 ## Fatias
 
-**A base (proposta, ADRs 0032 e 0033):**
+**A base (ADRs 0032 e 0033):**
 
 1. **Registro e declaração, em Bitcoin:** lê as carteiras da pessoa, soma o mês, avisa e monta a DeCripto. Detalhada abaixo.
 2. **Chaves, sem internet:** as ferramentas do Ian Coleman, refeitas com bibliotecas atuais, em parte auditadas, e conferidas contra as originais, numa página separada ([ADR 0033](docs/adr/0033-ferramentas-do-ian-coleman.md)). Criar carteira, conferir o backup, ver endereços e criar carteira nova com backup em partes (SLIP39).
@@ -26,14 +26,14 @@ Rascunho de 22/12/2026. O código só começa quando o Enzo preencher a linha ac
 11. **Motor:** soma zero, conta nunca negativa, PGlite e `atacar flexcoin` (sugestão da issue #40).
 12. **Cadeia de hashes e verificador** (ADR 0027).
 13. **Cenário da custodiante** (ADRs 0011, 0017 e 0028).
-14. **Prova de reservas e verificador do cliente** (ADRs 0012 e 0018). **Proposta** ([ADR 0031](docs/adr/0031-divisao-do-saldo-e-saidas.md)): saldo em 8 partes por cortes sorteados por igual, e carimbo do pacote no Bitcoin. O verificador nunca aceita quando há exceção (requisito em [`docs/prior-art.md`](docs/prior-art.md)).
+14. **Prova de reservas e verificador do cliente** (ADRs 0012 e 0018, [ADR 0031](docs/adr/0031-divisao-do-saldo-e-saidas.md)): saldo em 8 partes por cortes sorteados por igual, e carimbo do pacote no Bitcoin. O verificador nunca aceita quando há exceção (requisito em [`docs/prior-art.md`](docs/prior-art.md)).
 15. **Museu dos colapsos e README final** (ADRs 0014 e 0015).
-16. **Saídas da custodiante** (**proposta**, ADR 0031): DeCripto, Diário e Razão auxiliares para a ECD, com nome e CPF fora do ledger.
-17. **Arquivo do Banco Central** (**proposta**, ADR 0031): parado até sair o formato novo da Res. BCB 629/2026.
+16. **Saídas da custodiante** (ADR 0031): DeCripto, Diário e Razão auxiliares para a ECD, com nome e CPF fora do ledger.
+17. **Arquivo do Banco Central** (ADR 0031): parado até sair o formato novo da Res. BCB 629/2026.
 
 **Sem fatia:** risco quântico, demonstração para advogados (com caso inventado), alertas, painel e meme coin.
 
-Preencher `Approved:` aceita a ordem, a fatia 1 e os ADRs 0031, 0032 e 0033. Só libera o código da fatia 1. As propostas da fatia 6 e a dos ADRs 0025 e 0030 (etiqueta de sanção sem nome antes da pesquisa legal) esperam a linha `Approved:` da fatia 6.
+O `Approved:` do topo aceita a ordem, a fatia 1 e os ADRs 0031, 0032 e 0033. Só libera o código da fatia 1. As propostas da fatia 6 e a dos ADRs 0025 e 0030 (etiqueta de sanção sem nome antes da pesquisa legal) esperam a linha `Approved:` da fatia 6.
 
 ## Fatia 1: registro e declaração, em Bitcoin
 

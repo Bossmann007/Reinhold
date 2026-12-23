@@ -1,6 +1,6 @@
 # A base é a autocustódia local: registro, declaração e chaves
 
-**Status: proposta de 22/12/2026, não aprovada.** O Enzo escolheu a direção nessa data: descer de várias frentes para uma base só, a autocustódia que roda na máquina da pessoa, com a DeCripto e avisos para declarar. Os detalhes abaixo são recomendação e valem quando ele preencher `Approved:` no [`SPEC.md`](../../SPEC.md).
+**Status: proposto em 22/12/2026 e aprovado pelo Enzo em 23/12/2026.** Ele escolheu a direção: descer de várias frentes para uma base só, a autocustódia que roda na máquina da pessoa, com a DeCripto e avisos para declarar. A aprovação libera só o código da fatia 1 do [`SPEC.md`](../../SPEC.md).
 
 ## A base
 
@@ -105,7 +105,7 @@ A IN e o manual não respondem, ou eu não achei. O programa mostra a escolha fe
 
 Lidas em 22/12/2026: [IN RFB 2.291/2025, texto do DOU](https://static.poder360.com.br/2025/11/INStrucao-normativa-rfb-No-2.291-DE-14-DE-NOVEMBRO-DE-2025-INStrucao-normativa-rfb-No-2.291-DE-14-DE-NOVEMBRO-DE-2025-DOU-Imprensa-Nacional.pdf) (arts. 4º a 6º, 9º a 13, 15 a 17); [manual da DeCripto 2.0](https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/manuais/manual-orientacao-leiaute-criptoativos/manualdecripto_v2.pdf), capítulo 6; [serviço no gov.br](https://www.gov.br/pt-br/servicos/declarar-operacoes-com-criptoativos); [bip39 do Ian Coleman](https://github.com/iancoleman/bip39) (MIT, versão 0.5.6, de 1/8/2023). Leituras de mercado, só em trecho de busca: [Blue Consult](https://blueconsult.com.br/autocustodia-decripto/) e [CriptoTax](https://criptotax.pro/decripto/carteira-propria-e-dex), que também apontam a dúvida das carteiras próprias.
 
-## Se for aprovado
+## O que a aprovação mudou nos outros documentos
 
 - Os ADRs 0001, 0015, 0018, 0024 e 0030 ganham a linha "Emendado por". O 0026, com a fatia 2 e a 4; o 0003, só com a fatia 4.
 - O `CLAUDE.md` tira a autocustódia de "Fora da v2", troca "nenhuma chave ou fundo real" por uma regra que valha só para o repositório e os testes, e muda a descrição do projeto; o `README.md` acompanha.

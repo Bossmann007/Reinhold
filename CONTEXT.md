@@ -152,6 +152,22 @@ _Avoid_: histórico, arquivo
 O maior valor que um ativo admite num lançamento; acima dele, o valor é recusado.
 _Avoid_: limite, máximo
 
+**Divisão do saldo**:
+O corte do saldo de um cliente em até 8 folhas, em pontos sorteados por igual, para que o vizinho na árvore não descubra o total.
+_Avoid_: fatiamento, split
+
+**Carimbo**:
+Prova, ancorada no Bitcoin, de que o pacote da prova de reservas existia até uma data. Não prova que todos viram o mesmo pacote.
+_Avoid_: assinatura, timestamp
+
+**Saída**:
+Arquivo que o Reinhold gera a partir do ledger da custodiante para um órgão ou para o contador. A pessoa revisa e envia; o Reinhold não transmite.
+_Avoid_: relatório, exportação, envio
+
+**Complemento**:
+Arquivo separado do ledger com o que só a saída pede, como nome, CPF e valor em reais. Pode ser corrigido ou apagado.
+_Avoid_: cadastro, dados do cliente
+
 **Museu dos colapsos**:
 Conjunto de testes de ataque, um por caso real de perda de fundos (colapso de custodiante ou falha de protocolo), cada um com a fonte e as regras que o impedem.
 _Avoid_: hall da vergonha, casos famosos
@@ -205,6 +221,22 @@ _Avoid_: self-custody, carteira própria
 **Frase-semente**:
 Sequência de palavras (BIP39) da qual saem todas as chaves de uma carteira.
 _Avoid_: seed, mnemônico, palavras de recuperação
+
+**Registro**:
+O programa local que guarda as operações das carteiras da pessoa, lidas da blockchain, e o que ela explica sobre cada uma. Nunca recebe chave.
+_Avoid_: ledger, extrato, carteira
+
+**Operação da declaração**:
+Uma entrada, uma saída ou uma transferência entre carteiras próprias, como a DeCripto a conta. Uma transação da blockchain pode ter várias. "Operação" sozinha não é sinônimo de Transação.
+_Avoid_: transação, lançamento
+
+**Declaração**:
+O arquivo da DeCripto e o resumo que o Reinhold monta com as operações do mês. A pessoa decide se envia.
+_Avoid_: imposto, envio
+
+**Aviso**:
+Lembrete de conferir o mês e o prazo. Não diz se a pessoa deve declarar.
+_Avoid_: alerta, cobrança
 
 ### Forense
 
