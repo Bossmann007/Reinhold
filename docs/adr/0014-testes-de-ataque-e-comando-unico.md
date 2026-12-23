@@ -60,7 +60,7 @@ Rejeitados:
 - Testes só locais, porque o visitante não veria nada; só no CI, porque quem clona precisa reproduzir.
 - Vitest, Jest ou Mocha, porque o `node:test` faz o necessário sem dependência a mais. Testcontainers e Docker obrigatório na máquina de quem clona, porque o PGlite dispensa servidor.
 
-Consequências: Node 22 ou mais novo vira requisito para rodar os testes (campo `engines`). Os testes que precisam de várias conexões não rodam no comando local sem PostgreSQL; é a única exceção ao "um só conjunto de testes" do ADR 0005. As actions de terceiros do CI (checkout, setup-node) precisam de origem e licença registradas quando o CI for montado. O cenário da "custodiante desonesta", um desafio em que a semente esconde um desfalque e o visitante tenta achá-lo com o verificador, fica como ideia para depois da v2.
+Consequências: Node 22.13 ou mais novo na linha 22, ou 23.4 em diante, vira requisito para rodar os testes (campo `engines`). Os testes que precisam de várias conexões não rodam no comando local sem PostgreSQL; é a única exceção ao "um só conjunto de testes" do ADR 0005. As actions de terceiros do CI (checkout, setup-node) precisam de origem e licença registradas quando o CI for montado. O cenário da "custodiante desonesta", um desafio em que a semente esconde um desfalque e o visitante tenta achá-lo com o verificador, fica como ideia para depois da v2.
 
 Emendado pelo [ADR 0027](0027-formato-da-cadeia.md) (21/12/2026): entra o caso "reescreve e assina de novo", nas duas formas, com o enchimento e o controle, e a cadeia é conferida com as pontas da união dos pacotes, não com uma só.
 

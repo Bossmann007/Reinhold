@@ -42,3 +42,5 @@ Consequências:
 - Todo PR que acrescenta dependência atualiza `docs/third-party.md`.
 - Quem revisa o PR confere se algum código está parecido demais com um projeto lido, comparando com o repositório citado no ADR.
 - Vetores de teste ficam numa pasta própria de dados.
+
+Emendado pelo [ADR 0033](0033-ferramentas-do-ian-coleman.md) (23/12/2026), que é o ADR pedido no trecho sobre as ferramentas do Ian Coleman: as funções entram, refeitas com bibliotecas atuais, e o código original não é copiado. A regra 3 continua valendo.

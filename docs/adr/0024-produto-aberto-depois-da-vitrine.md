@@ -53,3 +53,7 @@ Consequências:
 - O Enzo pediu para ver o "Rune". A que ele se refere é uma pergunta para ele: se for o protocolo Runes de tokens no Bitcoin, entra na análise de meme coin, e criar um token Runes cai no item 1 da lista acima. A #36 também olha o tema.
 
 Emendado pelo [ADR 0030](0030-etiquetas-e-mapa-antes-do-ledger.md) (21/12/2026): o buscador de etiquetas e o mapa de rastreio passam para a v2, antes do ledger. Para os dois, deixam de valer as condições "a v2 entregue" e "a arquitetura do app decidida". A busca da marca foi feita, e a leitura da regra da universidade deixou de ser condição para escrever código, por decisão do Enzo. Nenhuma das três condições trava as etiquetas. O rejeitado "começar o produto em paralelo com a v2" continua: as frentes são feitas uma de cada vez, em outra ordem.
+
+Emendado pelo [ADR 0032](0032-base-autocustodia-local.md) (23/12/2026): a autocustódia passa para a frente, e etiquetas e mapa vêm depois. Para a base, deixam de valer as condições "a v2 entregue" e "a arquitetura do app decidida".
+
+Emendado pelo [ADR 0031](0031-divisao-do-saldo-e-saidas.md) (23/12/2026): entram as saídas da custodiante e o arquivo do Banco Central.
