@@ -72,7 +72,7 @@ Comparações com um saldo por folha e 100 mil clientes, salvo indicação:
 **Regras de toda saída:**
 - **O Reinhold gera o arquivo; a pessoa revisa, assina e envia.** Ele não entra no e-CAC, não pede senha nem certificado e não transmite. Não encontrei envio automático oficial para a DeCripto.
 - **Nada é adivinhado.** O que o ledger não sabe vem do complemento (parte 3). Se falta campo obrigatório, a saída é recusada, com a lista do que falta.
-- **Só parte de cadeia conferida.** O verificador roda antes (ADR 0027). O resumo da saída diz a ponta usada, o período e o SHA-256 do arquivo.
+- **Nas saídas da custodiante, só parte de cadeia conferida.** A da pessoa parte do registro, que não tem cadeia (ADR 0032). O verificador roda antes (ADR 0027). O resumo da saída diz a ponta usada, o período e o SHA-256 do arquivo.
 - **O leiaute tem versão.** Cada saída grava o nome e a versão do manual que seguiu.
 - **Só na máquina da pessoa.** O arquivo tem dado pessoal: sai com permissão só do dono, fora do repositório, e nunca vai para issue, teste, release ou pacote publicado.
 - **Na demonstração, tudo é inventado,** e o CPF tem dígito verificador inválido de propósito, para não ser o de ninguém.
