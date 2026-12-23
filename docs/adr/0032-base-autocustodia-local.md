@@ -57,7 +57,7 @@ A IN e o manual não respondem, ou eu não achei. O programa mostra a escolha fe
 | Transferência entre carteiras da própria pessoa conta para os R$ 35 mil? O art. 6º, VI, lista o envio para carteira sem prestadora e não faz exceção para a própria | Mostra duas somas, com e sem elas, e avisa pela maior |
 | Nesse caso, declara a saída, a entrada ou as duas? | Só a saída (`0650`), com a própria pessoa como destinatário |
 | A taxa de rede entra no campo de taxas? A IN fala em "taxas de serviços" | Deixa o campo vazio e mostra o valor ao lado |
-| Saque ou depósito em corretora brasileira | A corretora informa. A pessoa marca, a operação fica fora da soma, e o valor aparece ao lado dela |
+| Saque ou depósito em corretora brasileira | A corretora informa. A pessoa marca, a operação fica fora da soma, e o valor aparece ao lado dela. Se outra pessoa também pagou a transação, ela conta na soma |
 | Saque ou depósito em corretora estrangeira: vai pelo capítulo 5 do manual, com os dados da corretora, ou pode ir pelo 6? | Pelo 5, que esta base ainda não monta. Conta na soma, e o resumo avisa |
 | Mês incompleto perto do prazo: declarar o que está pronto e retificar depois evita a multa (art. 15, parágrafo único)? | O resumo INCOMPLETO mostra esse caminho, e a pessoa decide |
 | Arquivo e formulário online no mesmo mês: um soma ou substitui o outro? O manual diz que a transmissão é única para todos os arquivos do período (item 2.2.1) | Avisa da dúvida quando há operação fora do arquivo |
