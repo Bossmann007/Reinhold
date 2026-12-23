@@ -12,7 +12,7 @@ Reinhold é o antigo "Sledger v2": a base de código aberto de um kit de seguran
 
 ## Modo atual: código só da fatia aprovada
 - O [`SPEC.md`](SPEC.md) diz a ordem das fatias e os critérios. Código só existe para a fatia que a linha `Approved:` cobre; hoje, a fatia 1. O resto do projeto continua em planejamento, com as regras abaixo.
-- A linha `Approved:` é do Enzo. O agente só a escreve quando ele aprova aquela fatia de forma expressa.
+- A linha `Approved:` é do Enzo. O agente não a preenche.
 - A fatia 1 começa pelo "Primeiro passo" dela, antes de qualquer código.
 - O fluxo é Wayfinder, com as skills estack: wayfinder, grilling, domain-modeling, grill-with-docs, research, prior-art-check e emode.
 - Cada issue do mapa fecha com uma decisão, não com código.
@@ -27,8 +27,8 @@ Reinhold é o antigo "Sledger v2": a base de código aberto de um kit de seguran
 ## Regras fixas
 - **Nada copiado do curso:** nem código, nem texto, nem comentários, nem diagramas. O curso é só fonte de regras, e cada regra precisa de uma origem pública registrada (ADR 0006).
 - **Frase-semente, passphrase e chave privada nunca saem do navegador:** nada disso chega a servidor, log ou banco (ADR 0002).
-- **Chaves e registro ficam separados:** a página de chaves não tem código de rede nem acesso à pasta do registro, e o registro recusa frase-semente e chave privada (ADR 0032).
-- **Dados no repositório e nos testes:** só dados públicos (casos documentados e on-chain) ou inventados. Nenhum dado de cliente, chave real ou fundo real. O que a pessoa cadastra fica na máquina dela.
+- **Chaves e registro ficam separados:** a página de chaves não tem código de rede nem acesso à pasta do registro, e o registro recusa os formatos de frase-semente e chave privada que reconhece, o que é rede de proteção, não garantia (ADR 0032).
+- **Dados no repositório e nos testes:** só dados públicos (casos documentados e on-chain) ou inventados. Nenhum dado de cliente, chave real ou fundo real. O que a pessoa cadastra nunca entra no repositório.
 - **Repositório público:** nenhum dado pessoal, nome de colega ou professor, nem segredo, em issue, branch ou arquivo.
 - **Código de terceiros:** só entra com origem e licença registradas, e nada GPL ou AGPL entra no núcleo. A licença é Apache-2.0, e contribuições usam DCO (`git commit -s`) (ADR 0007).
 - **Uso de IA:** é declarado. Mantenha o controle humano visível: commits pequenos, decisões em ADR.

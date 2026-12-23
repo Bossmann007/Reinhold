@@ -2,9 +2,9 @@
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Bossmann007/Reinhold/badge)](https://scorecard.dev/viewer/?uri=github.com/Bossmann007/Reinhold) [![CodeQL](https://github.com/Bossmann007/Reinhold/actions/workflows/codeql.yml/badge.svg)](https://github.com/Bossmann007/Reinhold/actions/workflows/codeql.yml)
 
-> 🇧🇷 Kit de segurança cripto que cada pessoa roda na própria máquina. Começa por quem guarda o próprio bitcoin: um registro das carteiras que ajuda a montar a DeCripto e, numa página separada e sem internet, ferramentas de chaves. Depois vem um motor de partida dobrada que impõe as próprias regras, expõe adulteração e é testado por ataques no CI, com uma custodiante que publica prova de reservas assinada com criptografia pós-quântica.
+> 🇧🇷 Kit de segurança cripto que cada pessoa roda na própria máquina. Começa por quem guarda o próprio bitcoin: um registro das carteiras que ajuda a montar a DeCripto e, numa página separada e sem internet, ferramentas de chaves. Depois vêm um buscador de etiquetas de endereços com mapa de rastreio e um motor de partida dobrada que impõe as próprias regras, expõe adulteração e é testado por ataques no CI, com uma custodiante que publica prova de reservas assinada com criptografia pós-quântica.
 >
-> 🇬🇧 A crypto security kit that runs on your own machine. It starts with people who hold their own bitcoin: a record of their wallets that helps prepare DeCripto, the Brazilian crypto report, and, on a separate offline page, key tools. A double-entry engine that enforces its own rules, exposes tampering and is attack-tested in CI comes next, with a custodian that publishes post-quantum-signed proof of reserves.
+> 🇬🇧 A crypto security kit that runs on your own machine. It starts with people who hold their own bitcoin: a record of their wallets that helps prepare DeCripto, the Brazilian crypto report, and, on a separate offline page, key tools. Next come an address label finder with a tracing map, and then a double-entry engine that enforces its own rules, exposes tampering and is attack-tested in CI, with a custodian that publishes post-quantum-signed proof of reserves.
 
 **Status:** em planejamento. Ainda não há código. / Planning stage. No code yet.
 

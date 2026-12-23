@@ -48,4 +48,4 @@ Sobre a série, a mesma emenda acrescenta:
 - A melhoria 3 promete demais. Trocar uma prova antiga só aparece se a original, ou uma posterior que aponte para ela, estiver na união. Se o dono a apagar da publicação, só percebe quem a guardou ou guardou uma posterior.
 - O hash de um pacote cobre todos os campos do conteúdo, inclusive a ponta e o "hash do anterior"; os passos do ADR 0027 dependem disso. Só fica em aberto se as assinaturas entram. O argumento contra: assinar de novo o mesmo conteúdo daria outro hash e pareceria uma troca.
 
-Emendado pelo [ADR 0031](0031-divisao-do-saldo-e-saidas.md) (23/12/2026): o saldo é dividido em até 8 folhas, por cortes sorteados por igual; o carimbo do pacote deixa de ser "para depois"; e a frequência da prova segue a Res. BCB 629/2026.
+Emendado pelo [ADR 0031](0031-divisao-do-saldo-e-saidas.md) (23/12/2026): o saldo é dividido em até 8 folhas, por cortes sorteados por igual; o carimbo do pacote deixa de ser "para depois"; e a frequência citada como referência passa a ser a da Res. BCB 629/2026. A demonstração continua gerando a prova quando pedida.

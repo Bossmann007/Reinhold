@@ -153,7 +153,7 @@ O maior valor que um ativo admite num lançamento; acima dele, o valor é recusa
 _Avoid_: limite, máximo
 
 **Divisão do saldo**:
-O corte do saldo de um cliente em até 8 folhas, em pontos sorteados por igual, para que o vizinho na árvore não descubra o total.
+O corte do saldo de um cliente em até 8 folhas, em pontos sorteados por igual, para que o vizinho na árvore aprenda menos sobre o total. Não esconde tudo.
 _Avoid_: fatiamento, split
 
 **Carimbo**:
@@ -223,7 +223,7 @@ Sequência de palavras (BIP39) da qual saem todas as chaves de uma carteira.
 _Avoid_: seed, mnemônico, palavras de recuperação
 
 **Registro**:
-O programa local que guarda as operações das carteiras da pessoa, lidas da blockchain, e o que ela explica sobre cada uma. Nunca recebe chave.
+O programa local que guarda as operações das carteiras da pessoa, lidas da blockchain, e o que ela explica sobre cada uma. Aceita chave pública estendida, nunca chave privada nem frase-semente.
 _Avoid_: ledger, extrato, carteira
 
 **Operação da declaração**:
@@ -235,7 +235,7 @@ O arquivo da DeCripto e o resumo que o Reinhold monta com as operações do mês
 _Avoid_: imposto, envio
 
 **Aviso**:
-Lembrete de conferir o mês e o prazo. Não diz se a pessoa deve declarar.
+Lembrete de conferir o mês e o prazo. Fala só da soma que o Reinhold vê; quem decide se declara é a pessoa.
 _Avoid_: alerta, cobrança
 
 ### Forense

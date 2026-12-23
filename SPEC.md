@@ -2,7 +2,7 @@
 
 Approved: Enzo 2026-12-23
 
-Texto de 22/12/2026. A linha acima aprova a ordem das fatias, a fatia 1 e os ADRs 0031, 0032 e 0033, e nada mais: cada fatia seguinte é detalhada aqui e recebe a própria linha `Approved:` antes de começar. A ordem vem do [ADR 0032](docs/adr/0032-base-autocustodia-local.md), que muda a do [ADR 0030](docs/adr/0030-etiquetas-e-mapa-antes-do-ledger.md).
+Texto de 22/12/2026. Em 23/12/2026, antes do merge, o Enzo aprovou mais quatro regras da fatia 1: transação que some, leitura inteira, "parei de usar" e "nunca foi meu", e registro estragado. A linha acima aprova a ordem das fatias, a fatia 1 e os ADRs 0031, 0032 e 0033, e nada mais: cada fatia seguinte é detalhada aqui e recebe a própria linha `Approved:` antes de começar. A ordem vem do [ADR 0032](docs/adr/0032-base-autocustodia-local.md), que muda a do [ADR 0030](docs/adr/0030-etiquetas-e-mapa-antes-do-ledger.md).
 
 **Quem mediu:** "revisão" é a medição feita fora da sessão que escreveu este arquivo, em 21 ou 22/12/2026, e não repetida aqui. "Sessão" é a medição de 22/12/2026, com Node 22.24.0 e dados inventados, salvo indicação.
 
@@ -60,7 +60,7 @@ O `Approved:` do topo aceita a ordem, a fatia 1 e os ADRs 0031, 0032 e 0033. Só
 
 | Dado | Origem | Conferido em 22/12/2026 |
 |---|---|---|
-| Transações | `mempool.space`, API no formato Esplora. A pessoa pode trocar pelo servidor dela (Esplora ou mempool próprio; o Bitcoin Core sozinho não responde nesse formato); o preço continua vindo do mempool.space | Respondeu sem chave; o formato traz 25 transações por página |
+| Transações | `mempool.space`, API no formato Esplora. A pessoa pode trocar pelo servidor dela (Esplora ou mempool próprio; o Bitcoin Core sozinho não responde nesse formato); o preço continua vindo do mempool.space | Respondeu sem chave; o formato traz 25 transações por página. O mempool próprio ligado a um servidor Electrum traz 10, pelo [código dele](https://github.com/mempool/mempool/blob/master/backend/src/api/bitcoin/electrum-api.ts) lido em 23/12/2026 |
 | Preço em dólar | `mempool.space`, histórico de preços; vale o da hora do bloco | Respondeu para 1/7/2026: US$ 58.877. O histórico inteiro vem numa resposta só (1,1 MB, um preço por hora em julho, outubro e dezembro de 2026). Em reais, não respondeu |
 | Dólar em reais | PTAX de fechamento, venda, do Banco Central (`olinda.bcb.gov.br`) | Respondeu para 1/7/2026: R$ 5,1950. Dados abertos, licença ODbL |
 
@@ -70,7 +70,8 @@ O `Approved:` do topo aceita a ordem, a fatia 1 e os ADRs 0031, 0032 e 0033. Só
 - **Por que não a Binance:** ela tem o par em reais, mas os [termos dos dados](https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md) (versão 1.1, item 3) só permitem uso não comercial, e o Reinhold precisa poder ser vendido. Na hora testada, o preço dela ficou 0,7% acima do nosso.
 - **Preço:** a IN aceita cotação de site especializado para transferência (art. 10, § 4º), e o campo `AvaliacaoAlternativaValor` sai com o código 2. Ele é o campo 9 em `0350`, `0450` e `0750` e o campo 8 em `0550` e `0650`. Se a pessoa trocar o preço nesses registros, ela escolhe 2 (cotação de outro site), 3 (avaliação mais recente) ou 4 (estimativa razoável). Em compra e venda vale o que foi pago de verdade (§ 1º), e a pessoa digita. Todo preço pode ser trocado, e fica marcado quem o informou.
 - **Data:** a do bloco, no horário de Brasília.
-- **Confirmações:** só entra transação com 6 ou mais. As outras aparecem como "aguardando". A cada leitura, as transações do mês aberto e do anterior são conferidas de novo; a que sumiu ou mudou de bloco é avisada.
+- **Confirmações:** só entra transação com 6 ou mais. As outras aparecem como "aguardando". A cada leitura, as transações do mês aberto e do anterior são conferidas de novo; a que sumiu ou mudou de bloco é avisada. **A que sumiu continua na soma,** e o mês dela fica `incompleta`, até ela voltar ou a pessoa confirmar que não existe mais.
+- **Leitura inteira:** um endereço só conta como lido por inteiro quando o número de transações confirmadas diferentes que chegaram bate com o total que o serviço informa para ele. O tamanho da página não diz que acabou. Se não bater, o programa lê de novo; se continuar sem bater, a carteira conta como não lida.
 - **`xpub`:** os endereços são calculados na máquina, e a `xpub` nunca é enviada. Isso não esconde a carteira: o serviço recebe todos os endereços calculados, inclusive os sem uso (20 por ramo e tipo, até 160 por `xpub`), e pode ligá-los à mesma pessoa. A tela pede confirmação antes da primeira consulta. Ela vale por carteira e por serviço: juntar endereço ou `xpub`, ou trocar o nó pelo mempool.space, pede outra. Atualizar o que já foi aceito não pede. Quem não aceita pode usar o próprio nó ou só ver o que já foi lido.
 - **Aviso no cadastro da `xpub`:** junto com a chave privada de um único endereço, ela permite mover a conta inteira (ADR 0033).
 - **Tipo da `xpub`:** ela serve a endereços `1…` e `bc1p…`, e algumas carteiras a usam em todos. O programa procura nos quatro tipos e mostra em quais achou uso. São lidos o ramo de recebimento e o de troco, e cada um para depois de 20 endereços seguidos sem uso. A tela diz que carteira que pulou mais de 20 pode ficar incompleta. Se não achar uso em nenhum tipo, avisa com destaque, e o mês fica `incompleta` até a pessoa responder "é nova, sem uso". Dependências: `@scure/bip32` e `@scure/btc-signer` (MIT).
@@ -80,7 +81,10 @@ O `Approved:` do topo aceita a ordem, a fatia 1 e os ADRs 0031, 0032 e 0033. Só
 Cada endereço pertence a uma carteira só:
 - se uma `xpub` contém um endereço já cadastrado solto, na hora do cadastro ou numa leitura posterior, ele passa para a carteira da `xpub`. As operações são refeitas, e as respostas das que continuam existindo ficam;
 - uma segunda chave pública que gera os mesmos endereços é recusada, com o motivo;
-- a pessoa pode mover ou remover endereço e carteira. Antes, a tela lista os meses que mudam. **Remover só para de ler:** as operações já lidas continuam na soma dos meses delas. Apagar os dados do disco é outra ação, com aviso, e não desfaz o que o serviço já viu.
+- a pessoa pode mover ou remover endereço e carteira. Antes, a tela lista os meses que mudam. Remover tem duas opções:
+  - **"Parei de usar":** as operações já lidas continuam na soma dos meses delas. O programa faz uma última leitura inteira depois que o mês fecha, e só então para de ler. Até essa leitura, o mês fica `incompleta`; os meses seguintes não esperam mais por essa carteira.
+  - **"Nunca foi meu":** para endereço ou chave de outra pessoa, cadastrado por engano. Sai da soma tudo o que só entrou por causa dele, e as outras operações são refeitas. O que já foi enviado não é alterado: a tela avisa que o mês mudou e sugere conferir e retificar.
+- apagar os dados do disco é outra ação, com aviso, e não desfaz o que o serviço já viu.
 
 | Na transação | Vira |
 |---|---|
@@ -88,7 +92,7 @@ Cada endereço pertence a uma carteira só:
 | Todas as entradas são de uma só carteira da pessoa | Cada saída segue as três linhas abaixo |
 | → volta para a mesma carteira | Troco: não é operação |
 | → vai para outra carteira dela | Transferência entre carteiras próprias |
-| → vai para qualquer outro destino | Uma saída para cada destino. A pessoa pode marcar "é meu troco": o endereço entra na carteira, e a operação sai da soma. Ela pode desfazer |
+| → vai para qualquer outro destino | Uma saída para cada destino. A pessoa pode marcar "é meu troco": o endereço entra na carteira, e a operação sai da soma. Ela pode desfazer, e desfazer vale como "nunca foi meu" |
 | Entradas de duas ou mais carteiras da pessoa | `precisa_revisar`: a tela mostra quanto cada carteira ganhou ou perdeu e cada destino de fora, e ela diz o que foi |
 | Só parte das entradas é da pessoa | `precisa_revisar`: ela digita o valor, e o programa não calcula |
 | → em `precisa_revisar`, ela não sabe dizer | Pode tirar do arquivo, e sai no resumo como **não declarada**. Na soma sem transferências próprias, conta o que as carteiras dela ganharam ou perderam juntas. Na soma com elas, conta o maior entre o total que saiu das carteiras que perderam e o total que entrou nas que ganharam |
@@ -120,7 +124,7 @@ Cada endereço pertence a uma carteira só:
 - A soma usa as operações feitas sem prestadora brasileira. Ela aparece com e sem as transferências entre carteiras próprias.
 - **Acima de R$ 35.000,00** em qualquer uma das duas: "Pela soma que o Reinhold vê, o seu mês passou do limite. Confira e declare até DD/MM." Se só passa contando operação sem resposta, o texto é "pode ter passado: explique as operações até DD/MM". Com o prazo vencido, diz que venceu e que há multa por atraso.
 - **Até o limite:** "O que o Reinhold vê não passou do limite. Corretora estrangeira e outras carteiras também contam."
-- **A soma fica `incompleta`**, e a tela nunca diz que não passou, quando: falta preço ou resposta; há transação do mês aguardando ou em `precisa_revisar`; o mês ainda não fechou; alguma carteira não foi lida por inteiro depois do fim do mês, com o serviço já mostrando 6 blocos de hora posterior a ele; uma `xpub` sem nenhum uso ainda não foi confirmada como nova; ou falta campo obrigatório, ou há documento inválido, em operação que vai para o arquivo. Se o que já tem preço passa do limite, o aviso sai mesmo assim.
+- **A soma fica `incompleta`**, e a tela nunca diz que não passou, quando: falta preço ou resposta; há transação do mês aguardando ou em `precisa_revisar`; o mês ainda não fechou; uma transação já lida sumiu, e a pessoa ainda não confirmou que ela não existe mais; alguma carteira não foi lida por inteiro depois do fim do mês, com o serviço já mostrando 6 blocos de hora posterior a ele (a que a pessoa parou de usar só conta até a última leitura dela); uma `xpub` sem nenhum uso ainda não foi confirmada como nova; ou falta campo obrigatório, ou há documento inválido, em operação que vai para o arquivo. Se o que já tem preço passa do limite, o aviso sai mesmo assim.
 - **Com o mês `incompleta`, o `.txt` não sai, mas o resumo sai,** marcado INCOMPLETO: as operações prontas na ordem do formulário, o que falta, o prazo e o caminho do formulário online. Assim, ninguém perde o prazo porque o serviço caiu: a pessoa pode declarar à mão e retificar depois (art. 15; dúvida para o contador).
 - **Aguardando, de que mês:** transação com bloco e menos de 6 confirmações é do mês do bloco. Sem bloco, só aparece no mês corrente e não trava mês fechado.
 - **O que ficou fora aparece ao lado da soma,** inclusive no texto "não passou": quanto foi para corretora brasileira ou veio dela (dúvida para o contador), quanto a pessoa marcou como troco, quanto deu zero real, a perda de acesso que ela informou e quanto veio de carteira dela não cadastrada, cuja saída não está no arquivo.
@@ -149,7 +153,7 @@ Cada endereço pertence a uma carteira só:
   - "Local" é decidido pelo IP, não pelo nome: `127.0.0.0/8`, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `::1` e `fc00::/7`. IPv4 dentro de IPv6 é convertido antes. Se o nome der vários IPs, todos precisam ser locais, e a conexão usa o IP conferido, sem proxy. Usuário e senha não vão por HTTP. VPN com IP privado passa sem ser notada; `.onion` fica para depois.
   - A tela avisa que quem está na mesma rede pode ver e mudar as respostas: fora de casa, não use.
   - Com nó configurado, endereço e transação nunca vão ao mempool.space, nem quando o nó falha.
-- **Pasta:** `~/.reinhold/registro/`, só do dono, com gravação atômica. **Não é cifrada:** a tela diz isso, recomenda o disco cifrado do sistema, lembra que o backup do computador copia a pasta e ensina a apagar. No Windows, a permissão "só do dono" não vale. O `.txt` é gravado pelo programa, não baixado pelo navegador.
+- **Pasta:** `~/.reinhold/registro/`, só do dono, com gravação atômica. **Não é cifrada:** a tela diz isso, recomenda o disco cifrado do sistema, lembra que o backup do computador copia a pasta e ensina a apagar. **Se um arquivo do registro estiver cortado ou ilegível,** o programa não abre o registro, não grava por cima e diz qual arquivo está com problema. No Windows, a permissão "só do dono" não vale. O `.txt` é gravado pelo programa, não baixado pelo navegador.
 - **O provedor pode mentir.** O registro guarda a resposta e a origem. Conferir com um segundo serviço fica para depois.
 
 ### Critérios de aceite
@@ -157,7 +161,7 @@ Cada endereço pertence a uma carteira só:
 1. Endereço válido dos quatro tipos do Bitcoin é aceito; inválido ou de outra rede é recusado com o motivo.
 2. As chaves públicas dos vetores dos BIPs 84 e 86 geram os endereços publicados. O BIP44 não tem vetor de endereço e o do BIP49 é da rede de teste: para esses, valores gerados pela ferramenta original, com a origem registrada. Uma `xpub` de carteira `bc1p…` acha as operações dela.
 3. Cada formato da lista de recusa, em cada campo de texto, é barrado na página sem pedido ao programa, e barrado no programa se chegar direto a ele. Nenhum arquivo ou log contém o texto.
-4. Carteira com mais de 25 transações vem inteira; página repetida não duplica operação.
+4. Carteira com mais de 25 transações vem inteira, com páginas de 25 e de 10; página repetida não duplica operação. Se o serviço informa 12 transações e só 10 chegam, a carteira conta como não lida, e a tela não diz "não passou".
 5. Troco não vira operação. Uma transação com três destinos vira três saídas.
 6. Por carteira, sem as transações em `precisa_revisar`: o que entrou, menos o que saiu, menos as taxas, é igual à diferença de saldo, em satoshi exato. Transação aguardando fica fora dos dois lados, e troco não entra na conta. Exemplo: a transação gasta 100.000 da carteira, paga 30.000, troco 69.000, taxa 1.000; a diferença é −31.000.
 7. Transação com entradas de outra pessoa fica em `precisa_revisar`.
@@ -184,7 +188,10 @@ Cada endereço pertence a uma carteira só:
 28. O mesmo endereço, solto e dentro de uma `xpub`, não conta duas vezes. Cadastrado solto antes e pela `xpub` depois, o troco continua troco e não vira transferência.
 29. Com uma operação no arquivo e outra fora, a marca "enviei" mostra que falta uma e quanto ela vale.
 30. Transação em `precisa_revisar` que a pessoa tira do arquivo deixa de travar o mês e sai como não declarada. Exemplo: A e B, com 0,1 BTC cada, mandam 0,1999 BTC para C, tudo da pessoa. Uma soma conta só a taxa de 0,0001 BTC; a outra conta 0,2 BTC, e o aviso sai se passar do limite.
-31. Remover uma carteira lida não muda a soma dos meses já lidos.
+31. "Parei de usar" não muda a soma dos meses já lidos. O mês em que a pessoa parou fica `incompleta` até a última leitura, feita depois que ele fecha; o mês seguinte não espera por essa carteira, e nenhum pedido sobre ela sai depois da última leitura.
+32. "Nunca foi meu" tira da soma tudo o que só veio daquele endereço. Exemplo: a pessoa marca como troco o endereço de uma corretora, o programa lê as transações da corretora, e ela desfaz: o pagamento volta a ser operação, e as da corretora saem. Num mês já enviado, a cópia do envio não muda, e a tela sugere conferir e retificar.
+33. Uma operação de R$ 40 mil já lida some da resposta seguinte: ela continua na soma, e o mês fica `incompleta`. Se a transação volta, ou se a pessoa confirma que ela não existe mais, essa pendência acaba; no segundo caso, a operação sai da soma.
+34. Com qualquer arquivo do registro cortado no meio ou vazio, o programa não abre o registro e diz qual arquivo é, e o conteúdo de todos os arquivos da pasta continua igual, byte a byte.
 
 ### O que entra junto com o código
 

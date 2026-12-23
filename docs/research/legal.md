@@ -111,7 +111,7 @@ Resolução BCB 520, de 10/11/2025, publicação original no DOU (fonte `in.gov.
 - Os dados e cálculos ficam guardados por 5 anos (art. 19).
 - A forma, o canal e as tabelas de códigos ainda serão definidos (art. 20).
 
-O que esses textos dizem sobre uma demonstração com dados sintéticos: nenhum dos artigos lidos trata de software, demonstração ou simulação. A definição do art. 5º fala de pessoa jurídica que executa o serviço em nome de terceiros.
+O que a Lei 14.478 e a Resolução 520 dizem sobre uma demonstração com dados sintéticos: nenhum dos artigos lidos delas trata de software, demonstração ou simulação. A definição do art. 5º da lei fala de pessoa jurídica que executa o serviço em nome de terceiros.
 
 ## 4. Marca (Lei 9.279/1996 e INPI)
 
