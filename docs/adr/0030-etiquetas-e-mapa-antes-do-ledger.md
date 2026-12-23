@@ -59,6 +59,6 @@ Nenhuma das três trava as etiquetas e o mapa. Falta só o `Approved:` do Enzo n
 - Fazer as duas frentes em paralelo, pelo motivo que o ADR 0024 já registrou: divide o tempo de uma pessoa só.
 - Publicar as listas já juntas no repositório, por causa da licença incerta, do tamanho e porque uma cópia velha continua mostrando sanção que já saiu da lista. Um sinal disso: em 22/12/2026, 93 endereços de sanção do GraphSense não estavam mais na [cópia da lista da OFAC mantida por 0xB10C](https://github.com/0xB10C/ofac-sanctioned-digital-currency-addresses/tree/lists), 37 deles também no pacote do Tornado Cash.
 
-Emendado pelo [ADR 0032](0032-base-autocustodia-local.md) (23/12/2026): a autocustódia local passa a ser a base, e as etiquetas e o mapa vêm depois dela. O que este ADR decide sobre as etiquetas continua, mas onde ele diz "o `Approved:`" leia o `Approved:` da fatia 6: o de 23/12/2026 cobre só a fatia 1 e não libera nada de etiqueta, nem a proposta da sanção sem nome.
+Emendado pelo [ADR 0032](0032-base-autocustodia-local.md) (23/12/2026): a autocustódia local passa a ser a base, e as etiquetas e o mapa vêm depois dela. O que este ADR decide sobre as etiquetas continua, mas onde ele diz "o `Approved:`" leia o `Approved:` da fatia correspondente (6 para as etiquetas, 10 para o mapa): o de 23/12/2026 cobre só a fatia 1 e não libera nada de etiqueta, nem a proposta da sanção sem nome.
 
 Emendado pelo [ADR 0031](0031-divisao-do-saldo-e-saidas.md) (23/12/2026): entram as saídas da custodiante e o arquivo do Banco Central, nas fatias 16 e 17.
